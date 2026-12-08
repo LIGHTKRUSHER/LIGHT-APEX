@@ -82,7 +82,7 @@ jobs:
           }
           EOF
 
-          NS_URL="http://android.com"
+          NS_URL=$(printf 'http://schemas\x2eandroid\x2ecom/apk/res/android')
           cat << EOF > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="$NS_URL">
