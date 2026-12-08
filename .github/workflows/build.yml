@@ -14,6 +14,68 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Prepare Gradle Configs
+        run: |
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+                  maven { url 'https://jitpack.io' }
+              }
+          }
+          rootProject.name = "LIGHT APEX"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.4.0' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.23' apply false
+          }
+          EOF
+
+          mkdir -p app
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.lightapex.omni'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.lightapex.omni"
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 300
+                  versionName "3.0-OMNI"
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.13.1'
+              implementation 'androidx.appcompat:appcompat:1.7.0'
+              implementation 'androidx.webkit:webkit:1.11.0'
+              implementation 'dev.rikka.shizuku:api:13.1.5'
+              implementation 'dev.rikka.shizuku:provider:13.1.5'
+          }
+          EOF
+
       - name: Build APK
         run: |
           gradle wrapper --gradle-version 8.7
@@ -21,6 +83,7 @@ jobs:
           ./gradlew assembleDebug
           mkdir -p output
           cp app/build/outputs/apk/debug/app-debug.apk output/LIGHT-APEX.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: LIGHT-APEX-APK
