@@ -246,7 +246,7 @@ jobs:
                   }
               }
               EOF
-                                  python3 -c '
+              python3 -c '
           code = """package com.lightapex.omni
           import android.app.*
           import android.content.Intent
@@ -274,4 +274,3 @@ jobs:
         with:
           name: LIGHT-APEX-APK
           path: output/LIGHT-APEX.apk
-          
