@@ -246,23 +246,6 @@ jobs:
                   }
               }
               EOF
-              python3 -c '
-          code = """package com.lightapex.omni
-          import android.app.*
-          import android.content.Intent
-          import android.os.*
-          import androidx.core.app.NotificationCompat
-          class DaemonService : Service() {
-              override fun onStartCommand(i: Intent?, f: Int, s: Int): Int {
-                  if (Build.VERSION.SDK_INT >= 26) getSystemService(NotificationManager::class.java)?.createNotificationChannel(NotificationChannel("apex_daemon", "LIGHT APEX", NotificationManager.IMPORTANCE_LOW))
-                  val n = NotificationCompat.Builder(this, "apex_daemon").setContentTitle("LIGHT APEX").setContentText("Engine Active").setSmallIcon(android.R.drawable.ic_media_play).setOngoing(true).build()
-                  startForeground(101, n)
-                  return START_STICKY
-              }
-              override fun onBind(i: Intent?): IBinder? = null
-          }"""
-          open("app/src/main/java/com/lightapex/omni/DaemonService.kt", "w").write(code)
-          '
       - name: Build APK
         run: |
           gradle wrapper --gradle-version 8.7
@@ -274,3 +257,4 @@ jobs:
         with:
           name: LIGHT-APEX-APK
           path: output/LIGHT-APEX.apk
+          
