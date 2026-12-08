@@ -19,8 +19,8 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxxhdpi
           IMG=$(find . -maxdepth 1 \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" \) | head -n 1)
           if [ -n "$IMG" ]; then
-            convert "$IMG" -resize 512x512! PNG32:app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-            cp app/src/main/res/mipmap-xxxhdpi/ic_launcher.png app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+            pip install -q pillow
+            python3 -c "from PIL import Image; im=Image.open('$IMG').convert('RGBA').resize((512,512)); im.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png'); im.save('app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png')"
           fi
           cat << 'EOF' > gradle.properties
           org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
@@ -41,7 +41,7 @@ jobs:
           android {
             namespace 'com.lightapex.omni'
             compileSdk 34
-            defaultConfig { applicationId "com.lightapex.omni"; minSdk 26; targetSdk 34; versionCode 306; versionName "3.6-OMNI" }
+            defaultConfig { applicationId "com.lightapex.omni"; minSdk 26; targetSdk 34; versionCode 307; versionName "3.7-OMNI" }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
             kotlinOptions { jvmTarget = '17' }
           }
@@ -84,3 +84,4 @@ jobs:
         with:
           name: LIGHT-APEX-APK
           path: output/LIGHT-APEX.apk
+          
