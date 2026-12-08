@@ -16,6 +16,12 @@ jobs:
           java-version: '17'
       - name: Prepare Gradle Configs
         run: |
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.enableJetifier=true
+          EOF
+
           cat << 'EOF' > settings.gradle
           pluginManagement {
               repositories {
@@ -88,4 +94,3 @@ jobs:
         with:
           name: LIGHT-APEX-APK
           path: output/LIGHT-APEX.apk
-          
