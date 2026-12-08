@@ -246,7 +246,7 @@ jobs:
                   }
               }
               EOF
-                    cat << 'EOF' > app/src/main/java/com/lightapex/omni/DaemonService.kt
+              cat << 'EOF' > app/src/main/java/com/lightapex/omni/DaemonService.kt
           package com.lightapex.omni
 
           import android.app.NotificationChannel
