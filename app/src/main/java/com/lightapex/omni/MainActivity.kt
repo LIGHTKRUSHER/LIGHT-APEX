@@ -106,11 +106,16 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getTelemetry(): String {
             val obj = JSONObject()
+                        val hasShizuku = try {
+                Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+            } catch (_: Exception) { false }
+            val hasRoot = ShellExecutor.exec("id").contains("uid=0")
             val mode = when {
-                ShellExecutor.hasRoot() -> "ROOT (UID=0)"
-                ShellExecutor.hasShizuku() -> "SHIZUKU (UID=2000)"
+                hasRoot -> "ROOT (UID=0)"
+                hasShizuku -> "SHIZUKU (UID=2000)"
                 else -> "LOCKED (NO SHELL)"
             }
+
             obj.put("accessMode", mode)
 
             val bmIntent = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
