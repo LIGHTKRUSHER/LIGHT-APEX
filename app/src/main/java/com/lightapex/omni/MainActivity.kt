@@ -307,7 +307,7 @@ ShellExecutor.exec("monkey -p $targetPkg -c android.intent.category.LAUNCHER 1")
 }
 val verifyGame = if (targetPkg != "all" && targetPkg.isNotBlank()) {
 val g1 = ShellExecutor.exec("cmd device_config get game_overlay $targetPkg").trim()
-val g2 = ShellExecutor.exec("dumpsys game | grep -A 5 "$targetPkg" | head -n 6").trim()
+val g2 = ShellExecutor.exec("dumpsys game | grep -A 5 $targetPkg | head -n 6").trim()
 "OVERLAY: $g1\n$g2"
 } else {
 "Applied to ${targetList.size} installed apps & games!"
