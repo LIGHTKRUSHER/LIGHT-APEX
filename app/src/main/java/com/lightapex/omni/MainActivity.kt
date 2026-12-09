@@ -3,6 +3,7 @@ package com.lightapex.omni
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -13,17 +14,31 @@ import android.webkit.WebViewClient
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
+import rikka.shizuku.Shizuku
 
 class MainActivity : AppCompatActivity() {
+
+    private var webView: WebView? = null
+
+    private val shizukuListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
+        val granted = grantResult == PackageManager.PERMISSION_GRANTED
+        runOnUiThread {
+            webView?.evaluateJavascript(
+                "if(window.onShizukuResult) onShizukuResult($granted);",
+                null
+            )
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try { Shizuku.addRequestPermissionResultListener(shizukuListener) } catch (_: Throwable) {}
         try {
-            window.statusBarColor = Color.parseColor("#06060C")
-            window.navigationBarColor = Color.parseColor("#06060C")
+            window.statusBarColor = Color.parseColor("#05050A")
+            window.navigationBarColor = Color.parseColor("#05050A")
             val wv = WebView(this)
-            wv.setBackgroundColor(Color.parseColor("#06060C"))
+            wv.setBackgroundColor(Color.parseColor("#05050A"))
             wv.settings.javaScriptEnabled = true
             wv.settings.domStorageEnabled = true
             wv.settings.allowFileAccess = true
@@ -31,6 +46,7 @@ class MainActivity : AppCompatActivity() {
             wv.webViewClient = WebViewClient()
             wv.addJavascriptInterface(ApexBridge(), "ApexNative")
             wv.loadUrl("file:///android_asset/index.html")
+            webView = wv
             setContentView(wv)
         } catch (e: Throwable) {
             val tv = TextView(this)
@@ -42,42 +58,81 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        try { Shizuku.removeRequestPermissionResultListener(shizukuListener) } catch (_: Throwable) {}
+        super.onDestroy()
+    }
+
     inner class ApexBridge {
         @JavascriptInterface
         fun getTelemetry(): String {
             return try {
                 val mode = ShellExecutor.getAccessMode()
                 val tempRaw = ShellExecutor.exec("dumpsys battery 2>/dev/null | awk -F': ' '/temperature:/ {print \$2; exit}'").trim().toIntOrNull() ?: 350
+                val batLvl = ShellExecutor.exec("dumpsys battery 2>/dev/null | awk -F': ' '/level:/ {print \$2; exit}'").trim().toIntOrNull() ?: 85
                 val memAvailKb = ShellExecutor.exec("awk '/MemAvailable:/ {print \$2; exit}' /proc/meminfo").trim().toLongOrNull() ?: 2097152L
+                val memTotalKb = ShellExecutor.exec("awk '/MemTotal:/ {print \$2; exit}' /proc/meminfo").trim().toLongOrNull() ?: 4194304L
                 val resInfo = ShellExecutor.exec("wm size 2>/dev/null | awk -F': ' '{print \$2; exit}'").trim()
+                val dpiInfo = ShellExecutor.exec("wm density 2>/dev/null | awk -F': ' '{print \$2; exit}'").trim()
+                val model = "${Build.MANUFACTURER.uppercase()} ${Build.MODEL}"
                 JSONObject().apply {
                     put("accessMode", mode)
                     put("tempC", tempRaw / 10)
+                    put("batLvl", batLvl)
                     put("ramFreeMb", memAvailKb / 1024)
-                    put("res", if (resInfo.isNotEmpty()) resInfo else "1080x2400")
+                    put("ramTotalMb", memTotalKb / 1024)
+                    put("res", if (resInfo.isNotEmpty() && !resInfo.startsWith("ERR")) resInfo else "1080x2400")
+                    put("dpi", if (dpiInfo.isNotEmpty() && !dpiInfo.startsWith("ERR")) dpiInfo else "440")
+                    put("device", model)
+                    put("android", "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
                 }.toString()
             } catch (_: Throwable) {
-                """{"accessMode":"STANDBY","tempC":36,"ramFreeMb":2048,"res":"1080P"}"""
+                """{"accessMode":"STANDBY","tempC":35,"batLvl":85,"ramFreeMb":2048,"ramTotalMb":4096,"res":"1080x2400","dpi":"440","device":"ANDROID","android":"SDK 34"}"""
             }
         }
 
         @JavascriptInterface
-        fun requestShizuku() {
-            ShellExecutor.requestShizukuPermission(1001)
-        }
+        fun requestShizuku(): String = ShellExecutor.requestShizukuPermission(1001)
 
         @JavascriptInterface
         fun runCustomCommand(cmd: String): String = ShellExecutor.exec(cmd)
 
         @JavascriptInterface
+        fun setDisplayOverride(res: String, dpi: String): String {
+            val cmds = mutableListOf<String>()
+            if (res == "reset") cmds.add("wm size reset") else if (res.contains("x")) cmds.add("wm size $res")
+            if (dpi == "reset") cmds.add("wm density reset") else if (dpi.toIntOrNull() != null) cmds.add("wm density $dpi")
+            return if (cmds.isEmpty()) "ERR: Parameter display kosong." else ShellExecutor.exec(cmds.joinToString("; "))
+        }
+
+        @JavascriptInterface
+        fun manageApp(action: String, pkg: String): String {
+            if (pkg.isBlank() || pkg == "all") return "ERR: Masukkan nama package game/aplikasi yang valid!"
+            return when (action) {
+                "dex_speed" -> ShellExecutor.exec("cmd package compile -m speed -f $pkg")
+                "dex_everything" -> ShellExecutor.exec("cmd package compile -m everything -f $pkg")
+                "dex_reset" -> ShellExecutor.exec("cmd package compile --reset $pkg")
+                "force_stop" -> ShellExecutor.exec("am force-stop $pkg")
+                "clear_cache" -> ShellExecutor.exec("pm trim-caches 2048M")
+                "standby_bucket" -> ShellExecutor.exec("am set-standby-bucket $pkg active")
+                else -> "ERR: Aksi tidak dikenal."
+            }
+        }
+
+        @JavascriptInterface
         fun runQuickTool(toolId: String, targetPkg: String): String {
             return when (toolId) {
-                "trim_cache" -> { ShellExecutor.exec("pm trim-caches 1024M; sync"); "TOOL: Deep Cache 1GB dibersihkan!" }
-                "dex_speed" -> if (targetPkg == "all") "TOOL: Pilih 1 game dulu!" else { ShellExecutor.exec("cmd package compile -m speed -f $targetPkg"); "TOOL: Dex2oat Speed selesai!" }
-                "kill_bg" -> { ShellExecutor.exec("am kill-all"); "TOOL: Background apps dibersihkan!" }
-                "doze_force" -> { ShellExecutor.exec("dumpsys deviceidle force-idle"); "TOOL: Deep Doze aktif!" }
-                "net_flush" -> { ShellExecutor.exec("settings put global wifi_scan_always_enabled 0"); "TOOL: Wi-Fi Scan dikunci!" }
-                else -> "TOOL: Selesai."
+                "trim_cache" -> ShellExecutor.exec("pm trim-caches 2048M; sync")
+                "kill_bg" -> ShellExecutor.exec("am kill-all")
+                "doze_force" -> ShellExecutor.exec("dumpsys deviceidle force-idle")
+                "doze_unforce" -> ShellExecutor.exec("dumpsys deviceidle unforce")
+                "net_opt" -> ShellExecutor.exec("settings put global wifi_scan_always_enabled 0; settings put global ble_scan_always_enabled 0; settings put global private_dns_mode hostname; settings put global private_dns_specifier one.one.one.one")
+                "net_reset" -> ShellExecutor.exec("settings put global wifi_scan_always_enabled 1; settings put global private_dns_mode opportunistic")
+                "gpu_debug_on" -> ShellExecutor.exec("settings put global show_refresh_rate 1")
+                "gpu_debug_off" -> ShellExecutor.exec("settings put global show_refresh_rate 0")
+                "thermal_unlock" -> ShellExecutor.exec("cmd thermalservice override-status 0")
+                "thermal_reset" -> ShellExecutor.exec("cmd thermalservice reset")
+                else -> "OK"
             }
         }
 
@@ -85,15 +140,17 @@ class MainActivity : AppCompatActivity() {
         fun applyConfig(jsonStr: String): String {
             return try {
                 val obj = JSONObject(jsonStr)
-                val targetPkg = obj.optString("targetPkg", "com.garena.game.codm")
-                val fps = obj.optString("fps", "60")
+                val targetPkg = obj.optString("targetPkg", "all")
+                val fps = obj.optString("fps", "120")
                 val scale = obj.optString("scale", "1.0")
                 val driver = obj.optInt("driver", 1)
                 val frameboost = obj.optBoolean("frameboost", true)
                 val daemon = obj.optBoolean("daemon", true)
-                val animZero = obj.optBoolean("animZero", false)
-                val aimSens = obj.optInt("aimSens", 60)
-                val snapCurve = obj.optInt("snapCurve", 55)
+                val animZero = obj.optBoolean("animZero", true)
+                val highContrast = obj.optBoolean("highContrast", false)
+                val sustainedPerf = obj.optBoolean("sustainedPerf", true)
+                val aimSens = obj.optInt("aimSens", 65)
+                val snapCurve = obj.optInt("snapCurve", 70)
 
                 getSharedPreferences("light_apex_prefs", Context.MODE_PRIVATE).edit()
                     .putBoolean("engine_active", true)
@@ -102,49 +159,90 @@ class MainActivity : AppCompatActivity() {
                     .putString("fps_target", fps)
                     .apply()
 
-                val ptrSpeed = ((aimSens - 50) / 8).coerceIn(-6, 6)
-                val tapTimeout = (260 - snapCurve).coerceIn(140, 260)
+                val ptrSpeed = ((aimSens - 50) / 7).coerceIn(-7, 7)
+                val tapTimeout = (280 - (snapCurve * 1.4).toInt()).coerceIn(110, 280)
                 val cmds = mutableListOf(
                     "settings put system pointer_speed $ptrSpeed",
                     "settings put secure long_press_timeout $tapTimeout",
+                    "settings put secure multi_press_timeout $tapTimeout",
                     "settings put system peak_refresh_rate $fps",
-                    "settings put global peak_refresh_rate $fps"
+                    "settings put global peak_refresh_rate $fps",
+                    "settings put system min_refresh_rate $fps",
+                    "settings put system user_refresh_rate $fps"
                 )
                 if (animZero) {
-                    cmds.add("settings put global window_animation_scale 0.25")
-                    cmds.add("settings put global transition_animation_scale 0.25")
-                    cmds.add("settings put global animator_duration_scale 0.25")
+                    cmds.add("settings put global window_animation_scale 0.0")
+                    cmds.add("settings put global transition_animation_scale 0.0")
+                    cmds.add("settings put global animator_duration_scale 0.0")
+                } else {
+                    cmds.add("settings put global window_animation_scale 0.5")
+                    cmds.add("settings put global transition_animation_scale 0.5")
+                    cmds.add("settings put global animator_duration_scale 0.5")
                 }
-                val optPkgs = if (targetPkg != "all") "$targetPkg,com.garena.game.codm,com.dts.freefireth,com.tencent.ig,com.mobile.legends" else "com.garena.game.codm,com.dts.freefireth,com.tencent.ig,com.mobile.legends"
-                if (driver == 1) cmds.add("settings put global game_driver_opt_in_apps $optPkgs")
-                else if (driver == 2) cmds.add("settings put global angle_gl_driver_all_angle 1")
 
-                if (targetPkg != "all") {
-                    cmds.add(if (scale == "1.0") "cmd game downscale disable $targetPkg" else "cmd game downscale $scale $targetPkg")
-                    cmds.add(if (frameboost) "cmd game mode performance $targetPkg" else "cmd game mode standard $targetPkg")
-                }
-                cmds.add("pm trim-caches 512M")
-                val res = ShellExecutor.exec(cmds.joinToString("; "))
-                try {
-                    val i = Intent(this@MainActivity, DaemonService::class.java)
-                    if (daemon) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
-                    } else {
-                        stopService(i)
-                    }
-                } catch (_: Throwable) {}
-                if (res.startsWith("ERR:")) res else "OK: LIGHT APEX v3.8-OMNI APPLIED!"
-            } catch (e: Throwable) {
-                "ERR: ${e.message}"
-            }
-        }
-
-        @JavascriptInterface
-        fun restoreDefault(targetPkg: String): String {
-            getSharedPreferences("light_apex_prefs", Context.MODE_PRIVATE).edit().putBoolean("engine_active", false).apply()
-            try { stopService(Intent(this@MainActivity, DaemonService::class.java)) } catch (_: Throwable) {}
-            ShellExecutor.exec("settings put system pointer_speed 0; settings put system peak_refresh_rate 60; settings put global window_animation_scale 1.0; settings put global transition_animation_scale 1.0; settings put global animator_duration_scale 1.0")
-            return "RESTORED: Kembali standar pabrik."
-        }
-    }
+                val baseGames = "com.mobile.legends,com.dts.freefireth,com.dts.freefiremax,com.tencent.ig,com.pubg.imobile,com.garena.game.codm,com.miHoYo.GenshinImpact"
+                val optPkgs = if (targetPkg != "all") "$targetPkg,$baseGames" else baseGames
+                when (driver) {
+                    1 -> {
+                 cmds.add("settings put global updatable_driver_all_apps 1")
+cmds.add("settings put global game_driver_opt_in_apps $optPkgs")
+}
+2 -> {
+cmds.add("settings put global angle_gl_driver_all_angle 1")
+}
+else -> {
+cmds.add("settings put global updatable_driver_all_apps 0")
+cmds.add("settings put global angle_gl_driver_all_angle 0")
+}
+}
+if (sustainedPerf) cmds.add("cmd power set-fixed-performance-mode-enabled true")
+else cmds.add("cmd power set-fixed-performance-mode-enabled false")
+if (highContrast) cmds.add("settings put secure high_text_contrast_enabled 1")
+else cmds.add("settings put secure high_text_contrast_enabled 0")
+if (targetPkg != "all") {
+cmds.add(if (scale == "1.0") "cmd game downscale disable $targetPkg" else "cmd game downscale $scale $targetPkg")
+cmds.add(if (frameboost) "cmd game mode performance $targetPkg" else "cmd game mode standard $targetPkg")
+cmds.add("am set-standby-bucket $targetPkg active")
+}
+cmds.add("pm trim-caches 1024M")
+val res = ShellExecutor.exec(cmds.joinToString("; "))
+try {
+val i = Intent(this@MainActivity, DaemonService::class.java)
+if (daemon) {
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
+} else {
+stopService(i)
+}
+} catch (_: Throwable) {}
+if (res.startsWith("ERR:")) res else "OK: LIGHT APEX v4.0-PRO ENGINE ACTIVE (${fps}Hz | PTR:$ptrSpeed | TAP:${tapTimeout}ms)"
+} catch (e: Throwable) {
+"ERR: ${e.message}"
+}
+}
+@JavascriptInterface
+fun restoreDefault(targetPkg: String): String {
+getSharedPreferences("light_apex_prefs", Context.MODE_PRIVATE).edit().putBoolean("engine_active", false).apply()
+try { stopService(Intent(this@MainActivity, DaemonService::class.java)) } catch (_: Throwable) {}
+val cmds = mutableListOf(
+"settings put system pointer_speed 0",
+"settings put secure long_press_timeout 400",
+"settings put system peak_refresh_rate 60",
+"settings put system min_refresh_rate 60",
+"settings put global window_animation_scale 1.0",
+"settings put global transition_animation_scale 1.0",
+"settings put global animator_duration_scale 1.0",
+"settings put global updatable_driver_all_apps 0",
+"settings put global angle_gl_driver_all_angle 0",
+"cmd power set-fixed-performance-mode-enabled false",
+"cmd thermalservice reset",
+"wm size reset",
+"wm density reset"
+)
+if (targetPkg != "all") {
+cmds.add("cmd game downscale disable $targetPkg")
+cmds.add("cmd game mode standard $targetPkg")
+}
+return ShellExecutor.exec(cmds.joinToString("; "))
+}
+}
 }
