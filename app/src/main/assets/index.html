@@ -1,1 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>LIGHT APEX</title>
+<style>
+  :root { --bg:#06060C; --card:#0E0E1A; --accent:#A855F7; --cyan:#22D3EE; --text:#F3F4F6; --muted:#9CA3AF; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--bg); color:var(--text); padding:16px; padding-bottom:80px; }
+  .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #1F1F33; padding-bottom:12px; }
+  .title { font-size:20px; font-weight:800; letter-spacing:1.5px; background:linear-gradient(90deg,#C084FC,#22D3EE); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .badge { font-size:11px; padding:4px 10px; border-radius:20px; background:#1E1B4B; color:#C084FC; border:1px solid #6D28D9; font-weight:700; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid #1E1E32; border-radius:12px; padding:12px 8px; text-align:center; }
+  .stat-val { font-size:16px; font-weight:800; color:var(--cyan); }
+  .stat-lbl { font-size:10px; color:var(--muted); margin-top:4px; text-transform:uppercase; }
+  .card { background:var(--card); border:1px solid #1E1E32; border-radius:14px; padding:14px; margin-bottom:14px; }
+  .card-title { font-size:12px; font-weight:700; color:#C084FC; letter-spacing:1px; margin-bottom:10px; text-transform:uppercase; }
+  select, input[type=range] { width:100%; background:#151526; color:var(--text); border:1px solid #2E2E4D; border-radius:10px; padding:10px; font-size:13px; margin-bottom:10px; }
+  .row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #18182B; font-size:13px; }
+  .row:last-child { border-bottom:none; }
+  .tools { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .btn-tool { background:#16162A; border:1px solid #2D2D4F; color:var(--text); padding:10px; border-radius:10px; font-size:12px; font-weight:600; }
+  .btn-tool:active { background:#2E1065; }
+  .btn-main { width:100%; background:linear-gradient(135deg,#9333EA,#4F46E5); color:#fff; border:none; padding:14px; border-radius:12px; font-size:15px; font-weight:800; letter-spacing:1px; margin-top:6px; box-shadow:0 4px 20px rgba(147,51,234,0.4); }
+  .btn-sub { width:100%; background:transparent; color:var(--muted); border:1px solid #2A2A44; padding:10px; border-radius:10px; font-size:12px; margin-top:8px; }
+  .log { background:#090912; border:1px solid #1A1A2E; border-radius:10px; padding:10px; font-family:monospace; font-size:11px; color:#34D399; min-height:42px; margin-top:12px; word-break:break-word; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="title">LIGHT APEX</div>
+      <div style="font-size:11px;color:#9CA3AF;">OMNI KERNEL &amp; GAME ENGINE</div>
+    </div>
+    <div class="badge" id="modeBadge" onclick="reqShizuku()">STANDBY</div>
+  </div>
 
+  <div class="grid">
+    <div class="stat"><div class="stat-val" id="tempVal">36°C</div><div class="stat-lbl">Thermal</div></div>
+    <div class="stat"><div class="stat-val" id="ramVal">2048 MB</div><div class="stat-lbl">Free RAM</div></div>
+    <div class="stat"><div class="stat-val" id="resVal">1080P</div><div class="stat-lbl">Display</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Target Game &amp; Render</div>
+    <select id="targetPkg">
+      <option value="all">ALL GAMES (GLOBAL BOOST)</option>
+      <option value="com.mobile.legends">Mobile Legends: Bang Bang</option>
+      <option value="com.dts.freefireth">Free Fire</option>
+      <option value="com.dts.freefiremax">Free Fire MAX</option>
+      <option value="com.tencent.ig">PUBG Mobile</option>
+      <option value="com.garena.game.codm">Call of Duty: Mobile</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <select id="fps">
+        <option value="60">60 FPS Lock</option>
+        <option value="90">90 FPS Ultra</option>
+        <option value="120" selected>120 FPS Apex</option>
+      </select>
+      <select id="scale">
+        <option value="1.0" selected>Render 100%</option>
+        <option value="0.85">Render 85% (Smooth)</option>
+        <option value="0.75">Render 75% (Max FPS)</option>
+      </select>
+    </div>
+    <select id="driver">
+      <option value="1" selected>Game Driver (Vulkan / Opti)</option>
+      <option value="2">ANGLE GLES Driver</option>
+      <option value="0">System Default Driver</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Touch &amp; Engine Toggles</div>
+    <div style="font-size:12px;color:#9CA3AF;">Aim Sensitivity: <span id="aimLbl" style="color:#fff;font-weight:700;">65</span></div>
+    <input type="range" id="aimSens" min="10" max="100" value="65" oninput="aimLbl.innerText=this.value">
+    <div style="font-size:12px;color:#9CA3AF;">Touch Snap Response: <span id="snapLbl" style="color:#fff;font-weight:700;">70</span></div>
+    <input type="range" id="snapCurve" min="10" max="100" value="70" oninput="snapLbl.innerText=this.value">
+    <div class="row"><span>Performance FrameBoost</span><input type="checkbox" id="frameboost" checked></div>
+    <div class="row"><span>Background Daemon Guard</span><input type="checkbox" id="daemon" checked></div>
+    <div class="row"><span>Zero UI Animation Lag</span><input type="checkbox" id="animZero" checked></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Quick Kernel Tools</div>
+    <div class="tools">
+      <button class="btn-tool" onclick="runTool('trim_cache')">Trim Cache 1GB</button>
+      <button class="btn-tool" onclick="runTool('kill_bg')">Kill Idle Apps</button>
+      <button class="btn-tool" onclick="runTool('dex_speed')">Dex2oat Speed</button>
+      <button class="btn-tool" onclick="runTool('net_flush')">Lock Ping Jitter</button>
+    </div>
+  </div>
+
+  <button class="btn-main" onclick="applyEngine()">ACTIVATE LIGHT APEX</button>
+  <button class="btn-sub" onclick="restoreEngine()">RESTORE FACTORY DEFAULT</button>
+  <div class="log" id="logBox">[READY] LIGHT APEX v3.9-OMNI initialized.</div>
+
+<script>
+  function refreshTelemetry() {
+    try {
+      if (window.ApexNative) {
+        const d = JSON.parse(ApexNative.getTelemetry());
+        document.getElementById('modeBadge').innerText = d.accessMode;
+        document.getElementById('tempVal').innerText = d.tempC + '°C';
+        document.getElementById('ramVal').innerText = d.ramFreeMb + ' MB';
+        document.getElementById('resVal').innerText = d.res;
+      }
+    } catch (e) {}
+  }
+  function reqShizuku() {
+    if (window.ApexNative) ApexNative.requestShizuku();
+    setTimeout(refreshTelemetry, 1000);
+  }
+  function runTool(id) {
+    const pkg = document.getElementById('targetPkg').value;
+    if (window.ApexNative) {
+      document.getElementById('logBox').innerText = ApexNative.runQuickTool(id, pkg);
+      refreshTelemetry();
+    }
+  }
+  function applyEngine() {
+    const cfg = {
+      targetPkg: document.getElementById('targetPkg').value,
+      fps: document.getElementById('fps').value,
+      scale: document.getElementById('scale').value,
+      driver: parseInt(document.getElementById('driver').value),
+      aimSens: parseInt(document.getElementById('aimSens').value),
+      snapCurve: parseInt(document.getElementById('snapCurve').value),
+      frameboost: document.getElementById('frameboost').checked,
+      daemon: document.getElementById('daemon').checked,
+      animZero: document.getElementById('animZero').checked
+    };
+    if (window.ApexNative) {
+      document.getElementById('logBox').innerText = ApexNative.applyConfig(JSON.stringify(cfg));
+      refreshTelemetry();
+    }
+  }
+  function restoreEngine() {
+    const pkg = document.getElementById('targetPkg').value;
+    if (window.ApexNative) {
+      document.getElementById('logBox').innerText = ApexNative.restoreDefault(pkg);
+      refreshTelemetry();
+    }
+  }
+  window.onload = () => { refreshTelemetry(); setInterval(refreshTelemetry, 4000); };
+</script>
+</body>
+</html>
+        
