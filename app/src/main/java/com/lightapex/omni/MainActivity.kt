@@ -148,20 +148,46 @@ class MainActivity : AppCompatActivity() {
             return obj.toString()
         }
 
-        @JavascriptInterface
+                @JavascriptInterface
         fun getInstalledApps(): String {
             val arr = JSONArray()
             val pm = ctx.packageManager
+            val seen = HashSet<String>()
             val list = mutableListOf<Triple<String, String, Boolean>>()
-            val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
-            for (app in packages) {
-                if (pm.getLaunchIntentForPackage(app.packageName) == null) continue
-                if (app.packageName == ctx.packageName) continue
-                val label = pm.getApplicationLabel(app).toString()
-                val isGame = (app.flags and ApplicationInfo.FLAG_IS_GAME) != 0 ||
-                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && app.category == ApplicationInfo.CATEGORY_GAME)
-                list.add(Triple(label, app.packageName, isGame))
+
+            fun addPkg(pkg: String) {
+                if (pkg.isBlank() || pkg == ctx.packageName || !seen.add(pkg)) return
+                try {
+                    val app = pm.getApplicationInfo(pkg, 0)
+                    val label = pm.getApplicationLabel(app).toString()
+                    val isGame = (app.flags and ApplicationInfo.FLAG_IS_GAME) != 0 ||
+                        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && app.category == ApplicationInfo.CATEGORY_GAME)
+                    list.add(Triple(label, pkg, isGame))
+                } catch (_: Exception) {
+                    list.add(Triple(pkg.substringAfterLast("."), pkg, false))
+                }
             }
+
+            val shellPkgs = ShellExecutor.exec("pm list packages -3")
+            if (!shellPkgs.startsWith("ERR")) {
+                shellPkgs.lines().forEach { line ->
+                    if (line.startsWith("package:")) {
+                        addPkg(line.removePrefix("package:").trim())
+                    }
+                }
+            }
+
+            val mainIntent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)
+            val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.queryIntentActivities(mainIntent, PackageManager.ResolveInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.queryIntentActivities(mainIntent, 0)
+            }
+            for (ri in resolved) {
+                addPkg(ri.activityInfo.packageName)
+            }
+
             list.sortWith(compareByDescending<Triple<String, String, Boolean>> { it.third }.thenBy { it.first.lowercase() })
             for ((name, pkg, isGame) in list) {
                 val item = JSONObject()
