@@ -432,11 +432,15 @@ function killBgApps(){
     refresh();
   }
 }
-function connectShizuku(){
-  if(window.ApexNative){log(ApexNative.requestShizuku());setTimeout(refresh,1200);}
+function reloadApps(){
+  if(!window.ApexNative)return;
+  try{
+    const list=JSON.parse(ApexNative.getInstalledApps());
+    if(list.length){allApps=list;document.getElementById('appCountTag').textContent=list.length+' APPS';}
+  }catch(e){}
 }
 window.onShizukuResult=function(g){
-  log(g?'OK: Shizuku (UID=2000) granted!':'ERR: Shizuku denied.',!g);refresh();
+  log(g?'OK: Shizuku (UID=2000) granted!':'ERR: Shizuku denied.',!g);refresh();reloadApps();
 };
 function applyPresetProfile(p){
   if(p==='battery'){st.fps=60;st.scale='0.65';st.aa='off';}
