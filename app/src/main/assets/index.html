@@ -1,52 +1,48 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>LIGHT APEX v7.0 - TSUKUYOMI</title>
 <style>
-:root{--bg:#060409;--card:#0e0a14;--card2:#140f1d;--border:rgba(244,63,94,.22);--crimson:#f43f5e;--crimson2:#be123c;--cyan:#38bdf8;--emerald:#10b981;--text:#f8fafc;--muted:#94a3b8}
+:root{--bg:#060409;--card:#0e0a14;--card2:#140f1d;--border:rgba(244,63,94,.24);--crimson:#f43f5e;--crimson2:#be123c;--cyan:#38bdf8;--text:#f8fafc;--muted:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,sans-serif}
 body{background:var(--bg);color:var(--text);padding-bottom:88px;overflow-x:hidden}
-/* TSUKUYOMI RED MOON HEADER */
-.hero{position:relative;overflow:hidden;padding:24px 18px 20px;background:radial-gradient(circle at 78% 28%,rgba(225,29,72,.32),rgba(6,4,9,.98) 68%);border-bottom:1px solid var(--border)}
+.hero{position:relative;overflow:hidden;padding:24px 18px 20px;background:radial-gradient(circle at 78% 28%,rgba(225,29,72,.34),rgba(6,4,9,.98) 68%);border-bottom:1px solid var(--border)}
 .moon-wrap{position:absolute;top:12px;right:18px;width:92px;height:92px;pointer-events:none}
 .red-moon{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff4d6d,#dc2626 55%,#7f1d1d 95%);box-shadow:0 0 28px #ef4444,0 0 60px rgba(220,38,38,.55);animation:moonPulse 4s ease-in-out infinite}
 .moon-ring{position:absolute;inset:-6px;border-radius:50%;border:1.5px dashed rgba(244,63,94,.45);animation:spinSlow 18s linear infinite}
 .cloud{position:absolute;top:44px;right:-20px;width:110px;height:14px;background:linear-gradient(90deg,transparent,rgba(6,4,9,.85),transparent);border-radius:20px;animation:cloudDrift 7s ease-in-out infinite}
-@keyframes moonPulse{0%,100%{transform:scale(1);box-shadow:0 0 26px #ef4444,0 0 55px rgba(220,38,38,.5)}50%{transform:scale(1.05);box-shadow:0 0 38px #fb7185,0 0 75px rgba(244,63,94,.75)}}
+@keyframes moonPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 38px #fb7185,0 0 75px rgba(244,63,94,.75)}}
 @keyframes spinSlow{to{transform:rotate(360deg)}}
 @keyframes cloudDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(-22px)}}
 @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.brand-row{display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.brand-row{display:flex;align-items:center;gap:8px;position:relative;z-index:2;flex-wrap:wrap}
 .title{font-size:21px;font-weight:900;letter-spacing:.8px;background:linear-gradient(90deg,#fff,#fda4af,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.45);color:#fda4af}
+.badge{font-size:10px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(244,63,94,.16);border:1px solid rgba(244,63,94,.45);color:#fda4af;cursor:pointer}
 .badge.ok{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.5);color:#6ee7b7}
 .sub{font-size:11.5px;color:var(--muted);margin-top:4px;position:relative;z-index:2}
 .chip-bar{margin-top:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:11px;color:#e2e8f0;position:relative;z-index:2}
-/* TELEMETRY GRID */
 .tele{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;position:relative;z-index:2}
-.tbox{background:rgba(14,10,20,.82);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 6px;text-align:center;backdrop-filter:blur(6px)}
+.tbox{background:rgba(14,10,20,.82);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 6px;text-align:center}
 .tval{font-size:13px;font-weight:800;color:#fff}
-.tlbl{font-size:9.5px;color:var(--muted);margin-top:2px;letter-spacing:.4px}
-/* SPACED CARDS & CONTROLS */
+.tlbl{font-size:9.5px;color:var(--muted);margin-top:2px}
 .wrap{padding:16px;display:flex;flex-direction:column;gap:18px}
-.page{display:none;flex-direction:column;gap:18px;animation:fadeSlide .28s ease}
+.page{display:none;flex-direction:column;gap:18px;animation:fadeSlide .25s ease}
 .page.active{display:flex}
-.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .16s ease}
-.card:active{transform:scale(.992)}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.ctitle{font-size:14px;font-weight:800;letter-spacing:.3px;color:#fff;display:flex;align-items:center;gap:7px}
+.ctitle{font-size:14px;font-weight:800;color:#fff}
 .ctag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(56,189,248,.14);color:var(--cyan)}
 .cdesc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:14px}
 .learn{display:inline-block;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--crimson);cursor:pointer}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.btn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#e2e8f0;padding:11px 10px;border-radius:12px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;transition:all .18s ease}
+.btn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#e2e8f0;padding:11px 10px;border-radius:12px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;transition:.16s}
 .btn.on,.btn:active{background:linear-gradient(135deg,var(--crimson),var(--crimson2));border-color:#fb7185;color:#fff;box-shadow:0 4px 16px rgba(244,63,94,.38)}
 .btn-cyan{background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#38bdf8;color:#fff}
-.btn-full{width:100%;padding:14px;font-size:13.5px;font-weight:900;letter-spacing:.5px;border-radius:14px}
+.btn-full{width:100%;padding:14px;font-size:13.5px;font-weight:900;border-radius:14px}
 .row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);gap:12px}
 .row:first-of-type{border-top:none;padding-top:2px}
 .sw{width:46px;height:26px;border-radius:999px;background:#1e1b29;border:1px solid rgba(255,255,255,.12);position:relative;cursor:pointer;flex-shrink:0;transition:.2s}
@@ -56,13 +52,12 @@ body{background:var(--bg);color:var(--text);padding-bottom:88px;overflow-x:hidde
 input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,255,255,.12);color:#fff;padding:11px 12px;border-radius:12px;font-size:12.5px;outline:none}
 .console{background:#050408;border:1px solid rgba(56,189,248,.25);border-radius:14px;padding:12px;font-family:monospace;font-size:11.5px;color:#6ee7b7;white-space:pre-wrap;word-break:break-word;min-height:54px}
 .console.err{color:#fda4af;border-color:rgba(244,63,94,.4)}
-/* BOTTOM NAV */
 .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,7,16,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px;z-index:50}
-.nitem{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);padding:5px 2px;border-radius:10px;cursor:pointer;transition:.18s}
+.nitem{text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);padding:5px 2px;border-radius:10px;cursor:pointer}
 .nitem.active{color:#fff;background:rgba(244,63,94,.18)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}
 .modal.open{display:flex}
-.mbox{background:#120d1b;border:1px solid var(--crimson);border-radius:18px;padding:20px;max-width:380px;width:100%;animation:fadeSlide .2s ease}
+.mbox{background:#120d1b;border:1px solid var(--crimson);border-radius:18px;padding:20px;max-width:380px;width:100%}
 </style>
 </head>
 <body>
@@ -75,6 +70,7 @@ input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,25
   <div class="brand-row">
     <div class="title">LIGHT APEX v7.0</div>
     <span id="modeBadge" class="badge" onclick="connectShizuku()">SHIZUKU</span>
+    <span id="langBtn" class="badge" style="border-color:#38bdf8;color:#38bdf8" onclick="toggleLang()">EN</span>
   </div>
   <div class="sub">Tsukuyomi Crimson Edition • by LIGHT KRUSHER</div>
   <div class="chip-bar" id="chipBar">SoC: Detecting... • GPU: Scanning...</div>
@@ -89,41 +85,40 @@ input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,25
 <div class="wrap">
   <div class="console" id="logBox">[TSUKUYOMI CORE READY] Tap SHIZUKU badge above to grant UID=2000 permission.</div>
 
-  <!-- TAB 1: GAME & ENGINE -->
   <div id="pGame" class="page active">
     <div class="card">
-      <div class="chead"><div class="ctitle">TARGET GAME & PROFILE</div><span class="ctag">AUTO-SAVE</span></div>
-      <div class="cdesc">Pilih game target (otomatis terdeteksi dari HP) lalu aktifkan profil siap pakai atau atur manual.</div>
-      <input id="appSearch" placeholder="Cari game / aplikasi (contoh: codm, mlbb, pubg)..." oninput="filterApps()" style="margin-bottom:10px">
+      <div class="chead"><div class="ctitle" id="t0">TARGET GAME & PROFILE</div><span class="ctag">AUTO-SAVE</span></div>
+      <div class="cdesc" id="d0">Select target game (auto-detected) and apply a ready profile or customize manually.</div>
+      <input id="appSearch" placeholder="Search game / app (codm, mlbb, pubg)..." oninput="filterApps()" style="margin-bottom:10px">
       <select id="pkgSelect" onchange="onPkgChange()" style="margin-bottom:10px">
         <option value="com.garena.game.codm">Call of Duty: Mobile (Garena)</option>
       </select>
-      <input id="customPkg" placeholder="Atau ketik package manual (contoh: com.tencent.ig)" style="display:none;margin-bottom:10px">
+      <input id="customPkg" placeholder="Custom package (e.g. com.tencent.ig)" style="display:none;margin-bottom:10px">
       <div class="grid3" style="margin-top:8px">
-        <div class="btn" onclick="applyPresetProfile('battery')">BATTERY<br><span style="font-size:10px;opacity:.75">60Hz • Dingin</span></div>
-        <div class="btn on" onclick="applyPresetProfile('balance')">BALANCE<br><span style="font-size:10px;opacity:.75">90Hz • Stabil</span></div>
+        <div class="btn" onclick="applyPresetProfile('battery')">BATTERY<br><span style="font-size:10px;opacity:.75">60Hz • Cool</span></div>
+        <div class="btn on" onclick="applyPresetProfile('balance')">BALANCE<br><span style="font-size:10px;opacity:.75">90Hz • Stable</span></div>
         <div class="btn" onclick="applyPresetProfile('maximum')">MAXIMUM<br><span style="font-size:10px;opacity:.75">120-144Hz • Pro</span></div>
       </div>
-      <div class="btn btn-cyan" style="margin-top:10px" onclick="applyEntryAssist()">BANTUAN CHIP ENTRY (ANTI-FRAME DROP WAR)</div>
-      <span class="learn" onclick="showLearn('Target & Profil Siap Pakai','Mengatur mode performa native Android (cmd game mode performance) dan game_overlay khusus pada game yang dipilih agar CPU/GPU fokus penuh saat pertandingan.')">Learn more ›</span>
+      <div class="btn btn-cyan" id="btnEntry" style="margin-top:10px" onclick="applyEntryAssist()">WEAK-CHIP ASSIST (ANTI-FRAME DROP WAR)</div>
+      <span class="learn" onclick="showLearn('Target & Profiles','Configures Android native cmd game mode performance and game_overlay downscaling specifically for your selected game.')">Learn more ›</span>
     </div>
 
     <div class="card">
-      <div class="chead"><div class="ctitle">REFRESH RATE & FPS LOCK</div><span class="ctag">UP TO 144Hz</span></div>
-      <div class="cdesc">Kunci refresh rate layar & batas FPS game secara paksa agar tidak turun saat perang ramai.</div>
+      <div class="chead"><div class="ctitle" id="t1">REFRESH RATE & FPS LOCK</div><span class="ctag">UP TO 144Hz</span></div>
+      <div class="cdesc" id="d1">Lock screen refresh rate & game FPS cap to prevent frame drops during intense combat.</div>
       <div class="grid4" id="hzGroup">
         <div class="btn" data-v="60" onclick="pickOpt('fps',60,this)">60 Hz</div>
         <div class="btn on" data-v="90" onclick="pickOpt('fps',90,this)">90 Hz</div>
         <div class="btn" data-v="120" onclick="pickOpt('fps',120,this)">120 Hz</div>
         <div class="btn" data-v="144" onclick="pickOpt('fps',144,this)">144 Hz</div>
       </div>
-      <div class="btn" style="margin-top:10px" onclick="execHzNow()">TERAPKAN HZ LOCK SEKARANG</div>
-      <span class="learn" onclick="showLearn('144Hz & FPS Lock','Mengunci peak_refresh_rate, min_refresh_rate, dan cmd game set --fps langsung melalui sistem Android sehingga frame rate lebih konsisten.')">Learn more ›</span>
+      <div class="btn" id="b1" style="margin-top:10px" onclick="execHzNow()">APPLY HZ LOCK NOW</div>
+      <span class="learn" onclick="showLearn('144Hz & FPS Lock','Forces peak_refresh_rate, min_refresh_rate, and cmd game set --fps via system settings for consistent frame pacing.')">Learn more ›</span>
     </div>
 
     <div class="card">
-      <div class="chead"><div class="ctitle">RENDER SCALE & ANTI-ALIASING</div><span class="ctag">GPU PIPELINE</span></div>
-      <div class="cdesc">Turunkan skala render 3D untuk melancarkan GPU kentang, dan pilih filter Anti-Aliasing sesuai kebutuhan.</div>
+      <div class="chead"><div class="ctitle" id="t2">RENDER SCALE & ANTI-ALIASING</div><span class="ctag">GPU PIPELINE</span></div>
+      <div class="cdesc" id="d2">Lower 3D render scale for smoother FPS and pick Anti-Aliasing filter pipeline.</div>
       <div class="grid4" id="scaleGroup" style="margin-bottom:12px">
         <div class="btn" data-v="0.55" onclick="pickOpt('scale','0.55',this)">0.55x</div>
         <div class="btn" data-v="0.65" onclick="pickOpt('scale','0.65',this)">0.65x</div>
@@ -132,59 +127,55 @@ input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,25
       </div>
       <div class="grid3" id="aaGroup">
         <div class="btn on" data-v="off" onclick="setAA('off',this)">AA OFF<br><span style="font-size:10px;opacity:.75">Max FPS</span></div>
-        <div class="btn" data-v="fxaa" onclick="setAA('fxaa',this)">VULKAN FXAA<br><span style="font-size:10px;opacity:.75">Halus Ringan</span></div>
-        <div class="btn" data-v="msaa4x" onclick="setAA('msaa4x',this)">4x MSAA<br><span style="font-size:10px;opacity:.75">Tajam HD</span></div>
+        <div class="btn" data-v="fxaa" onclick="setAA('fxaa',this)">VULKAN FXAA<br><span style="font-size:10px;opacity:.75">Smooth</span></div>
+        <div class="btn" data-v="msaa4x" onclick="setAA('msaa4x',this)">4x MSAA<br><span style="font-size:10px;opacity:.75">Sharp HD</span></div>
       </div>
-      <span class="learn" onclick="showLearn('Render Scale & Anti-Aliasing','Render Scale menurunkan resolusi internal 3D tanpa membuat tombol HUD buram. Vulkan FXAA mengaktifkan pipeline SkiaVulkan untuk mengurangi gerigi objek.')">Learn more ›</span>
+      <span class="learn" onclick="showLearn('Render Scale & Anti-Aliasing','Downscales internal 3D game resolution while keeping UI crisp, or switches HWUI renderer to SkiaVulkan.')">Learn more ›</span>
     </div>
 
-    <div class="btn btn-full on" onclick="activateAllEngine()">ACTIVATE LIGHT APEX ENGINE</div>
-    <div class="btn btn-full" onclick="restoreAllEngine()">RESTORE DEFAULT SYSTEM</div>
+    <div class="btn btn-full on" id="btnAct" onclick="activateAllEngine()">ACTIVATE LIGHT APEX ENGINE</div>
+    <div class="btn btn-full" id="btnRst" onclick="restoreAllEngine()">RESTORE DEFAULT SYSTEM</div>
   </div>
-
-  <!-- TAB 2: ALL SENSI & AIM -->
   <div id="pSensi" class="page">
     <div class="card">
-      <div class="chead"><div class="ctitle">ALL SENSI FPS & PENAHAN AKURASI</div><span class="ctag">AIM LOCK FEEL</span></div>
-      <div class="cdesc">Kalibrasi sensitivitas sentuhan layar, waktu respons tap tembak, dan penahan mikro-getar (Aim Hold) agar crosshair stabil saat menembak.</div>
+      <div class="chead"><div class="ctitle" id="t3">ALL SENSI FPS & AIM STABILIZER</div><span class="ctag">AIM LOCK FEEL</span></div>
+      <div class="cdesc" id="d3">Calibrate touch sensitivity, fire tap response, and micro-jitter Aim Hold lock.</div>
       <div class="grid3" id="sensiGroup" style="margin-bottom:14px">
-        <div class="btn on" data-v="precision" onclick="pickOpt('sensiPreset','precision',this)">PRECISION<br><span style="font-size:10px;opacity:.75">Penahan Akurasi</span></div>
-        <div class="btn" data-v="balanced" onclick="pickOpt('sensiPreset','balanced',this)">BALANCED<br><span style="font-size:10px;opacity:.75">Pro Turnamen</span></div>
-        <div class="btn" data-v="flick" onclick="pickOpt('sensiPreset','flick',this)">ULTRA FLICK<br><span style="font-size:10px;opacity:.75">Putar 360° Cepat</span></div>
+        <div class="btn on" data-v="precision" onclick="pickOpt('sensiPreset','precision',this)">PRECISION<br><span style="font-size:10px;opacity:.75">Aim Hold</span></div>
+        <div class="btn" data-v="balanced" onclick="pickOpt('sensiPreset','balanced',this)">BALANCED<br><span style="font-size:10px;opacity:.75">Pro Tourney</span></div>
+        <div class="btn" data-v="flick" onclick="pickOpt('sensiPreset','flick',this)">ULTRA FLICK<br><span style="font-size:10px;opacity:.75">360° Fast</span></div>
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Pointer Speed (-7 s/d +7)</div><div style="font-size:11px;color:var(--muted)">Kecepatan geser kamera horizontal/vertikal</div></div>
+        <div><div style="font-size:13px;font-weight:700">Pointer Speed (-7 to +7)</div><div style="font-size:11px;color:var(--muted)">Camera swipe velocity</div></div>
         <input id="ptrInput" type="number" min="-7" max="7" value="4" style="width:76px;text-align:center">
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Tap Response (ms)</div><div style="font-size:11px;color:var(--muted)">Makin kecil (80-120ms) makin cepat peluru keluar</div></div>
+        <div><div style="font-size:13px;font-weight:700">Tap Response (ms)</div><div style="font-size:11px;color:var(--muted)">Lower = faster fire trigger</div></div>
         <input id="tapInput" type="number" min="50" max="400" value="100" style="width:76px;text-align:center">
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Penahan Akurasi (Aim Hold)</div><div style="font-size:11px;color:var(--muted)">Kunci touch_slop rendah untuk mencegah aim goyang</div></div>
+        <div><div style="font-size:13px;font-weight:700">Aim Accuracy Hold</div><div style="font-size:11px;color:var(--muted)">Locks low touch_slop to reduce recoil shake</div></div>
         <div id="aimHoldSw" class="sw on" onclick="this.classList.toggle('on')"></div>
       </div>
-      <div class="btn btn-full on" style="margin-top:12px" onclick="applySensiNow()">TERAPKAN ALL SENSI SEKARANG</div>
-      <span class="learn" onclick="showLearn('All Sensi & Penahan Akurasi','Mengatur pointer_speed, tap_duration_threshold, multi_press_timeout, dan touch_slop langsung di database sistem Android sehingga respons layar lebih presisi saat aim jarak jauh maupun flick jarak dekat.')">Learn more ›</span>
+      <div class="btn btn-full on" id="b3" style="margin-top:12px" onclick="applySensiNow()">APPLY ALL SENSI NOW</div>
+      <span class="learn" onclick="showLearn('All Sensi & Aim Stabilizer','Writes pointer_speed, tap_duration_threshold, multi_press_timeout, and touch_slop directly into Android system settings.')">Learn more ›</span>
     </div>
   </div>
 
-  <!-- TAB 3: SYSTEM, CACHE & DISPLAY -->
   <div id="pSys" class="page">
     <div class="card">
-      <div class="chead"><div class="ctitle">SMART TRIM CACHE & FSTRIM</div><span class="ctag">STORAGE SPEED</span></div>
-      <div class="cdesc">Bebaskan tumpukan cache sistem sesuai kapasitas pilihan untuk menghilangkan patah-patah saat memuat map.</div>
+      <div class="chead"><div class="ctitle" id="t4">SMART TRIM CACHE & FSTRIM</div><span class="ctag">STORAGE SPEED</span></div>
+      <div class="cdesc" id="d4">Flush accumulated system caches to eliminate map loading stutter.</div>
       <div class="grid4">
         <div class="btn" onclick="runTrim(300)">300 MB</div>
         <div class="btn" onclick="runTrim(500)">500 MB</div>
         <div class="btn" onclick="runTrim(1024)">1 GB</div>
         <div class="btn on" onclick="runTrim(0)">DEEP ALL</div>
       </div>
-      <span class="learn" onclick="showLearn('Smart Trim Cache','Menjalankan pm trim-caches sesuai ukuran target serta sm fstrim untuk mengoptimalkan blok memori UFS/eMMC dan membaca kenaikan RAM bebas secara langsung.')">Learn more ›</span>
+      <span class="learn" onclick="showLearn('Smart Trim Cache','Executes pm trim-caches for your chosen size plus sm fstrim and verifies freed RAM in real time.')">Learn more ›</span>
     </div>
-
     <div class="card">
-      <div class="chead"><div class="ctitle">UI ANIMATION & BLUR</div><span class="ctag">ZERO DELAY</span></div>
+      <div class="chead"><div class="ctitle" id="t5">UI ANIMATION & BLUR</div><span class="ctag">ZERO DELAY</span></div>
       <div class="grid4" id="animGroup" style="margin-bottom:10px">
         <div class="btn on" data-v="0.0" onclick="setAnimScale('0.0',this)">0.0x</div>
         <div class="btn" data-v="0.5" onclick="setAnimScale('0.5',this)">0.5x</div>
@@ -192,70 +183,65 @@ input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,25
         <div class="btn" data-v="1.0" onclick="setAnimScale('1.0',this)">1.0x</div>
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Matikan Efek Blur Sistem</div><div style="font-size:11px;color:var(--muted)">Mengurangi beban GPU kompositor layar</div></div>
+        <div><div style="font-size:13px;font-weight:700">Disable Window Blurs</div><div style="font-size:11px;color:var(--muted)">Reduces SurfaceFlinger GPU compositor load</div></div>
         <div id="blurSw" class="sw on" onclick="toggleBlur(this)"></div>
       </div>
     </div>
-
     <div class="card">
-      <div class="chead"><div class="ctitle">CUSTOM RESOLUTION & DPI</div><span class="ctag" id="dispCur">--</span></div>
+      <div class="chead"><div class="ctitle" id="t6">CUSTOM RESOLUTION & DPI</div><span class="ctag" id="dispCur">--</span></div>
       <div class="grid2" style="margin-bottom:10px">
-        <input id="inRes" placeholder="Resolusi (mis. 720x1600)">
-        <input id="inDpi" placeholder="DPI (mis. 360)">
+        <input id="inRes" placeholder="Resolution (e.g. 720x1600)">
+        <input id="inDpi" placeholder="DPI (e.g. 360)">
       </div>
       <div class="grid2">
-        <div class="btn on" onclick="applyDisp()">TERAPKAN DISPLAY</div>
-        <div class="btn" onclick="resetDisp()">RESET ASLI</div>
+        <div class="btn on" onclick="applyDisp()">APPLY DISPLAY</div>
+        <div class="btn" onclick="resetDisp()">RESET STOCK</div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 4: MODULES & WAR NET -->
   <div id="pMod" class="page">
     <div class="card">
-      <div class="chead"><div class="ctitle">ANTI-LAG WAR NET BOOST</div><span class="ctag">PING STABILIZER</span></div>
-      <div class="cdesc">Matikan mode tidur chip Wi-Fi, alihkan jalur ke Cloudflare DNS 1.1.1.1, dan blokir aplikasi latar belakang mencuri kuota saat perang.</div>
+      <div class="chead"><div class="ctitle" id="t7">ANTI-LAG WAR NET BOOST</div><span class="ctag">PING STABILIZER</span></div>
+      <div class="cdesc" id="d7">Disable Wi-Fi power sleep, route to Cloudflare DNS 1.1.1.1, and lock background sync during war.</div>
       <div class="grid2">
-        <div class="btn on" onclick="warNet(true)">AKTIFKAN WAR NET</div>
-        <div class="btn" onclick="warNet(false)">NORMALISASI NET</div>
+        <div class="btn on" onclick="warNet(true)">ENABLE WAR NET</div>
+        <div class="btn" onclick="warNet(false)">RESTORE NET</div>
       </div>
-      <span class="learn" onclick="showLearn('Anti-Lag War Net Boost','Menjalankan settings put global wifi_power_save 0, private_dns Cloudflare 1.1.1.1, dan cmd netpolicy set restrict-background true agar koneksi game diprioritaskan penuh saat war.')">Learn more ›</span>
+      <span class="learn" onclick="showLearn('Anti-Lag War Net Boost','Disables wifi_power_save, sets Private DNS to one.one.one.one, flushes DNS resolver, and restricts background data.')">Learn more ›</span>
     </div>
-
     <div class="card">
-      <div class="chead"><div class="ctitle">IN-APP MODULE & SCRIPT RUNNER</div><span class="ctag">SHIZUKU / ROOT</span></div>
-      <div class="cdesc">Jalankan paket tweak modul internal atau tempel skrip shell (.sh) buatanmu langsung di sini.</div>
+      <div class="chead"><div class="ctitle" id="t8">IN-APP MODULE & SCRIPT RUNNER</div><span class="ctag">SHIZUKU / ROOT</span></div>
+      <div class="cdesc" id="d8">Run built-in tweak modules or paste your own shell (.sh) script below.</div>
       <div class="grid2" style="margin-bottom:10px">
         <div class="btn" onclick="loadPresetMod('sf')">MOD: SurfaceFlinger</div>
         <div class="btn" onclick="loadPresetMod('dex')">MOD: Speed DexOpt</div>
       </div>
-      <textarea id="modScript" rows="4" placeholder="# Tempel perintah modul .sh di sini..."></textarea>
-      <div class="btn btn-full on" style="margin-top:10px" onclick="execMod()">JALANKAN MODUL SEKARANG</div>
+      <textarea id="modScript" rows="4" placeholder="# Paste shell module commands here..."></textarea>
+      <div class="btn btn-full on" id="b8" style="margin-top:10px" onclick="execMod()">EXECUTE MODULE NOW</div>
     </div>
-
     <div class="card">
-      <div class="chead"><div class="ctitle">APP MANAGER & SHELL TERMINAL</div><span class="ctag">DIRECT ADB</span></div>
+      <div class="chead"><div class="ctitle" id="t9">APP MANAGER & SHELL TERMINAL</div><span class="ctag">DIRECT ADB</span></div>
       <div class="grid2" style="margin-bottom:10px">
         <div class="btn" onclick="appAct('stop')">FORCE STOP</div>
         <div class="btn" onclick="appAct('clear_cache')">CLEAR CACHE</div>
         <div class="btn" onclick="appAct('compile_speed')">SPEED COMPILE</div>
-        <div class="btn" onclick="appAct('launch')">LAUNCH GAME</div>
+        <div class="btn on" onclick="appAct('launch')">LAUNCH GAME</div>
       </div>
       <div style="display:flex;gap:8px">
-        <input id="cmdIn" placeholder="Perintah shell manual...">
+        <input id="cmdIn" placeholder="Custom shell command...">
         <div class="btn on" style="width:96px" onclick="runCmd()">EXEC</div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 5: ABOUT -->
   <div id="pAbout" class="page">
     <div class="card">
       <div class="chead"><div class="ctitle">LIGHT APEX v7.0 — TSUKUYOMI</div><span class="ctag">OFFICIAL</span></div>
-      <div class="cdesc">Engine optimasi gaming & sistem tanpa root (Shizuku UID=2000) maupun Root (UID=0) yang dirancang khusus untuk stabilitas FPS, akurasi sentuhan, dan jaringan anti-lag.</div>
+      <div class="cdesc">System & gaming optimization engine for Shizuku (UID=2000) & Root (UID=0). Engineered for stable FPS, pinpoint touch accuracy, and zero-lag network routing.</div>
       <div class="grid2">
         <div class="btn on" onclick="openExt('https://www.'+'magiskmodule.com'+'/author/lightkrusher')">MAGISKMODULE</div>
-        <div class="btn btn-cyan" onclick="openExt('https://t.'+'me'+'/lightkrushercommunity')">TELEGRAM GRUP</div>
+        <div class="btn btn-cyan" onclick="openExt('https://t.'+'me'+'/lightkrushercommunity')">TELEGRAM GROUP</div>
       </div>
     </div>
   </div>
@@ -265,7 +251,7 @@ input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,25
   <div class="mbox" onclick="event.stopPropagation()">
     <div style="font-size:15px;font-weight:900;color:#fda4af;margin-bottom:8px" id="mTitle">Info</div>
     <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;margin-bottom:14px" id="mBody">Detail</div>
-    <div class="btn btn-full on" onclick="document.getElementById('learnModal').classList.remove('open')">MENGERTI</div>
+    <div class="btn btn-full on" onclick="document.getElementById('learnModal').classList.remove('open')">GOT IT</div>
   </div>
 </div>
 
@@ -278,8 +264,14 @@ input,select,textarea{width:100%;background:#09070d;border:1px solid rgba(255,25
 </div>
 <script>
 const KEY='light_apex_v7_tsukuyomi';
-let st={pkg:'com.garena.game.codm',fps:90,scale:'0.75',aa:'off',sensiPreset:'precision',ptr:4,tap:100,aimHold:true,anim:'0.0',blur:true};
+let st={lang:'en',pkg:'com.garena.game.codm',fps:90,scale:'0.75',aa:'off',sensiPreset:'precision',ptr:4,tap:100,aimHold:true,anim:'0.0',blur:true};
 let allApps=[{name:'Call of Duty: Mobile (Garena)',pkg:'com.garena.game.codm'}];
+const I18N={
+  en:{t0:'TARGET GAME & PROFILE',d0:'Select target game (auto-detected) and apply a ready profile or customize manually.',entry:'WEAK-CHIP ASSIST (ANTI-FRAME DROP WAR)',t1:'REFRESH RATE & FPS LOCK',d1:'Lock screen refresh rate & game FPS cap to prevent frame drops during intense combat.',b1:'APPLY HZ LOCK NOW',t2:'RENDER SCALE & ANTI-ALIASING',d2:'Lower 3D render scale for smoother FPS and pick Anti-Aliasing filter pipeline.',act:'ACTIVATE LIGHT APEX ENGINE',rst:'RESTORE DEFAULT SYSTEM',t3:'ALL SENSI FPS & AIM STABILIZER',d3:'Calibrate touch sensitivity, fire tap response, and micro-jitter Aim Hold lock.',b3:'APPLY ALL SENSI NOW',t4:'SMART TRIM CACHE & FSTRIM',d4:'Flush accumulated system caches to eliminate map loading stutter.',t5:'UI ANIMATION & BLUR',t6:'CUSTOM RESOLUTION & DPI',t7:'ANTI-LAG WAR NET BOOST',d7:'Disable Wi-Fi power sleep, route to Cloudflare DNS 1.1.1.1, and lock background sync during war.',t8:'IN-APP MODULE & SCRIPT RUNNER',d8:'Run built-in tweak modules or paste your own shell (.sh) script below.',b8:'EXECUTE MODULE NOW',t9:'APP MANAGER & SHELL TERMINAL'},
+  id:{t0:'TARGET GAME & PROFILE',d0:'Pilih game target (otomatis terdeteksi dari HP) lalu aktifkan profil siap pakai atau atur manual.',entry:'BANTUAN CHIP ENTRY (ANTI-FRAME DROP WAR)',t1:'REFRESH RATE & FPS LOCK',d1:'Kunci refresh rate layar & batas FPS game secara paksa agar tidak turun saat perang ramai.',b1:'TERAPKAN HZ LOCK SEKARANG',t2:'RENDER SCALE & ANTI-ALIASING',d2:'Turunkan skala render 3D untuk melancarkan GPU kentang, dan pilih filter Anti-Aliasing.',act:'ACTIVATE LIGHT APEX ENGINE',rst:'RESTORE DEFAULT SYSTEM',t3:'ALL SENSI FPS & PENAHAN AKURASI',d3:'Kalibrasi sensitivitas sentuhan layar, respons tap tembak, dan penahan mikro-getar (Aim Hold).',b3:'TERAPKAN ALL SENSI SEKARANG',t4:'SMART TRIM CACHE & FSTRIM',d4:'Bebaskan tumpukan cache sistem sesuai pilihan untuk menghilangkan patah-patah saat memuat map.',t5:'UI ANIMATION & BLUR',t6:'CUSTOM RESOLUTION & DPI',t7:'ANTI-LAG WAR NET BOOST',d7:'Matikan mode tidur chip Wi-Fi, alihkan jalur ke Cloudflare DNS 1.1.1.1, dan blokir data latar belakang.',t8:'IN-APP MODULE & SCRIPT RUNNER',d8:'Jalankan paket tweak modul internal atau tempel skrip shell (.sh) buatanmu langsung di sini.',b8:'JALANKAN MODUL SEKARANG',t9:'APP MANAGER & SHELL TERMINAL'}
+};
+function applyLang(){const L=I18N[st.lang]||I18N.en;document.getElementById('langBtn').textContent=st.lang.toUpperCase();Object.keys(L).forEach(k=>{const el=document.getElementById(k);if(el)el.textContent=L[k];});['entry','act','rst'].forEach(k=>{const el=document.getElementById('btn'+k[0].toUpperCase()+k.slice(1));if(el)el.textContent=L[k];});}
+function toggleLang(){st.lang=st.lang==='en'?'id':'en';save();applyLang();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st=Object.assign(st,s);}catch(e){}}
 function log(m,err){const b=document.getElementById('logBox');b.className=err||String(m).startsWith('ERR')?'console err':'console';b.textContent=m;}
@@ -289,29 +281,15 @@ function openExt(u){if(window.ApexNative&&ApexNative.openUrl)ApexNative.openUrl(
 function getPkg(){return st.pkg==='custom'?(document.getElementById('customPkg').value.trim()||'com.garena.game.codm'):st.pkg;}
 function pickOpt(k,v,el){st[k]=v;save();el.parentElement.querySelectorAll('.btn').forEach(b=>b.classList.remove('on'));el.classList.add('on');}
 function onPkgChange(){const v=document.getElementById('pkgSelect').value;st.pkg=v;save();document.getElementById('customPkg').style.display=v==='custom'?'block':'none';}
-function renderApps(q){
-  const sel=document.getElementById('pkgSelect');const cur=st.pkg;sel.innerHTML='';
-  allApps.filter(a=>!q||a.name.toLowerCase().includes(q)||a.pkg.toLowerCase().includes(q)).forEach(a=>{const o=document.createElement('option');o.value=a.pkg;o.textContent=a.name;sel.appendChild(o);});
-  const c=document.createElement('option');c.value='custom';c.textContent='+ Ketik Package Manual...';sel.appendChild(c);sel.value=cur;
-}
+function renderApps(q){const sel=document.getElementById('pkgSelect');const cur=st.pkg;sel.innerHTML='';allApps.filter(a=>!q||a.name.toLowerCase().includes(q)||a.pkg.toLowerCase().includes(q)).forEach(a=>{const o=document.createElement('option');o.value=a.pkg;o.textContent=a.name;sel.appendChild(o);});const c=document.createElement('option');c.value='custom';c.textContent='+ Custom Package Name...';sel.appendChild(c);sel.value=cur;}
 function filterApps(){renderApps(document.getElementById('appSearch').value.toLowerCase().trim());}
 function connectShizuku(){if(window.ApexNative){log(ApexNative.requestShizuku());setTimeout(refresh,1200);}}
 window.onShizukuResult=function(g){log(g?'OK: Shizuku (UID=2000) granted!':'ERR: Shizuku denied.',!g);refresh();};
-function applyPresetProfile(p){
-  if(p==='battery'){st.fps=60;st.scale='0.65';st.aa='off';}
-  else if(p==='maximum'){st.fps=120;st.scale='0.85';st.aa='fxaa';}
-  else{st.fps=90;st.scale='0.75';st.aa='off';}
-  save();syncUI();activateAllEngine();
-}
+function applyPresetProfile(p){if(p==='battery'){st.fps=60;st.scale='0.65';st.aa='off';}else if(p==='maximum'){st.fps=120;st.scale='0.85';st.aa='fxaa';}else{st.fps=90;st.scale='0.75';st.aa='off';}save();syncUI();activateAllEngine();}
 function applyEntryAssist(){st.fps=60;st.scale='0.60';st.aa='off';st.anim='0.0';st.blur=true;save();syncUI();if(window.ApexNative){ApexNative.applyWarNetBoost(true);activateAllEngine();}}
 function execHzNow(){if(window.ApexNative){log(ApexNative.applyHzLock(st.fps,getPkg()));refresh();}}
 function setAA(m,el){pickOpt('aa',m,el);if(window.ApexNative)log(ApexNative.applyAntiAliasing(m,getPkg()));}
-function applySensiNow(){
-  st.ptr=parseInt(document.getElementById('ptrInput').value)||0;
-  st.tap=parseInt(document.getElementById('tapInput').value)||100;
-  st.aimHold=document.getElementById('aimHoldSw').classList.contains('on');save();
-  if(window.ApexNative){log(ApexNative.applySensiPro(st.sensiPreset,st.ptr,st.tap,st.aimHold));refresh();}
-}
+function applySensiNow(){st.ptr=parseInt(document.getElementById('ptrInput').value)||0;st.tap=parseInt(document.getElementById('tapInput').value)||100;st.aimHold=document.getElementById('aimHoldSw').classList.contains('on');save();if(window.ApexNative){log(ApexNative.applySensiPro(st.sensiPreset,st.ptr,st.tap,st.aimHold));refresh();}}
 function runTrim(mb){if(window.ApexNative){log('Trimming cache...');setTimeout(()=>{log(ApexNative.trimCacheSize(mb));refresh();},60);}}
 function setAnimScale(v,el){pickOpt('anim',v,el);if(window.ApexNative)log(ApexNative.runCustomCommand('settings put global window_animation_scale '+v+'; settings put global transition_animation_scale '+v+'; settings put global animator_duration_scale '+v));}
 function toggleBlur(el){el.classList.toggle('on');st.blur=el.classList.contains('on');save();if(window.ApexNative)log(ApexNative.runCustomCommand('settings put global disable_window_blurs '+(st.blur?1:0)));}
@@ -322,39 +300,11 @@ function loadPresetMod(t){document.getElementById('modScript').value=t==='sf'?'#
 function execMod(){if(window.ApexNative)log(ApexNative.runModuleScript(document.getElementById('modScript').value));}
 function appAct(a){if(window.ApexNative)log(ApexNative.manageApp(a,getPkg()));}
 function runCmd(){const c=document.getElementById('cmdIn').value.trim();if(c&&window.ApexNative)log(ApexNative.runCustomCommand(c));}
-function activateAllEngine(){
-  if(!window.ApexNative)return;save();
-  const cfg={targetPkg:getPkg(),fps:st.fps,scale:st.scale,animScale:st.anim,disableBlur:st.blur,netLock:true};
-  log('[ENGINE] Activating Tsukuyomi Apex...');
-  setTimeout(()=>{log(ApexNative.applyConfig(JSON.stringify(cfg)));refresh();},60);
-}
+function activateAllEngine(){if(!window.ApexNative)return;save();const cfg={targetPkg:getPkg(),fps:st.fps,scale:st.scale,animScale:st.anim,disableBlur:st.blur,netLock:true};log('[ENGINE] Activating Tsukuyomi Apex...');setTimeout(()=>{log(ApexNative.applyConfig(JSON.stringify(cfg)));refresh();},60);}
 function restoreAllEngine(){if(window.ApexNative){log(ApexNative.restoreDefault(getPkg()));refresh();}}
-function syncUI(){
-  document.querySelectorAll('#hzGroup .btn').forEach(b=>b.classList.toggle('on',Number(b.dataset.v)===st.fps));
-  document.querySelectorAll('#scaleGroup .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.scale));
-  document.querySelectorAll('#aaGroup .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.aa));
-  document.querySelectorAll('#sensiGroup .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.sensiPreset));
-  document.getElementById('ptrInput').value=st.ptr;document.getElementById('tapInput').value=st.tap;
-  document.getElementById('aimHoldSw').classList.toggle('on',st.aimHold);
-  document.getElementById('blurSw').classList.toggle('on',st.blur);
-}
-function refresh(){
-  if(!window.ApexNative)return;
-  try{
-    const d=JSON.parse(ApexNative.getTelemetry());
-    const b=document.getElementById('modeBadge');b.textContent=d.accessMode;b.className=d.accessMode.includes('LOCKED')?'badge':'badge ok';
-    document.getElementById('tempVal').textContent=d.tempC+'°C';document.getElementById('ramVal').textContent=d.ramFreeMb+'M';
-    document.getElementById('hzVal').textContent=d.hz;document.getElementById('ptrVal').textContent='PTR:'+d.ptr;
-    document.getElementById('dispCur').textContent=d.res+' @ '+d.dpi+'dpi';
-    const c=JSON.parse(ApexNative.getChipsetInfo());
-    document.getElementById('chipBar').textContent='SoC: '+c.soc+' • '+c.gpu;
-  }catch(e){}
-}
-window.onload=function(){
-  load();
-  if(window.ApexNative){try{const list=JSON.parse(ApexNative.getInstalledApps());if(list.length)allApps=list;}catch(e){}}
-  renderApps('');syncUI();refresh();setInterval(refresh,4500);
-};
+function syncUI(){document.querySelectorAll('#hzGroup .btn').forEach(b=>b.classList.toggle('on',Number(b.dataset.v)===st.fps));document.querySelectorAll('#scaleGroup .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.scale));document.querySelectorAll('#aaGroup .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.aa));document.querySelectorAll('#sensiGroup .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===st.sensiPreset));document.getElementById('ptrInput').value=st.ptr;document.getElementById('tapInput').value=st.tap;document.getElementById('aimHoldSw').classList.toggle('on',st.aimHold);document.getElementById('blurSw').classList.toggle('on',st.blur);}
+function refresh(){if(!window.ApexNative)return;try{const d=JSON.parse(ApexNative.getTelemetry());const b=document.getElementById('modeBadge');b.textContent=d.accessMode;b.className=d.accessMode.includes('LOCKED')?'badge':'badge ok';document.getElementById('tempVal').textContent=d.tempC+'°C';document.getElementById('ramVal').textContent=d.ramFreeMb+'M';document.getElementById('hzVal').textContent=d.hz;document.getElementById('ptrVal').textContent='PTR:'+d.ptr;document.getElementById('dispCur').textContent=d.res+' @ '+d.dpi+'dpi';const c=JSON.parse(ApexNative.getChipsetInfo());document.getElementById('chipBar').textContent='SoC: '+c.soc+' • '+c.gpu;}catch(e){}}
+window.onload=function(){load();applyLang();if(window.ApexNative){try{const list=JSON.parse(ApexNative.getInstalledApps());if(list.length)allApps=list;}catch(e){}}renderApps('');syncUI();refresh();setInterval(refresh,4500);};
 </script>
 </body>
 </html>
