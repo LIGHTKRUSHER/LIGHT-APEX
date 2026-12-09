@@ -28,6 +28,11 @@ class MainActivity : AppCompatActivity() {
 
     private val binderListener = Shizuku.OnBinderReceivedListener {
         runOnUiThread {
+            try {
+                if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                    Shizuku.requestPermission(1001)
+                }
+            } catch (_: Exception) {}
             if (::webView.isInitialized) {
                 webView.evaluateJavascript("if(window.refresh) refresh();", null)
             }
@@ -68,6 +73,12 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = WebViewClient()
         webView.addJavascriptInterface(WebAppInterface(this), "ApexNative")
         webView.loadUrl("file:///android_asset/index.html")
+
+        try {
+            if (Shizuku.pingBinder()) {
+                Shizuku.requestPermission(1001)
+            }
+        } catch (_: Exception) {}
     }
 
     override fun onDestroy() {
@@ -94,8 +105,6 @@ class MainActivity : AppCompatActivity() {
             return try {
                 if (!Shizuku.pingBinder()) {
                     "ERR: Shizuku service not running. Open Shizuku app & start it first."
-                } else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                    "OK: Shizuku (UID=2000) already granted!"
                 } else {
                     Shizuku.requestPermission(1001)
                     "WAIT: Requesting Shizuku permission popup..."
@@ -148,7 +157,7 @@ class MainActivity : AppCompatActivity() {
             return obj.toString()
         }
 
-                @JavascriptInterface
+        @JavascriptInterface
         fun getInstalledApps(): String {
             val arr = JSONArray()
             val pm = ctx.packageManager
