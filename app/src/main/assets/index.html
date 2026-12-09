@@ -1,82 +1,98 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>LIGHT APEX ULTIMATE</title>
+<title>LIGHT APEX MONARCH</title>
 <style>
   :root {
-    --bg:#05050A; --card:#0D0D18; --card2:#141426; --border:#252542;
-    --purple:#A855F7; --cyan:#22D3EE; --green:#10B981; --red:#F43F5E; --amber:#F59E0B;
+    --bg:#04040A; --card:#0B0B17; --card2:#121226; --border:#252548;
+    --purple:#A855F7; --cyan:#22D3EE; --blue:#3B82F6; --green:#10B981; --red:#F43F5E; --amber:#F59E0B;
     --text:#F8FAFC; --muted:#94A3B8;
   }
   * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; -webkit-tap-highlight-color:transparent; }
-  html, body { min-height:100vh; background:var(--bg); color:var(--text); }
-  body { padding:12px 12px 115px 12px; display:flex; flex-direction:column; }
+  html, body { min-height:100vh; background:radial-gradient(circle at top right, #180E36 0%, #04040A 45%); color:var(--text); }
+  body { padding:12px 12px 110px 12px; display:flex; flex-direction:column; }
 
-  .top { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px; }
-  .brand { font-size:21px; font-weight:900; letter-spacing:1.8px; background:linear-gradient(90deg,#C084FC,#22D3EE); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
-  .sub { font-size:10px; color:var(--muted); margin-top:2px; }
-  .pill { font-size:10px; padding:6px 12px; border-radius:99px; font-weight:800; border:1px solid #6D28D9; background:#1E1B4B; color:#C084FC; }
+  .top { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px; gap:6px; }
+  .brand { font-size:20px; font-weight:900; letter-spacing:1.8px; background:linear-gradient(90deg,#C084FC,#22D3EE); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .sub { font-size:9px; color:var(--muted); margin-top:2px; letter-spacing:0.5px; }
+  .top-actions { display:flex; align-items:center; gap:6px; }
+  .lang-btn { font-size:10px; padding:6px 9px; border-radius:99px; font-weight:900; border:1px solid #0891B2; background:#082F49; color:#67E8F9; }
+  .pill { font-size:9px; padding:6px 10px; border-radius:99px; font-weight:800; border:1px solid #6D28D9; background:#1E1B4B; color:#C084FC; }
   .pill.active { background:#064E3B; color:#34D399; border-color:#10B981; box-shadow:0 0 14px rgba(16,185,129,0.4); }
   .pill.warn { background:#451A03; color:#FBBF24; border-color:#F59E0B; }
 
   .tele { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:12px; }
-  .tbox { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 4px; text-align:center; }
-  .tval { font-size:14px; font-weight:900; color:var(--cyan); }
-  .tlbl { font-size:9px; color:var(--muted); margin-top:2px; text-transform:uppercase; }
+  .tbox { background:linear-gradient(180deg,#111124,#0A0A14); border:1px solid #2A2A52; border-radius:12px; padding:9px 4px; text-align:center; box-shadow:inset 0 0 12px rgba(34,211,238,0.06); }
+  .tval { font-size:13px; font-weight:900; color:var(--cyan); text-shadow:0 0 8px rgba(34,211,238,0.4); }
+  .tlbl { font-size:8px; color:var(--muted); margin-top:2px; text-transform:uppercase; letter-spacing:0.6px; }
 
   .page { display:none; flex:1; }
   .page.active { display:block; }
 
-  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:13px; margin-bottom:12px; }
-  .ctitle { font-size:11px; font-weight:800; color:#C084FC; letter-spacing:1px; margin-bottom:10px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; }
-  .badge-mini { font-size:9px; padding:2px 7px; border-radius:6px; background:#1B1B34; color:var(--cyan); border:1px solid #2E2E5A; }
+  .card { background:linear-gradient(180deg,rgba(15,15,32,0.95),rgba(9,9,20,0.98)); border:1px solid #282850; border-radius:14px; padding:13px; margin-bottom:12px; box-shadow:0 4px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(192,132,252,0.18); }
+  .ctitle { font-size:11px; font-weight:900; color:#C084FC; letter-spacing:1px; margin-bottom:10px; text-transform:uppercase; display:flex; justify-content:space-between; align-items:center; }
+  .badge-mini { font-size:9px; padding:2px 8px; border-radius:6px; background:#191936; color:var(--cyan); border:1px solid #2E2E64; }
 
-  /* Custom Neon Dropdown Trigger */
-  .neon-select { width:100%; background:linear-gradient(135deg,#141428,#1B1433); color:var(--text); border:1px solid #4C1D95; border-radius:11px; padding:11px 12px; font-size:12px; font-weight:700; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; box-shadow:inset 0 0 12px rgba(168,85,247,0.12); }
-  .neon-select:active { border-color:var(--cyan); background:#1E1B4B; }
+  .neon-select { width:100%; background:linear-gradient(135deg,#13132B,#1E1338); color:var(--text); border:1px solid #5B21B6; border-radius:11px; padding:11px 12px; font-size:12px; font-weight:700; margin-bottom:9px; display:flex; justify-content:space-between; align-items:center; box-shadow:inset 0 0 12px rgba(168,85,247,0.15); }
+  .neon-select:active { border-color:var(--cyan); }
   .neon-arrow { color:var(--cyan); font-size:11px; font-weight:900; }
 
-  .field { width:100%; background:var(--card2); color:var(--text); border:1px solid #2E2E52; border-radius:10px; padding:10px; font-size:12px; margin-bottom:9px; outline:none; }
-  .slider { width:100%; accent-color:var(--purple); margin:6px 0 12px; }
+  .field { width:100%; background:var(--card2); color:var(--text); border:1px solid #2E2E5A; border-radius:10px; padding:10px; font-size:12px; margin-bottom:9px; outline:none; }
   .g2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
 
-  .sw-row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #18182C; font-size:12px; gap:10px; }
+  .step-box { background:#111124; border:1px solid #282852; border-radius:11px; padding:10px; margin-bottom:9px; }
+  .step-top { display:flex; justify-content:space-between; align-items:center; font-size:11px; font-weight:700; margin-bottom:8px; }
+  .step-ctrl { display:grid; grid-template-columns:46px 1fr 46px; gap:8px; align-items:center; }
+  .step-btn { background:linear-gradient(135deg,#3B0764,#1E1B4B); border:1px solid #7E22CE; color:#E9D5FF; font-size:16px; font-weight:900; padding:7px 0; border-radius:9px; text-align:center; }
+  .step-btn:active { background:#22D3EE; color:#04040A; }
+  .step-num { background:#080812; border:1px solid #22D3EE; color:#22D3EE; font-size:13px; font-weight:900; text-align:center; padding:7px; border-radius:9px; width:100%; outline:none; }
+
+  .sw-row { display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #181830; font-size:12px; gap:10px; }
   .sw-row:last-child { border-bottom:none; }
   .sw-sub { font-size:10px; color:var(--muted); display:block; margin-top:2px; }
-  .chk { width:19px; height:19px; accent-color:var(--cyan); flex-shrink:0; }
 
-  .btn { background:var(--card2); border:1px solid #2F2F55; color:var(--text); padding:11px 8px; border-radius:10px; font-size:11px; font-weight:700; text-align:center; user-select:none; }
+  .tog { width:44px; height:24px; border-radius:99px; background:#1A1A34; border:1px solid #3B3B6B; position:relative; flex-shrink:0; transition:0.2s; }
+  .tog::after { content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#94A3B8; transition:0.2s; }
+  .tog.on { background:linear-gradient(135deg,#9333EA,#06B6D4); border-color:#22D3EE; box-shadow:0 0 12px rgba(34,211,238,0.5); }
+  .tog.on::after { left:22px; background:#fff; }
+
+  .btn { background:var(--card2); border:1px solid #2F2F5E; color:var(--text); padding:11px 8px; border-radius:10px; font-size:11px; font-weight:700; text-align:center; user-select:none; }
   .btn:active { background:#2E1065; border-color:var(--purple); }
   .btn-cyan { border-color:#0891B2; color:#67E8F9; }
   .btn-green { border-color:#059669; color:#6EE7B7; }
   .btn-red { border-color:#BE123C; color:#FDA4AF; }
   .btn-amber { border-color:#D97706; color:#FCD34D; }
 
-  .btn-main { width:100%; background:linear-gradient(135deg,#9333EA,#2563EB); color:#fff; padding:15px; border-radius:12px; font-size:14px; font-weight:900; letter-spacing:1px; text-align:center; box-shadow:0 4px 22px rgba(147,51,234,0.45); margin-bottom:8px; }
+  .btn-main { width:100%; background:linear-gradient(135deg,#9333EA,#2563EB,#06B6D4); color:#fff; padding:15px; border-radius:12px; font-size:13px; font-weight:900; letter-spacing:1.1px; text-align:center; box-shadow:0 4px 24px rgba(147,51,234,0.5); margin-bottom:8px; }
   .btn-rst { width:100%; background:#111120; color:var(--muted); border:1px solid var(--border); padding:11px; border-radius:10px; font-size:11px; font-weight:700; text-align:center; }
 
-  .console { background:#07070E; border:1px solid #1E1E36; border-radius:10px; padding:10px; font-family:monospace; font-size:11px; color:#34D399; min-height:60px; max-height:200px; overflow-y:auto; margin-top:10px; white-space:pre-wrap; word-break:break-word; }
+  .console { background:#06060D; border:1px solid #1E1E3C; border-radius:10px; padding:10px; font-family:monospace; font-size:11px; color:#34D399; min-height:58px; max-height:190px; overflow-y:auto; margin-top:10px; white-space:pre-wrap; word-break:break-word; }
   .console.err { color:#FB7185; }
 
-  /* Bottom Navigation */
-  .nav { position:fixed; bottom:0; left:0; right:0; background:#0A0A14; border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:8px 6px 12px; z-index:90; }
-  .nav-item { text-align:center; font-size:10px; font-weight:800; color:var(--muted); padding:6px 2px; border-radius:8px; }
-  .nav-item.active { color:#fff; background:linear-gradient(135deg,#6D28D9,#1D4ED8); }
+  .dev-hero { text-align:center; padding:16px 12px; background:radial-gradient(circle at center, rgba(168,85,247,0.22), rgba(11,11,23,0.95)); border:1px solid #6D28D9; border-radius:16px; margin-bottom:12px; }
+  .dev-avatar { width:64px; height:64px; margin:0 auto 10px; border-radius:50%; background:linear-gradient(135deg,#A855F7,#22D3EE); display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:900; color:#fff; box-shadow:0 0 22px rgba(34,211,238,0.5); }
+  .dev-name { font-size:18px; font-weight:900; letter-spacing:1px; background:linear-gradient(90deg,#E879F9,#22D3EE); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .dev-role { font-size:11px; color:#CBD5E1; margin-top:3px; }
+  .link-card { display:flex; justify-content:space-between; align-items:center; background:#121228; border:1px solid #3B3B70; border-radius:12px; padding:12px; margin-bottom:8px; }
+  .link-card:active { border-color:#22D3EE; background:#1A1A3A; }
+
+  .nav { position:fixed; bottom:0; left:0; right:0; background:#090914; border-top:1px solid #26264A; display:grid; grid-template-columns:repeat(5,1fr); padding:7px 4px 11px; z-index:90; }
+  .nav-item { text-align:center; font-size:9px; font-weight:800; color:var(--muted); padding:6px 2px; border-radius:8px; }
+  .nav-item.active { color:#fff; background:linear-gradient(135deg,#7E22CE,#1D4ED8); box-shadow:0 0 12px rgba(126,34,206,0.45); }
   .nav-ico { font-size:14px; display:block; margin-bottom:2px; }
 
-  /* Custom Neon Cyber Modal Picker */
-  .modal-bg { display:none; position:fixed; inset:0; background:rgba(3,3,8,0.84); backdrop-filter:blur(6px); z-index:200; align-items:flex-end; justify-content:center; }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(3,3,8,0.85); z-index:200; align-items:flex-end; justify-content:center; }
   .modal-bg.open { display:flex; }
-  .modal-sheet { width:100%; max-width:500px; background:linear-gradient(180deg,#121225,#090912); border-top:2px solid #A855F7; border-radius:20px 20px 0 0; padding:16px 14px 26px; box-shadow:0 -8px 35px rgba(168,85,247,0.35); max-height:78vh; overflow-y:auto; }
+  .modal-sheet { width:100%; max-width:500px; background:linear-gradient(180deg,#13132B,#080812); border-top:2px solid #A855F7; border-radius:20px 20px 0 0; padding:16px 14px 26px; box-shadow:0 -8px 35px rgba(168,85,247,0.4); max-height:78vh; overflow-y:auto; }
   .modal-hdr { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; margin-bottom:10px; border-bottom:1px solid #242442; }
-  .modal-title { font-size:13px; font-weight:900; letter-spacing:1px; background:linear-gradient(90deg,#C084FC,#22D3EE); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-transform:uppercase; }
+  .modal-title { font-size:12px; font-weight:900; letter-spacing:1px; color:#22D3EE; text-transform:uppercase; }
   .modal-close { font-size:11px; font-weight:800; color:#F43F5E; background:#2A0A14; border:1px solid #9F1239; padding:5px 10px; border-radius:8px; }
-  .opt-item { display:flex; justify-content:space-between; align-items:center; padding:13px 14px; margin-bottom:8px; border-radius:12px; background:#141428; border:1px solid #252545; font-size:13px; font-weight:700; color:#E2E8F0; }
-  .opt-item.selected { background:linear-gradient(135deg,rgba(147,51,234,0.28),rgba(34,211,238,0.18)); border-color:#22D3EE; color:#fff; box-shadow:0 0 14px rgba(34,211,238,0.22); }
-  .opt-dot { width:16px; height:16px; border-radius:50%; border:2px solid #64748B; display:flex; align-items:center; justify-content:center; }
+  .opt-item { display:flex; justify-content:space-between; align-items:center; padding:13px 14px; margin-bottom:8px; border-radius:12px; background:#14142C; border:1px solid #27274D; font-size:12px; font-weight:700; color:#E2E8F0; }
+  .opt-item.selected { background:linear-gradient(135deg,rgba(147,51,234,0.32),rgba(34,211,238,0.2)); border-color:#22D3EE; color:#fff; }
+  .opt-dot { width:15px; height:15px; border-radius:50%; border:2px solid #64748B; }
   .opt-item.selected .opt-dot { border-color:#22D3EE; background:#22D3EE; box-shadow:0 0 8px #22D3EE; }
 </style>
 </head>
@@ -85,255 +101,126 @@
   <div class="top">
     <div>
       <div class="brand">LIGHT APEX</div>
-      <div class="sub" id="devInfo">OMNI ADB &amp; GAME ENGINE v5.1</div>
+      <div class="sub" id="devInfo">MONARCH EDITION • v6.0</div>
     </div>
-    <div class="pill" id="modeBadge" onclick="connectShizuku()">CONNECT SHIZUKU</div>
+    <div class="top-actions">
+      <div class="lang-btn" id="langBtn" onclick="toggleLang()">🌐 EN</div>
+      <div class="pill" id="modeBadge" onclick="connectShizuku()">SHIZUKU</div>
+    </div>
   </div>
 
   <div class="tele">
-    <div class="tbox"><div class="tval" id="tempVal">35°C</div><div class="tlbl">Thermal</div></div>
-    <div class="tbox"><div class="tval" id="ramVal">2048M</div><div class="tlbl">Free RAM</div></div>
-    <div class="tbox"><div class="tval" id="hzVal">90Hz</div><div class="tlbl">Refresh</div></div>
-    <div class="tbox"><div class="tval" id="resVal">720P</div><div class="tlbl">Display</div></div>
+    <div class="tbox"><div class="tval" id="tempVal">35°C</div><div class="tlbl" data-i18n="lbl_temp">THERMAL</div></div>
+    <div class="tbox"><div class="tval" id="ramVal">2048M</div><div class="tlbl" data-i18n="lbl_ram">FREE RAM</div></div>
+        <div class="tbox"><div class="tval" id="hzVal">90Hz</div><div class="tlbl" id="lbl_hz">REFRESH</div></div>
+    <div class="tbox"><div class="tval" id="ptrVal">PTR:0</div><div class="tlbl" id="lbl_ptr">POINTER</div></div>
   </div>
 
-  <!-- TAB 1: GAME ENGINE -->
-  <div id="tabGame" class="page active">
-    <div class="card">
-      <div class="ctitle"><span>1. Target Game &amp; Graphics Profile</span><span class="badge-mini">GAME MANAGER</span></div>
-      
-      <div class="neon-select" onclick="openPicker('targetPkg', 'Pilih Target Game')">
-        <span id="lbl_targetPkg">ALL GAMES (GLOBAL SYSTEM BOOST)</span>
-        <span class="neon-arrow">▼</span>
-      </div>
-      <input class="field" type="text" id="customPkg" placeholder="Contoh: com.riotgames.league.wildrift" style="display:none;">
+  <div id="appRoot"></div>
 
-      <div class="g2">
-        <div class="neon-select" onclick="openPicker('fps', 'Pilih Target Refresh Rate / FPS')">
-          <span id="lbl_fps">120 Hz / FPS Apex</span>
-          <span class="neon-arrow">▼</span>
-        </div>
-        <div class="neon-select" onclick="openPicker('scale', 'Pilih Resolusi Render Game')">
-          <span id="lbl_scale">Render Scale 100%</span>
-          <span class="neon-arrow">▼</span>
-        </div>
-      </div>
-
-      <div class="neon-select" onclick="openPicker('driver', 'Pilih Pipeline Driver Grafis')">
-        <span id="lbl_driver">Updatable Game Driver (Vulkan / Opti)</span>
-        <span class="neon-arrow">▼</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>2. Touch &amp; Aim Response Matrix</span><span class="badge-mini">INPUT LAG</span></div>
-      <div style="font-size:12px;color:var(--muted);">Pointer Speed / Aim Sensitivity: <b id="aimLbl" style="color:var(--cyan);">75</b></div>
-      <input class="slider" type="range" id="aimSens" min="1" max="100" value="75" oninput="aimLbl.innerText=this.value">
-
-      <div style="font-size:12px;color:var(--muted);">Touch Tap &amp; Hold Latency Cut: <b id="snapLbl" style="color:var(--cyan);">80</b></div>
-      <input class="slider" type="range" id="snapCurve" min="1" max="100" value="80" oninput="snapLbl.innerText=this.value">
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>3. Engine &amp; Hardware Flags</span><span class="badge-mini">10 MODULES</span></div>
-      <div class="sw-row">
-        <div><span>Fixed Performance Mode</span><span class="sw-sub">Kunci clock CPU/GPU mode performa tinggi</span></div>
-                <div class="tog on" id="sustainedPerf" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Game Mode Performance</span><span class="sw-sub">Prioritas frame pacing Android GameManager</span></div>
-        <div class="tog on" id="frameboost" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Thermal Throttle Override</span><span class="sw-sub">Cegah penurunan FPS saat suhu naik</span></div>
-        <div class="tog" id="thermalUnlock" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Disable Window Blurs</span><span class="sw-sub">Matikan efek blur GPU untuk hemat render</span></div>
-        <div class="tog on" id="disableBlur" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Network Scan &amp; Ping Lock</span><span class="sw-sub">Matikan background Wi-Fi &amp; BLE scanning</span></div>
-        <div class="tog on" id="netLock" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Keep Screen Awake (30m)</span><span class="sw-sub">Cegah layar redup saat lobi / AFK</span></div>
-        <div class="tog on" id="keepScreen" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>High Contrast Edge Sharpness</span><span class="sw-sub">Pertajam kontras tepi objek &amp; teks</span></div>
-        <div class="tog" id="highContrast" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Background Daemon Guard</span><span class="sw-sub">Pertahankan service tetap aktif</span></div>
-        <div class="tog on" id="daemon" onclick="this.classList.toggle('on')"></div>
-      </div>
-      <div class="sw-row">
-        <div><span>Auto-Launch Target Game</span><span class="sw-sub">Langsung buka game setelah boost aktif</span></div>
-        <div class="tog" id="autoLaunch" onclick="this.classList.toggle('on')"></div>
-      </div>
-    </div>
-
-    <div class="btn-main" onclick="applyEngine()">ACTIVATE LIGHT APEX ENGINE</div>
-    <div class="btn-rst" onclick="restoreEngine()">RESTORE ALL TO FACTORY DEFAULT</div>
-  </div>
-
-  <!-- TAB 2: SYSTEM & DISPLAY -->
-  <div id="tabSys" class="page">
-    <div class="card">
-      <div class="ctitle"><span>Animation Speed Scale</span><span class="badge-mini">UI RESPONSE</span></div>
-      <div class="neon-select" onclick="openPicker('animScale', 'Pilih Kecepatan Animasi Sistem')">
-        <span id="lbl_animScale">0.0x (Instant / Zero Animation)</span>
-        <span class="neon-arrow">▼</span>
-      </div>
-      <div class="g2">
-        <div class="btn btn-cyan" onclick="setAnimOnly()">APPLY ANIMATION</div>
-        <div class="btn" onclick="runTool('hz_overlay_on')">SHOW LIVE HZ</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>Screen Resolution &amp; DPI Engine</span><span id="curDisp" style="color:var(--cyan);">--</span></div>
-      <div class="g3" style="margin-bottom:9px;">
-        <div class="btn" onclick="setPresetDisp('540x1200','240')">540P (240)</div>
-        <div class="btn" onclick="setPresetDisp('720x1600','320')">720P (320)</div>
-        <div class="btn" onclick="setPresetDisp('1080x2400','440')">1080P (440)</div>
-      </div>
-      <div class="g2">
-        <input class="field" type="text" id="inRes" placeholder="Resolusi (720x1600)">
-        <input class="field" type="number" id="inDpi" placeholder="DPI (320)">
-      </div>
-      <div class="g2">
-        <div class="btn btn-cyan" onclick="applyCustomDisp()">APPLY CUSTOM</div>
-        <div class="btn btn-red" onclick="setPresetDisp('reset','reset')">RESTORE SCREEN</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>Memory, Thermal &amp; Doze Control</span><span class="badge-mini">KERNEL</span></div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-cyan" onclick="runTool('trim_cache')">Deep Trim Cache 4GB</div>
-        <div class="btn" onclick="runTool('kill_bg')">Kill Background Apps</div>
-      </div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-red" onclick="runTool('thermal_unlock')">Disable Thermal Throttle</div>
-        <div class="btn btn-green" onclick="runTool('thermal_reset')">Restore Thermal Guard</div>
-      </div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn" onclick="runTool('doze_force')">Force Deep Doze</div>
-        <div class="btn" onclick="runTool('doze_unforce')">Wake From Doze</div>
-      </div>
-      <div class="g2">
-        <div class="btn btn-cyan" onclick="runTool('hz_overlay_on')">Enable Hz Overlay</div>
-        <div class="btn" onclick="runTool('hz_overlay_off')">Disable Hz Overlay</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 3: NETWORK & APPS -->
-  <div id="tabNet" class="page">
-    <div class="card">
-      <div class="ctitle"><span>Network &amp; Private DNS Optimizer</span><span class="badge-mini">LOW PING</span></div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-cyan" onclick="runTool('net_1111')">Cloudflare 1.1.1.1 + Lock</div>
-        <div class="btn btn-cyan" onclick="runTool('net_adguard')">AdGuard Gaming DNS</div>
-      </div>
-      <div class="btn" onclick="runTool('net_reset')">RESTORE DEFAULT NETWORK &amp; SCAN</div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>App Optimizer &amp; No-Root Debloater</span><span class="badge-mini">PM / APPOPS</span></div>
-      <input class="field" type="text" id="appPkgInput" placeholder="Kosong = pakai target game (atau isi package lain)">
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-cyan" onclick="appTool('dex_speed')">Dex2oat Speed (Fast)</div>
-        <div class="btn btn-cyan" onclick="appTool('dex_everything')">Dex2oat Max (AOT)</div>
-      </div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-green" onclick="appTool('standby_active')">Set Active Bucket</div>
-        <div class="btn" onclick="appTool('launch')">Launch App Now</div>
-      </div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-amber" onclick="appTool('bg_restrict')">Block Background Run</div>
-        <div class="btn" onclick="appTool('bg_allow')">Allow Background Run</div>
-      </div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-amber" onclick="appTool('suspend')">Suspend App</div>
-        <div class="btn" onclick="appTool('unsuspend')">Unsuspend App</div>
-      </div>
-      <div class="g2">
-        <div class="btn btn-red" onclick="appTool('disable')">Freeze / Disable App</div>
-        <div class="btn btn-green" onclick="appTool('enable')">Unfreeze / Enable App</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TAB 4: TOOLS, BANK MODE & LOGS -->
-  <div id="tabTools" class="page">
-    <div class="card">
-      <div class="ctitle"><span>Safety &amp; Emergency Controls</span><span class="badge-mini">STEALTH</span></div>
-      <div class="g2" style="margin-bottom:8px;">
-        <div class="btn btn-amber" onclick="runTool('bank_mode_on')">ACTIVATE BANK MODE</div>
-        <div class="btn btn-cyan" onclick="runTool('restore_screen')">RESTORE SCREEN ONLY</div>
-      </div>
-      <div class="btn btn-red" onclick="restoreEngine()">EMERGENCY RESTORE EVERYTHING</div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>Interactive Shizuku / Root Console</span><span style="color:var(--green);">UID 2000 / 0</span></div>
-      <input class="field" type="text" id="cmdInput" placeholder="Ketik perintah shell (mis: id, getprop, dumpsys...)">
-      <div class="g2" style="margin-bottom:10px;">
-        <div class="btn btn-cyan" onclick="execShell()">RUN COMMAND</div>
-        <div class="btn" onclick="document.getElementById('cmdInput').value=''">CLEAR</div>
-      </div>
-      <div class="g2">
-        <div class="btn" onclick="quickCmd('id')">Check UID</div>
-        <div class="btn" onclick="quickCmd('getprop ro.board.platform')">SoC Chipset</div>
-        <div class="btn" onclick="quickCmd('dumpsys battery')">Battery Info</div>
-        <div class="btn" onclick="quickCmd('cmd game list')">Game List</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="ctitle"><span>Activity History Log</span><span class="badge-mini" onclick="clearHistory()">CLEAR LOG</span></div>
-      <div class="console" id="historyBox" style="max-height:240px;">[READY] Menunggu perintah...</div>
-    </div>
-  </div>
-
-  <div class="console" id="logBox">[SYSTEM] LIGHT APEX v5.1-ULTIMATE aktif.</div>
+  <div class="console" id="logBox">[SYSTEM] LIGHT APEX v6.0-MONARCH ready.</div>
 
   <div class="nav">
-    <div class="nav-item active" onclick="openTab('tabGame', this)"><span class="nav-ico">⚡</span>GAME</div>
-    <div class="nav-item" onclick="openTab('tabSys', this)"><span class="nav-ico">⚙️</span>SYSTEM</div>
-    <div class="nav-item" onclick="openTab('tabNet', this)"><span class="nav-ico">📡</span>NET &amp; APP</div>
-    <div class="nav-item" onclick="openTab('tabTools', this)"><span class="nav-ico">🛡️</span>TOOLS</div>
+    <div class="nav-item active" onclick="openTab('tabGame', this)"><span class="nav-ico">⚡</span><span id="nav_game">GAME</span></div>
+    <div class="nav-item" onclick="openTab('tabSys', this)"><span class="nav-ico">⚙️</span><span id="nav_sys">SYSTEM</span></div>
+    <div class="nav-item" onclick="openTab('tabNet', this)"><span class="nav-ico">📡</span><span id="nav_net">NET/APP</span></div>
+    <div class="nav-item" onclick="openTab('tabTools', this)"><span class="nav-ico">🛡️</span><span id="nav_tools">TOOLS</span></div>
+    <div class="nav-item" onclick="openTab('tabAbout', this)"><span class="nav-ico">👑</span><span id="nav_about">ABOUT</span></div>
   </div>
 
-  <!-- CUSTOM NEON BOTTOM-SHEET PICKER -->
   <div class="modal-bg" id="pickerModal" onclick="if(event.target===this)closePicker()">
     <div class="modal-sheet">
       <div class="modal-hdr">
-        <div class="modal-title" id="pickerTitle">PILIH OPSI</div>
-        <div class="modal-close" onclick="closePicker()">TUTUP ✕</div>
+        <div class="modal-title" id="pickerTitle">SELECT OPTION</div>
+        <div class="modal-close" id="btn_close" onclick="closePicker()">CLOSE ✕</div>
       </div>
       <div id="pickerOptions"></div>
     </div>
   </div>
 
-<style>
-  .tog { width:44px; height:24px; border-radius:99px; background:#1E1E38; border:1px solid #3B3B66; position:relative; flex-shrink:0; transition:0.2s; }
-  .tog::after { content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#94A3B8; transition:0.2s; }
-    .tog.on { background:linear-gradient(135deg,#9333EA,#06B6D4); border-color:#22D3EE; box-shadow:0 0 10px rgba(34,211,238,0.45); }
-  .tog.on::after { left:22px; background:#fff; }
-</style>
-
 <script type="text/javascript">
-  const state = {
-    targetPkg: 'all',
-    fps: '120',
-    scale: '1.0',
-    driver: '1',
-    animScale: '0.0'
+  let curLang = 'en';
+
+  const i18n = {
+    en: {
+      lbl_temp:'THERMAL', lbl_ram:'FREE RAM', lbl_hz:'REFRESH', lbl_ptr:'POINTER',
+      sec_game:'1. TARGET GAME & GRAPHICS', sec_touch:'2. MANUAL POINTER & TOUCH MATRIX',
+      ptr_title:'Manual Pointer Speed (-7 to +7)', ptr_hint:'Default: 0 | Max: 7',
+      tap_title:'Manual Touch Tap Delay (100ms - 400ms)', tap_hint:'Lower = Faster',
+      btn_ptr_apply:'APPLY POINTER & TOUCH IMMEDIATELY', sec_flags:'3. ENGINE & DAEMON MODULES',
+      m_daemon_t:'Background Daemon Guard', m_daemon_s:'Keep foreground daemon service alive & persistent',
+      m_perf_t:'Fixed Performance Mode', m_perf_s:'Lock high CPU/GPU clocks via Android PowerManager',
+      m_gm_t:'Game Mode Performance', m_gm_s:'Prioritize frame pacing via Android GameManager',
+      m_therm_t:'Thermal Throttle Override', m_therm_s:'Prevent FPS drops under heat load (Use carefully)',
+      m_blur_t:'Disable Window Blurs', m_blur_s:'Turn off GPU window blur shaders to save render time',
+      m_net_t:'Network Scan & Ping Lock', m_net_s:'Disable background Wi-Fi & Bluetooth scanning',
+      m_awake_t:'Keep Screen Awake (30m)', m_awake_s:'Prevent screen dimming during lobby or AFK',
+      m_hc_t:'High Contrast Edge Sharpness', m_hc_s:'Enhance object outline & text contrast clarity',
+      m_launch_t:'Auto-Launch Target Game', m_launch_s:'Automatically open selected game after boost',
+      btn_activate:'ACTIVATE LIGHT APEX ENGINE', btn_restore:'RESTORE ALL TO FACTORY DEFAULT',
+      sec_daemon_ctrl:'DAEMON SERVICE CONTROLLER', btn_d_start:'START DAEMON GUARD', btn_d_stop:'STOP DAEMON GUARD',
+      sec_anim:'ANIMATION SPEED SCALE', btn_anim:'APPLY ANIMATION', btn_hz_on:'SHOW LIVE HZ',
+      sec_disp:'SCREEN RESOLUTION & DPI', btn_disp_apply:'APPLY CUSTOM', btn_disp_rst:'RESTORE SCREEN',
+      sec_kernel:'MEMORY, THERMAL & DOZE', btn_trim:'Deep Trim Cache 4GB', btn_killbg:'Kill Background Apps',
+      btn_th_off:'Disable Thermal Limit', btn_th_on:'Restore Thermal Guard',
+      btn_dz_on:'Force Deep Doze', btn_dz_off:'Wake From Doze',
+      btn_hz_on2:'Enable Hz Overlay', btn_hz_off:'Disable Hz Overlay',
+      sec_net:'NETWORK & PRIVATE DNS', btn_net_rst:'RESTORE DEFAULT NETWORK & SCAN',
+      sec_app:'APP OPTIMIZER & DEBLOATER', ph_pkg:'Empty = use target game (or type package)',
+      btn_launch:'Launch App Now', sec_safe:'SAFETY & EMERGENCY CONTROLS',
+      btn_bank:'ACTIVATE BANK MODE', btn_rst_scr:'RESTORE SCREEN ONLY', btn_emerg:'EMERGENCY RESTORE EVERYTHING',
+      sec_shell:'INTERACTIVE SHIZUKU / ROOT SHELL', ph_cmd:'Type shell command (e.g. id, getprop, dumpsys...)',
+      btn_run:'RUN COMMAND', btn_clr:'CLEAR', sec_hist:'ACTIVITY HISTORY LOG',
+      dev_role:'Lead Developer • Android Performance & Root/Shizuku Engineer',
+      sec_about_app:'ABOUT LIGHT APEX',
+      about_desc:'LIGHT APEX is a high-precision Android Game & System Tuning Suite powered by Shizuku (UID 2000) and Root (UID 0). Built for global gamers on MagiskModule.com with real-time state verification, manual pointer calibration, persistent background daemon guard, and zero-bloat architecture.',
+      sec_support:'DEVELOPER & SUPPORT COMMUNITY',
+      lnk_magisk_t:'MagiskModule.com Official Author',
+      lnk_tg_t:'Telegram Support & Bug Report', lnk_tg_s:'t.me/lightkrushercommunity • Official Community',
+      nav_game:'GAME', nav_sys:'SYSTEM', nav_net:'NET/APP', nav_tools:'TOOLS', nav_about:'ABOUT',
+      btn_close:'CLOSE ✕', pick_title:'SELECT OPTION'
+    },
+    id: {
+      lbl_temp:'SUHU', lbl_ram:'SISA RAM', lbl_hz:'LAYAR HZ', lbl_ptr:'POINTER',
+      sec_game:'1. TARGET GAME & PROFIL GRAFIS', sec_touch:'2. KALIBRASI POINTER & SENTUH MANUAL',
+      ptr_title:'Kecepatan Pointer Manual (-7 s/d +7)', ptr_hint:'Standar: 0 | Maks: 7',
+      tap_title:'Jeda Sentuhan Manual (100ms - 400ms)', tap_hint:'Makin Kecil = Makin Responsif',
+      btn_ptr_apply:'TERAPKAN POINTER & SENTUH SEKARANG', sec_flags:'3. MODUL ENGINE & DAEMON GUARD',
+      m_daemon_t:'Penjaga Daemon Latar Belakang', m_daemon_s:'Jaga service daemon tetap hidup & mengunci profil',
+      m_perf_t:'Mode Performa Tetap (Fixed)', m_perf_s:'Kunci clock CPU/GPU tinggi lewat Android PowerManager',
+      m_gm_t:'Game Mode Performa', m_gm_s:'Prioritaskan kelancaran FPS via Android GameManager',
+      m_therm_t:'Buka Batas Thermal Throttle', m_therm_s:'Cegah penurunan FPS saat HP hangat (Gunakan bijak)',
+      m_blur_t:'Matikan Efek Blur Jendela', m_blur_s:'Hapus shader blur GPU agar render lebih ringan',
+      m_net_t:'Kunci Scan Jaringan & Ping', m_net_s:'Matikan pemindaian Wi-Fi & Bluetooth di latar belakang',
+      m_awake_t:'Layar Tetap Menyala (30m)', m_awake_s:'Cegah layar meredup saat menunggu lobi atau AFK',
+      m_hc_t:'Ketajaman Tepi Kontras Tinggi', m_hc_s:'Perjelas garis tepi objek & keterbacaan teks',
+      m_launch_t:'Buka Game Otomatis', m_launch_s:'Langsung jalankan game pilihan setelah boost aktif',
+      btn_activate:'AKTIFKAN ENGINE LIGHT APEX', btn_restore:'KEMBALIKAN SEMUA KE STANDAR PABRIK',
+      sec_daemon_ctrl:'KONTROL SERVICE DAEMON', btn_d_start:'JALANKAN DAEMON GUARD', btn_d_stop:'HENTIKAN DAEMON GUARD',
+      sec_anim:'SKALA KECEPATAN ANIMASI', btn_anim:'TERAPKAN ANIMASI', btn_hz_on:'TAMPILKAN HZ LAYAR',
+      sec_disp:'RESOLUSI LAYAR & DPI MANUAL', btn_disp_apply:'TERAPKAN CUSTOM', btn_disp_rst:'RESET LAYAR ASLI',
+      sec_kernel:'MEMORI, THERMAL & DOZE', btn_trim:'Bersihkan Cache 4GB', btn_killbg:'Tutup Aplikasi Latar',
+      btn_th_off:'Matikan Limit Thermal', btn_th_on:'Pulihkan Limit Thermal',
+      btn_dz_on:'Paksa Deep Doze', btn_dz_off:'Bangunkan Dari Doze',
+      btn_hz_on2:'Aktifkan Overlay Hz', btn_hz_off:'Matikan Overlay Hz',
+      sec_net:'JARINGAN & PRIVATE DNS', btn_net_rst:'PULIHKAN JARINGAN & SCAN STANDAR',
+      sec_app:'OPTIMASI APLIKASI & DEBLOATER', ph_pkg:'Kosong = pakai target game (atau ketik package)',
+      btn_launch:'Buka Aplikasi Sekarang', sec_safe:'KEAMANAN & PEMULIHAN DARURAT',
+      btn_bank:'AKTIFKAN MODE BANK', btn_rst_scr:'RESET LAYAR SAJA', btn_emerg:'PULIHKAN SEMUA DARURAT',
+      sec_shell:'KONSOL SHELL SHIZUKU / ROOT', ph_cmd:'Ketik perintah shell (mis. id, getprop, dumpsys...)',
+      btn_run:'JALANKAN PERINTAH', btn_clr:'HAPUS', sec_hist:'RIWAYAT AKTIVITAS SISTEM',
+      dev_role:'Pengembang Utama • Spesialis Performa Android & Root/Shizuku',
+      sec_about_app:'TENTANG LIGHT APEX',
+      about_desc:'LIGHT APEX adalah Suite Tuning Game & Sistem Android presisi tinggi berbasis Shizuku (UID 2000) dan Root (UID 0). Dirancang untuk gamer global di MagiskModule.com dengan verifikasi status nyata, kalibrasi pointer manual, penjaga daemon latar belakang, dan arsitektur ringan bebas bloatware.',
+      sec_support:'DEVELOPER & KOMUNITAS DUKUNGAN',
+      lnk_magisk_t:'Halaman Resmi Author MagiskModule.com',
+      lnk_tg_t:'Grup Telegram Support & Laporan Bug', lnk_tg_s:'t.me/lightkrushercommunity • Komunitas Resmi',
+      nav_game:'GAME', nav_sys:'SISTEM', nav_net:'NET/APP', nav_tools:'ALAT', nav_about:'TENTANG',
+      btn_close:'TUTUP ✕', pick_title:'PILIH OPSI'
+    }
   };
+
+  const state = { targetPkg: 'all', fps: '120', scale: '1.0', driver: '1', animScale: '0.0' };
 
   const pickerCatalog = {
     targetPkg: [
@@ -367,201 +254,303 @@
       { v: '0', t: 'Default System Graphics Driver' }
     ],
     animScale: [
-      { v: '0.0', t: '0.0x (Instant / Zero Animation)' },
-      { v: '0.25', t: '0.25x (Ultra Snappy)' },
-      { v: '0.5', t: '0.5x (Fast Smooth)' },
-      { v: '1.0', t: '1.0x (Standard Android)' }
-    ]
-  };
-
-  function openPicker(key, title) {
-    document.getElementById('pickerTitle').innerText = title;
-    const box = document.getElementById('pickerOptions');
-    box.innerHTML = '';
-    const list = pickerCatalog[key] || [];
-    for (let i = 0; i < list.length; i++) {
-      const item = list[i];
-      const div = document.createElement('div');
-      div.className = 'opt-item' + (state[key] === item.v ? ' selected' : '');
-      div.innerHTML = '<span>' + item.t + '</span><span class="opt-dot"></span>';
-      div.onclick = function() {
-        state[key] = item.v;
-        document.getElementById('lbl_' + key).innerText = item.t;
-        if (key === 'targetPkg') {
-          document.getElementById('customPkg').style.display = (item.v === 'custom') ? 'block' : 'none';
-        }
-        closePicker();
-      };
-      box.appendChild(div);
-    }
-    document.getElementById('pickerModal').classList.add('open');
-  }
-
-  function closePicker() {
-    document.getElementById('pickerModal').classList.remove('open');
-  }
-
-  const historyLogs = [];
-
-  function log(msg, isErr) {
-    const text = String(msg);
-    const el = document.getElementById('logBox');
-    el.className = isErr || text.startsWith('ERR:') ? 'console err' : 'console';
-    el.innerText = text;
-
-    const now = new Date().toTimeString().split(' ')[0];
-    historyLogs.unshift('[' + now + '] ' + text);
-    if (historyLogs.length > 40) historyLogs.pop();
-    const hb = document.getElementById('historyBox');
-    if (hb) hb.innerText = historyLogs.join('\n----------------\n');
-  }
-
-  function clearHistory() {
-    historyLogs.length = 0;
-    document.getElementById('historyBox').innerText = '[CLEARED] Log dibersihkan.';
-  }
-
-  function openTab(id, btn) {
-    document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
-    document.querySelectorAll('.nav-item').forEach(function(t) { t.classList.remove('active'); });
-    document.getElementById(id).classList.add('active');
-    btn.classList.add('active');
-    window.scrollTo(0, 0);
-  }
-
-  function getActivePkg() {
-    if (state.targetPkg === 'custom') return document.getElementById('customPkg').value.trim() || 'all';
-    return state.targetPkg;
-  }
-
-  function getAppManagerPkg() {
-    const manual = document.getElementById('appPkgInput').value.trim();
-    return manual.length > 0 ? manual : getActivePkg();
-  }
-
-  function isOn(id) {
-    return document.getElementById(id).classList.contains('on');
-  }
-
-  function refreshTelemetry() {
-    try {
-      if (!window.ApexNative) return;
-      const d = JSON.parse(ApexNative.getTelemetry());
-      const badge = document.getElementById('modeBadge');
-      badge.innerText = d.accessMode;
-      badge.className = 'pill';
-      if (d.accessMode.includes('2000') || d.accessMode.includes('UID=0')) badge.classList.add('active');
-      else if (d.accessMode.includes('LOCKED')) badge.classList.add('warn');
-
-      document.getElementById('tempVal').innerText = d.tempC + '°C';
-      document.getElementById('ramVal').innerText = d.ramFreeMb + 'M';
-      document.getElementById('hzVal').innerText = d.hz;
-      const parts = d.res.split('x');
-      document.getElementById('resVal').innerText = (parts[0] || '720') + 'P';
-      document.getElementById('curDisp').innerText = d.res + ' @ ' + d.dpi + 'dpi';
-      document.getElementById('devInfo').innerText = d.device + ' • ' + d.android;
-    } catch (e) {}
-  }
-
-  function connectShizuku() {
-    if (window.ApexNative) {
-      log(ApexNative.requestShizuku());
-      setTimeout(refreshTelemetry, 1200);
-    }
-  }
-
-  window.onShizukuResult = function(granted) {
-    log(granted ? 'OK: Izin Shizuku (UID=2000) berhasil diberikan!' : 'ERR: Izin Shizuku ditolak pengguna.', !granted);
-    refreshTelemetry();
-  };
-
-  function runTool(id) {
-    if (!window.ApexNative) return;
-    log('[EXEC] Menjalankan ' + id + '...');
-    setTimeout(function() {
-      log(ApexNative.runQuickTool(id));
-      refreshTelemetry();
-    }, 50);
-  }
-
-  function setAnimOnly() {
-    if (!window.ApexNative) return;
-    const s = state.animScale;
-    log(ApexNative.runCustomCommand('settings put global window_animation_scale ' + s + '; settings put global transition_animation_scale ' + s + '; settings put global animator_duration_scale ' + s));
-  }
-
-  function appTool(action) {
-    if (!window.ApexNative) return;
-    const pkg = getAppManagerPkg();
-    log('[APP] ' + action + ' -> ' + pkg + '...');
-    setTimeout(function() {
-      log(ApexNative.manageApp(action, pkg));
-    }, 50);
-  }
-
-  function setPresetDisp(res, dpi) {
-    if (!window.ApexNative) return;
-    log(ApexNative.setDisplayOverride(res, dpi));
-    refreshTelemetry();
-  }
-
-  function applyCustomDisp() {
-    if (!window.ApexNative) return;
-    const r = document.getElementById('inRes').value.trim();
-    const d = document.getElementById('inDpi').value.trim();
-    log(ApexNative.setDisplayOverride(r, d));
-    refreshTelemetry();
-  }
-
-  function execShell() {
-    if (!window.ApexNative) return;
-    const c = document.getElementById('cmdInput').value.trim();
-    if (!c) return;
-    log('$ ' + c + '\nRunning...');
-    setTimeout(function() {
-      log('$ ' + c + '\n' + ApexNative.runCustomCommand(c));
-    }, 50);
-  }
-
-  function quickCmd(c) {
-    document.getElementById('cmdInput').value = c;
-    execShell();
-  }
-
-  function applyEngine() {
-    if (!window.ApexNative) return;
-    const cfg = {
-      targetPkg: getActivePkg(),
-      fps: state.fps,
-      scale: state.scale,
-      driver: parseInt(state.driver),
-      animScale: state.animScale,
-      aimSens: parseInt(document.getElementById('aimSens').value),
-      snapCurve: parseInt(document.getElementById('snapCurve').value),
-      frameboost: isOn('frameboost'),
-      daemon: isOn('daemon'),
-      sustainedPerf: isOn('sustainedPerf'),
-      thermalUnlock: isOn('thermalUnlock'),
-      disableBlur: isOn('disableBlur'),
-      netLock: isOn('netLock'),
-      keepScreen: isOn('keepScreen'),
-      highContrast: isOn('highContrast'),
-      autoLaunch: isOn('autoLaunch')
-    };
-    log('[ENGINE] Menerapkan profil LIGHT APEX...');
-    setTimeout(function() {
-      log(ApexNative.applyConfig(JSON.stringify(cfg)));
-      refreshTelemetry();
-    }, 50);
-  }
-
-  function restoreEngine() {
-    if (!window.ApexNative) return;
-    log(ApexNative.restoreDefault(getActivePkg()));
-    refreshTelemetry();
-  }
-
-  window.onload = function() { refreshTelemetry(); setInterval(refreshTelemetry, 4000); };
+  { v: '0.0', t: '0.0x (Instant / Zero Animation)' },
+{ v: '0.25', t: '0.25x (Ultra Snappy)' },
+{ v: '0.5', t: '0.5x (Fast Smooth)' },
+{ v: '1.0', t: '1.0x (Standard Android)' }
+]
+};
+function buildUI() {
+const d = i18n[curLang];
+const mods = [
+['daemon', d.m_daemon_t, d.m_daemon_s, true],
+['sustainedPerf', d.m_perf_t, d.m_perf_s, true],
+['frameboost', d.m_gm_t, d.m_gm_s, true],
+['thermalUnlock', d.m_therm_t, d.m_therm_s, false],
+['disableBlur', d.m_blur_t, d.m_blur_s, true],
+['netLock', d.m_net_t, d.m_net_s, true],
+['keepScreen', d.m_awake_t, d.m_awake_s, true],
+['highContrast', d.m_hc_t, d.m_hc_s, false],
+['autoLaunch', d.m_launch_t, d.m_launch_s, false]
+];
+let modHtml = '';
+for (let i = 0; i < mods.length; i++) {
+const m = mods[i];
+modHtml += '' + m[1] + '' + m[2] + '';
+}
+document.getElementById('appRoot').innerHTML =
+'' +
+'' + d.sec_game + 'GAME MANAGER' +
+'ALL GAMES (GLOBAL SYSTEM BOOST)▼' +
+'' +
+'' +
+'120 Hz / FPS Apex▼' +
+'Render Scale 100%▼' +
+'' +
+'Updatable Game Driver (Vulkan / Opti)▼' +
+'' +
+'' + d.sec_touch + 'PRECISION' +
+'' + d.ptr_title + '' + d.ptr_hint + '' +
+'−+' +
+'' +
+'' + d.tap_title + '' + d.tap_hint + '' +
+'−+' +
+'' +
+'' + d.btn_ptr_apply + '' +
+'' +
+'' + d.sec_flags + '9 MODULES' + modHtml + '' +
+'' + d.btn_activate + '' +
+'' + d.btn_restore + '' +
+'' +
+'' +
+'' + d.sec_daemon_ctrl + 'BACKGROUND' +
+'' + d.btn_d_start + '' + d.btn_d_stop + '' +
+'' +
+'' + d.sec_anim + 'UI SPEED' +
+'0.0x (Instant / Zero Animation)▼' +
+'' + d.btn_anim + '' + d.btn_hz_on + '' +
+'' +
+'' + d.sec_disp + '--' +
+'540P (240)720P (320)1080P (440)' +
+'' +
+'' + d.btn_disp_apply + '' + d.btn_disp_rst + '' +
+'' +
+'' + d.sec_kernel + 'KERNEL' +
+'' + d.btn_trim + '' + d.btn_killbg + '' +
+'' + d.btn_th_off + '' + d.btn_th_on + '' +
+'' + d.btn_dz_on + '' + d.btn_dz_off + '' +
+'' + d.btn_hz_on2 + '' + d.btn_hz_off + '' +
+'' +
+'' +
+'' +
+'' + d.sec_net + 'LOW PING' +
+'Cloudflare 1.1.1.1 + LockAdGuard Gaming DNS' +
+'' + d.btn_net_rst + '' +
+'' +
+'' + d.sec_app + 'PM / APPOPS' +
+'' +
+'Dex2oat Speed (Fast)Dex2oat Max (AOT)' +
+'Set Active Bucket' + d.btn_launch + '' +
+'Block Background RunAllow Background Run' +
+'Suspend AppUnsuspend App' +
+'Freeze / Disable AppUnfreeze / Enable App' +
+'' +
+'' +
+'' +
+'' + d.sec_safe + 'STEALTH' +
+'' + d.btn_bank + '' + d.btn_rst_scr + '' +
+'' + d.btn_emerg + '' +
+'' +
+'' + d.sec_shell + 'UID 2000 / 0' +
+'' +
+'' + d.btn_run + '' + d.btn_clr + '' +
+'Check UIDSoC ChipsetBattery InfoGame List' +
+'' +
+'' + d.sec_hist + '' + d.btn_clr + '' +
+'[READY]' +
+'' +
+'' +
+'' +
+'' +
+'LK' +
+'LIGHT KRUSHER' +
+'' + d.dev_role + '' +
+'LIGHT APEX OMNI ENGINE • v6.0-MONARCH' +
+'' +
+'' + d.sec_about_app + 'GLOBAL' +
+'' + d.about_desc + '' +
+'' +
+'' + d.sec_support + 'OFFICIAL' +
+'' +
+'' + d.lnk_magisk_t + 'magiskmodule.com' +
+'↗' +
+'' +
+'' +
+'' + d.lnk_tg_t + '' + d.lnk_tg_s + '' +
+'↗' +
+'' +
+'' +
+'';
+document.getElementById('lbl_temp').innerText = d.lbl_temp;
+document.getElementById('lbl_ram').innerText = d.lbl_ram;
+document.getElementById('lbl_hz').innerText = d.lbl_hz;
+document.getElementById('lbl_ptr').innerText = d.lbl_ptr;
+document.getElementById('nav_game').innerText = d.nav_game;
+document.getElementById('nav_sys').innerText = d.nav_sys;
+document.getElementById('nav_net').innerText = d.nav_net;
+document.getElementById('nav_tools').innerText = d.nav_tools;
+document.getElementById('nav_about').innerText = d.nav_about;
+document.getElementById('btn_close').innerText = d.btn_close;
+refreshTelemetry();
+}
+function toggleLang() {
+curLang = (curLang === 'en') ? 'id' : 'en';
+document.getElementById('langBtn').innerText = (curLang === 'en') ? '🌐 EN' : '🌐 ID';
+buildUI();
+}
+function openPicker(key) {
+document.getElementById('pickerTitle').innerText = i18n[curLang].pick_title;
+const box = document.getElementById('pickerOptions');
+box.innerHTML = '';
+const list = pickerCatalog[key] || [];
+for (let i = 0; i < list.length; i++) {
+const item = list[i];
+const div = document.createElement('div');
+div.className = 'opt-item' + (state[key] === item.v ? ' selected' : '');
+div.innerHTML = '' + item.t + '';
+div.onclick = function() {
+state[key] = item.v;
+document.getElementById('lbl_' + key).innerText = item.t;
+if (key === 'targetPkg') {
+document.getElementById('customPkg').style.display = (item.v === 'custom') ? 'block' : 'none';
+}
+closePicker();
+};
+box.appendChild(div);
+}
+document.getElementById('pickerModal').classList.add('open');
+}
+function closePicker() { document.getElementById('pickerModal').classList.remove('open'); }
+function stepVal(id, delta, minV, maxV) {
+const el = document.getElementById(id);
+let val = parseInt(el.value) || 0;
+el.value = Math.min(maxV, Math.max(minV, val + delta));
+}
+function applyPointerOnly() {
+if (!window.ApexNative) return;
+const p = parseInt(document.getElementById('ptrInput').value) || 0;
+const t = parseInt(document.getElementById('tapInput').value) || 150;
+log(ApexNative.setPointerManual(p, t));
+refreshTelemetry();
+}
+function openExternal(url) {
+if (window.ApexNative && ApexNative.openUrl) ApexNative.openUrl(url);
+else window.open(url, '_blank');
+}
+const historyLogs = [];
+function log(msg, isErr) {
+const text = String(msg);
+const el = document.getElementById('logBox');
+el.className = isErr || text.startsWith('ERR:') ? 'console err' : 'console';
+el.innerText = text;
+const now = new Date().toTimeString().split(' ')[0];
+historyLogs.unshift('[' + now + '] ' + text);
+if (historyLogs.length > 40) historyLogs.pop();
+const hb = document.getElementById('historyBox');
+if (hb) hb.innerText = historyLogs.join('\n----------------\n');
+}
+function clearHistory() { historyLogs.length = 0; document.getElementById('historyBox').innerText = '[CLEARED]'; }
+function openTab(id, btn) {
+document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+document.querySelectorAll('.nav-item').forEach(function(t) { t.classList.remove('active'); });
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+window.scrollTo(0, 0);
+}
+function getActivePkg() {
+if (state.targetPkg === 'custom') return document.getElementById('customPkg').value.trim() || 'all';
+return state.targetPkg;
+}
+function getAppManagerPkg() {
+const manual = document.getElementById('appPkgInput').value.trim();
+return manual.length > 0 ? manual : getActivePkg();
+}
+function isOn(id) { return document.getElementById(id).classList.contains('on'); }
+function refreshTelemetry() {
+try {
+if (!window.ApexNative) return;
+const d = JSON.parse(ApexNative.getTelemetry());
+const badge = document.getElementById('modeBadge');
+badge.innerText = d.accessMode;
+badge.className = 'pill';
+if (d.accessMode.includes('2000') || d.accessMode.includes('UID=0')) badge.classList.add('active');
+else if (d.accessMode.includes('LOCKED')) badge.classList.add('warn');
+document.getElementById('tempVal').innerText = d.tempC + '°C';
+document.getElementById('ramVal').innerText = d.ramFreeMb + 'M';
+document.getElementById('hzVal').innerText = d.hz;
+document.getElementById('ptrVal').innerText = 'PTR:' + d.ptr;
+const cd = document.getElementById('curDisp');
+if (cd) cd.innerText = d.res + ' @ ' + d.dpi + 'dpi';
+document.getElementById('devInfo').innerText = d.device + ' • ' + d.android;
+} catch (e) {}
+}
+function connectShizuku() {
+if (window.ApexNative) { log(ApexNative.requestShizuku()); setTimeout(refreshTelemetry, 1200); }
+}
+window.onShizukuResult = function(granted) {
+log(granted ? 'OK: Shizuku (UID=2000) granted!' : 'ERR: Shizuku permission denied.', !granted);
+refreshTelemetry();
+};
+function runTool(id) {
+if (!window.ApexNative) return;
+log('[EXEC] ' + id + '...');
+setTimeout(function() { log(ApexNative.runQuickTool(id)); refreshTelemetry(); }, 50);
+}
+function setAnimOnly() {
+if (!window.ApexNative) return;
+const s = state.animScale;
+log(ApexNative.runCustomCommand('settings put global window_animation_scale ' + s + '; settings put global transition_animation_scale ' + s + '; settings put global animator_duration_scale ' + s));
+}
+function appTool(action) {
+if (!window.ApexNative) return;
+const pkg = getAppManagerPkg();
+log('[APP] ' + action + ' -> ' + pkg + '...');
+setTimeout(function() { log(ApexNative.manageApp(action, pkg)); }, 50);
+}
+function setPresetDisp(res, dpi) {
+if (!window.ApexNative) return;
+log(ApexNative.setDisplayOverride(res, dpi));
+refreshTelemetry();
+}
+function applyCustomDisp() {
+if (!window.ApexNative) return;
+const r = document.getElementById('inRes').value.trim();
+const d = document.getElementById('inDpi').value.trim();
+log(ApexNative.setDisplayOverride(r, d));
+refreshTelemetry();
+}
+function execShell() {
+if (!window.ApexNative) return;
+const c = document.getElementById('cmdInput').value.trim();
+if (!c) return;
+log('$ ' + c + '\nRunning...');
+setTimeout(function() { log('$ ' + c + '\n' + ApexNative.runCustomCommand(c)); }, 50);
+}
+function quickCmd(c) { document.getElementById('cmdInput').value = c; execShell(); }
+function applyEngine() {
+if (!window.ApexNative) return;
+const cfg = {
+targetPkg: getActivePkg(),
+fps: state.fps,
+scale: state.scale,
+driver: parseInt(state.driver),
+animScale: state.animScale,
+ptrSpeed: parseInt(document.getElementById('ptrInput').value) || 0,
+tapTimeout: parseInt(document.getElementById('tapInput').value) || 150,
+frameboost: isOn('frameboost'),
+daemon: isOn('daemon'),
+sustainedPerf: isOn('sustainedPerf'),
+thermalUnlock: isOn('thermalUnlock'),
+disableBlur: isOn('disableBlur'),
+netLock: isOn('netLock'),
+keepScreen: isOn('keepScreen'),
+highContrast: isOn('highContrast'),
+autoLaunch: isOn('autoLaunch')
+};
+log('[ENGINE] Applying LIGHT APEX profile...');
+setTimeout(function() { log(ApexNative.applyConfig(JSON.stringify(cfg))); refreshTelemetry(); }, 50);
+}
+function restoreEngine() {
+if (!window.ApexNative) return;
+log(ApexNative.restoreDefault(getActivePkg()));
+refreshTelemetry();
+}
+window.onload = function() {
+const sysLang = (navigator.language || 'en').toLowerCase();
+if (sysLang.startsWith('id')) { curLang = 'id'; document.getElementById('langBtn').innerText = '🌐 ID'; }
+buildUI();
+setInterval(refreshTelemetry, 4000);
+};
 </script>
 </body>
 </html>
