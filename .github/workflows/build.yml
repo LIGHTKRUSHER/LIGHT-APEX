@@ -72,6 +72,7 @@ jobs:
           EOF
       - name: Build APK
         run: |
+          sed -i 's|<div class="dev-avatar">LK</div>|<div class="dev-avatar" style="width:84px;height:84px;overflow:hidden;padding:0;"><img src="dev.jpg" style="width:100%;height:100%;object-fit:cover;"></div>|g' app/src/main/assets/index.html
           gradle wrapper --gradle-version 8.7
           chmod +x gradlew
           ./gradlew assembleDebug
