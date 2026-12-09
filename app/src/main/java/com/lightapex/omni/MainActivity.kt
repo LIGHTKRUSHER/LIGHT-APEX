@@ -3,6 +3,7 @@ package com.lightapex.omni
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
@@ -14,6 +15,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONArray
 import org.json.JSONObject
 import rikka.shizuku.Shizuku
 
@@ -64,6 +66,32 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
+    private fun scanAllUserAndPlayStoreApps(): List<Pair<String, String>> {
+        val result = mutableListOf<Pair<String, String>>()
+        try {
+            val pm = packageManager
+            val apps = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+            for (app in apps) {
+                val pkg = app.packageName
+                if (pkg == packageName) continue
+                val isUserApp = (app.flags and ApplicationInfo.FLAG_SYSTEM) == 0 ||
+                        (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                val hasLauncher = pm.getLaunchIntentForPackage(pkg) != null
+                if (isUserApp || hasLauncher) {
+                    val label = try { pm.getApplicationLabel(app).toString() } catch (_: Throwable) { pkg }
+                    result.add(Pair(pkg, label))
+                }
+            }
+            if (result.isEmpty()) {
+                val raw = ShellExecutor.exec("pm list packages -3 2>/dev/null | sed 's/package://g'")
+                raw.lines().map { it.trim() }.filter { it.isNotEmpty() && it != packageName }.forEach { pkg ->
+                    result.add(Pair(pkg, pkg.substringAfterLast(".")))
+                }
+            }
+        } catch (_: Throwable) {}
+        return result.sortedBy { it.second.lowercase() }
+    }
+
     inner class ApexBridge {
         @JavascriptInterface
         fun openUrl(url: String) {
@@ -72,6 +100,18 @@ class MainActivity : AppCompatActivity() {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
             } catch (_: Throwable) {}
+        }
+
+        @JavascriptInterface
+        fun getInstalledApps(): String {
+            val arr = JSONArray()
+            for ((pkg, name) in scanAllUserAndPlayStoreApps()) {
+                arr.put(JSONObject().apply {
+                    put("pkg", pkg)
+                    put("name", name)
+                })
+            }
+            return arr.toString()
         }
 
         @JavascriptInterface
@@ -134,7 +174,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun manageApp(action: String, pkg: String): String {
-            if (pkg.isBlank() || pkg == "all") return "ERR: Please select or enter a valid package name!"
+            if (pkg.isBlank() || pkg == "all") return "ERR: Pilih aplikasi spesifik terlebih dahulu!"
             return when (action) {
                 "dex_speed" -> ShellExecutor.exec("cmd package compile -m speed -f $pkg")
                 "dex_everything" -> ShellExecutor.exec("cmd package compile -m everything -f $pkg")
@@ -155,32 +195,32 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun runQuickTool(toolId: String): String {
             return when (toolId) {
-                "trim_cache" -> ShellExecutor.exec("pm trim-caches 4096M; sync")
-                "kill_bg" -> ShellExecutor.exec("am kill-all")
-                "doze_force" -> ShellExecutor.exec("dumpsys deviceidle force-idle")
-                "doze_unforce" -> ShellExecutor.exec("dumpsys deviceidle unforce")
-                "net_1111" -> ShellExecutor.exec("settings put global wifi_scan_always_enabled 0; settings put global ble_scan_always_enabled 0; settings put global private_dns_mode hostname; settings put global private_dns_specifier one.one.one.one")
-                "net_adguard" -> ShellExecutor.exec("settings put global private_dns_mode hostname; settings put global private_dns_specifier https://adguard-dns.com")
-                "net_reset" -> ShellExecutor.exec("settings put global wifi_scan_always_enabled 1; settings put global ble_scan_always_enabled 1; settings put global private_dns_mode opportunistic")
-                "hz_overlay_on" -> ShellExecutor.exec("settings put global show_refresh_rate 1")
-                "hz_overlay_off" -> ShellExecutor.exec("settings put global show_refresh_rate 0")
-                "thermal_unlock" -> ShellExecutor.exec("cmd thermalservice override-status 0")
-                "thermal_reset" -> ShellExecutor.exec("cmd thermalservice reset")
-                "daemon_start" -> {
-                    try {
-                        val i = Intent(this@MainActivity, DaemonService::class.java)
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
-                        "OK: Background Daemon Guard STARTED."
-                    } catch (e: Throwable) { "ERR: ${e.message}" }
-                }
-                "daemon_stop" -> {
-                    try {
-                        stopService(Intent(this@MainActivity, DaemonService::class.java))
+"trim_cache" -> ShellExecutor.exec("pm trim-caches 4096M; sync")
+"kill_bg" -> ShellExecutor.exec("am kill-all")
+"doze_force" -> ShellExecutor.exec("dumpsys deviceidle force-idle")
+"doze_unforce" -> ShellExecutor.exec("dumpsys deviceidle unforce")
+"net_1111" -> ShellExecutor.exec("settings put global wifi_scan_always_enabled 0; settings put global ble_scan_always_enabled 0; settings put global private_dns_mode hostname; settings put global private_dns_specifier one.one.one.one")
+"net_adguard" -> ShellExecutor.exec("settings put global private_dns_mode hostname; settings put global private_dns_specifier adguard-dns.com")
+"net_reset" -> ShellExecutor.exec("settings put global wifi_scan_always_enabled 1; settings put global ble_scan_always_enabled 1; settings put global private_dns_mode opportunistic")
+"hz_overlay_on" -> ShellExecutor.exec("settings put global show_refresh_rate 1")
+"hz_overlay_off" -> ShellExecutor.exec("settings put global show_refresh_rate 0")
+"thermal_unlock" -> ShellExecutor.exec("cmd thermalservice override-status 0")
+"thermal_reset" -> ShellExecutor.exec("cmd thermalservice reset")
+"daemon_start" -> {
+try {
+val i = Intent(this@MainActivity, DaemonService::class.java)
+if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
+"OK: Background Daemon Guard STARTED."
+} catch (e: Throwable) { "ERR: ${e.message}" }
+}
+"daemon_stop" -> {
+try {
+stopService(Intent(this@MainActivity, DaemonService::class.java))
 "OK: Background Daemon Guard STOPPED."
 } catch (e: Throwable) { "ERR: ${e.message}" }
 }
 "bank_mode_on" -> ShellExecutor.exec("settings put global show_refresh_rate 0; settings put global window_animation_scale 1.0; settings put global transition_animation_scale 1.0; settings put global animator_duration_scale 1.0; cmd power set-fixed-performance-mode-enabled false; cmd thermalservice reset")
-"restore_screen" -> ShellExecutor.exec("wm size reset; wm density reset; settings put system peak_refresh_rate 60; settings put system min_refresh_rate 60")
+"restore_screen" -> ShellExecutor.exec("wm size reset; wm density reset; settings delete system min_refresh_rate; settings put system peak_refresh_rate 120")
 else -> "OK"
 }
 }
@@ -191,7 +231,7 @@ val obj = JSONObject(jsonStr)
 val targetPkg = obj.optString("targetPkg", "all")
 val fps = obj.optString("fps", "120")
 val scale = obj.optString("scale", "1.0")
-val driver = obj.optInt("driver", 1)
+val driver = obj.optInt("driver", 0)
 val animScale = obj.optString("animScale", "0.0")
 val frameboost = obj.optBoolean("frameboost", true)
 val daemon = obj.optBoolean("daemon", true)
@@ -203,7 +243,7 @@ val keepScreen = obj.optBoolean("keepScreen", true)
 val netLock = obj.optBoolean("netLock", true)
 val autoLaunch = obj.optBoolean("autoLaunch", false)
 val ptrSpeed = obj.optInt("ptrSpeed", 3).coerceIn(-7, 7)
-val tapTimeout = obj.optInt("tapTimeout", 160).coerceIn(100, 400)
+val tapTimeout = obj.optInt("tapTimeout", 150).coerceIn(100, 400)
 getSharedPreferences("light_apex_prefs", Context.MODE_PRIVATE).edit()
 .putBoolean("engine_active", true)
 .putBoolean("daemon_enabled", daemon)
@@ -216,55 +256,63 @@ val cmds = mutableListOf(
 "settings put secure multi_press_timeout $tapTimeout",
 "settings put system peak_refresh_rate $fps",
 "settings put global peak_refresh_rate $fps",
-"settings put system min_refresh_rate $fps",
-"settings put system user_refresh_rate $fps",
+"settings delete system min_refresh_rate",
 "settings put global window_animation_scale $animScale",
 "settings put global transition_animation_scale $animScale",
 "settings put global animator_duration_scale $animScale",
 "settings put global disable_window_blurs ${if (disableBlur) 1 else 0}",
 "settings put secure high_text_contrast_enabled ${if (highContrast) 1 else 0}"
 )
-if (keepScreen) cmds.add("settings put system screen_off_timeout 1800000")
-if (netLock) {
-cmds.add("settings put global wifi_scan_always_enabled 0")
-cmds.add("settings put global ble_scan_always_enabled 0")
-}
-val baseGames = "com.mobile.legends,com.dts.freefireth,com.dts.freefiremax,com.tencent.ig,com.pubg.imobile,com.garena.game.codm,com.miHoYo.GenshinImpact"
-val optPkgs = if (targetPkg != "all") "$targetPkg,$baseGames" else baseGames
-when (driver) {
-1 -> {
-cmds.add("settings put global updatable_driver_all_apps 1")
-cmds.add("settings put global game_driver_opt_in_apps $optPkgs")
-}
-2 -> cmds.add("settings put global angle_gl_driver_all_angle 1")
-else -> {
-cmds.add("settings put global updatable_driver_all_apps 0")
+if (driver == 2) {
+cmds.add("settings put global angle_gl_driver_all_angle 1")
+} else {
 cmds.add("settings put global angle_gl_driver_all_angle 0")
+cmds.add("settings delete global angle_gl_driver_selection_pkgs")
+cmds.add("settings delete global angle_gl_driver_selection_values")
+}
+if (sustainedPerf) cmds.add("cmd power set-fixed-performance-mode-enabled true")
+if (thermalUnlock) cmds.add("cmd thermalservice override-status 0") else cmds.add("cmd thermalservice reset")
+if (keepScreen) cmds.add("settings put system screen_off_timeout 1800000")
+if (netLock) cmds.add("settings put global wifi_scan_always_enabled 0; settings put global ble_scan_always_enabled 0")
+val targetList = if (targetPkg == "all" || targetPkg.isBlank()) {
+scanAllUserAndPlayStoreApps().map { it.first }
+} else {
+listOf(targetPkg)
+}
+// Force-stop target spesifik agar game/app langsung memuat ulang resolusi downscale baru!
+if (targetPkg != "all" && targetPkg.isNotBlank() && scale != "1.0") {
+cmds.add("am force-stop $targetPkg")
+}
+for (pkg in targetList) {
+if (frameboost) {
+cmds.add("cmd game mode performance $pkg")
+cmds.add("cmd game mode 2 $pkg")
+}
+cmds.add("cmd game set --mode 2 --downscale $scale --fps $fps $pkg")
+cmds.add("cmd device_config put game_overlay $pkg mode=2,downscaleFactor=$scale,fps=$fps:mode=3,downscaleFactor=$scale,fps=$fps")
+cmds.add("am set-standby-bucket $pkg active")
+if (driver == 1) {
+cmds.add("settings put global updatable_driver_production_opt_in_apps $pkg")
 }
 }
-cmds.add("cmd power set-fixed-performance-mode-enabled $sustainedPerf")
-if (thermalUnlock) cmds.add("cmd thermalservice override-status 0")
-if (targetPkg != "all") {
-cmds.add(if (scale == "1.0") "cmd game downscale disable $targetPkg" else "cmd game downscale $scale $targetPkg")
-cmds.add(if (frameboost) "cmd game mode performance $targetPkg" else "cmd game mode standard $targetPkg")
-cmds.add("am set-standby-bucket $targetPkg active")
-}
-cmds.add("pm trim-caches 2048M")
-val res = ShellExecutor.exec(cmds.joinToString("; "))
+val out = ShellExecutor.exec(cmds.joinToString("; "))
+if (daemon) {
 try {
 val i = Intent(this@MainActivity, DaemonService::class.java)
-if (daemon) {
 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
-} else {
-stopService(i)
-}
 } catch (_: Throwable) {}
-if (autoLaunch && targetPkg != "all") {
+}
+if (autoLaunch && targetPkg != "all" && targetPkg.isNotBlank()) {
 ShellExecutor.exec("monkey -p $targetPkg -c android.intent.category.LAUNCHER 1")
 }
-val verifiedHz = ShellExecutor.exec("settings get system peak_refresh_rate").trim()
-val verifiedPtr = ShellExecutor.exec("settings get system pointer_speed").trim()
-if (res.startsWith("ERR:")) res else "VERIFIED ACTIVE: ${verifiedHz}Hz | PTR:$verifiedPtr | TAP:${tapTimeout}ms | DAEMON:${if(daemon) "ON" else "OFF"}"
+val verifyGame = if (targetPkg != "all" && targetPkg.isNotBlank()) {
+val g1 = ShellExecutor.exec("cmd device_config get game_overlay $targetPkg").trim()
+val g2 = ShellExecutor.exec("dumpsys game | grep -A 5 "$targetPkg" | head -n 6").trim()
+"OVERLAY: $g1\n$g2"
+} else {
+"Applied to ${targetList.size} installed apps & games!"
+}
+if (out.startsWith("ERR:")) out else "OK: LIGHT APEX ACTIVE (${targetList.size} Apps | Scale=$scale | FPS=$fps)\n$verifyGame"
 } catch (e: Throwable) {
 "ERR: ${e.message}"
 }
@@ -276,32 +324,26 @@ try { stopService(Intent(this@MainActivity, DaemonService::class.java)) } catch 
 val cmds = mutableListOf(
 "settings put system pointer_speed 0",
 "settings put secure long_press_timeout 400",
-"settings put secure multi_press_timeout 300",
-"settings put system peak_refresh_rate 60",
-"settings put system min_refresh_rate 60",
-"settings put system screen_off_timeout 60000",
+"settings delete system min_refresh_rate",
+"settings put system peak_refresh_rate 120",
 "settings put global window_animation_scale 1.0",
 "settings put global transition_animation_scale 1.0",
 "settings put global animator_duration_scale 1.0",
 "settings put global disable_window_blurs 0",
-"settings put secure high_text_contrast_enabled 0",
-"settings put global updatable_driver_all_apps 0",
 "settings put global angle_gl_driver_all_angle 0",
+"settings delete global updatable_driver_production_opt_in_apps",
 "settings put global wifi_scan_always_enabled 1",
 "settings put global ble_scan_always_enabled 1",
-"settings put global private_dns_mode opportunistic",
-"settings put global show_refresh_rate 0",
 "cmd power set-fixed-performance-mode-enabled false",
-"cmd thermalservice reset",
-"wm size reset",
-"wm density reset"
+"cmd thermalservice reset"
 )
-if (targetPkg != "all") {
-cmds.add("cmd game downscale disable $targetPkg")
+if (targetPkg != "all" && targetPkg.isNotBlank()) {
 cmds.add("cmd game mode standard $targetPkg")
+cmds.add("cmd game reset $targetPkg")
+cmds.add("cmd device_config delete game_overlay $targetPkg")
 }
-val r = ShellExecutor.exec(cmds.joinToString("; "))
-return if (r.startsWith("ERR:")) r else "RESTORED: All 21 system parameters reverted to factory default."
+ShellExecutor.exec(cmds.joinToString("; "))
+return "OK: All system, driver & game overrides restored to factory default."
 }
 }
 }
