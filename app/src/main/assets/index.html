@@ -21,23 +21,23 @@ body{background:var(--bg);color:var(--text);padding-bottom:90px;overflow-x:hidde
 @keyframes sweep{0%{left:-100%}55%,100%{left:160%}}
 @keyframes cardGlow{0%,100%{box-shadow:0 6px 24px rgba(0,0,0,.65),0 0 14px rgba(192,38,211,.18)}50%{box-shadow:0 8px 28px rgba(0,0,0,.65),0 0 24px rgba(0,210,255,.32)}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.brand-row{display:flex;align-items:center;gap:8px;position:relative;z-index:2;flex-wrap:wrap}
-.title{font-size:21px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fff,#e879f9,#00d2ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-row{display:flex;align-items:center;gap:8px;position:relative;z-index:2;flex-wrap:wrap;max-width:calc(100% - 104px)}
+.title{font-size:20px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fff,#e879f9,#00d2ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .badge{font-size:10px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(192,38,211,.18);border:1px solid var(--pink);color:#f5d0fe;cursor:pointer;box-shadow:0 0 12px rgba(192,38,211,.4)}
 .badge.ok{background:rgba(0,210,255,.18);border-color:#00d2ff;color:#bae6fd;box-shadow:0 0 14px rgba(0,210,255,.45)}
-.sub{font-size:11.5px;color:#d8b4fe;margin-top:4px;position:relative;z-index:2}
-.chip-bar{margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;background:rgba(192,38,211,.12);border:1px solid rgba(0,210,255,.35);font-size:11px;color:#f3e8ff;position:relative;z-index:2}
+.sub{font-size:11px;color:#d8b4fe;margin-top:4px;position:relative;z-index:2;max-width:calc(100% - 104px)}
+.chip-bar{margin-top:9px;max-width:calc(100% - 104px);display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:rgba(192,38,211,.12);border:1px solid rgba(0,210,255,.35);font-size:10.5px;color:#f3e8ff;position:relative;z-index:2}
 .tele{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;position:relative;z-index:2}
 .tbox{background:rgba(11,8,36,.88);border:1px solid rgba(192,38,211,.35);border-radius:12px;padding:8px 6px;text-align:center}
-.tval{font-size:13px;font-weight:900;color:#fff}
+.tval{font-size:12.5px;font-weight:900;color:#fff}
 .tlbl{font-size:9px;color:var(--muted);margin-top:2px}
 .wrap{position:relative;z-index:2;padding:16px;display:flex;flex-direction:column;gap:18px}
 .page{display:none;flex-direction:column;gap:18px;animation:fadeUp .25s ease}
 .page.active{display:flex}
 .card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:18px;animation:cardGlow 4s ease-in-out infinite}
-.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
 .ctitle{font-size:14px;font-weight:900;color:#fff}
-.ctag{font-size:10px;font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(0,210,255,.14);border:1px solid rgba(0,210,255,.45);color:var(--blue)}
+.ctag{font-size:10px;font-weight:800;padding:3px 9px;border-radius:6px;background:rgba(0,210,255,.14);border:1px solid rgba(0,210,255,.45);color:var(--blue);white-space:nowrap}
 .cdesc{font-size:12px;color:#ddd6fe;line-height:1.5;margin-bottom:12px;opacity:.9}
 .learn{display:inline-block;margin-top:10px;font-size:11.5px;font-weight:800;color:var(--pink);cursor:pointer}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -71,12 +71,12 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
 </head>
 <body>
 <canvas id="bgCanvas"></canvas>
+<div class="hero">
   <div class="core-hud">
     <div class="core-ring2"></div>
     <div class="core-ring1"></div>
     <img src="itachi_moon.jpg" class="moon-itachi" alt="Tsukuyomi Core">
   </div>
-  
   <div class="brand-row">
     <div class="title">LIGHT APEX v7.0</div>
     <span id="modeBadge" class="badge" onclick="connectShizuku()">SHIZUKU</span>
@@ -169,7 +169,7 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
     <div class="btn btn-full on" id="btnAct" onclick="activateAllEngine()">ACTIVATE LIGHT APEX ENGINE</div>
     <div class="btn btn-full" id="btnRst" onclick="restoreAllEngine()">RESTORE DEFAULT SYSTEM</div>
   </div>
-    <div id="pSensi" class="page">
+  <div id="pSensi" class="page">
     <div class="card">
       <div class="chead"><div class="ctitle" id="t3">ALL SENSI FPS & AIM STABILIZER</div><span class="ctag">AIM LOCK FEEL</span></div>
       <div class="cdesc" id="d3">Calibrate touch sensitivity, fire tap response, and micro-jitter Aim Hold lock.</div>
@@ -179,15 +179,15 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
         <div class="btn" data-v="flick" onclick="pickOpt('sensiPreset','flick',this)">ULTRA FLICK<br><span style="font-size:10px;opacity:.8">360° Fast</span></div>
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Pointer Speed (-7 to +7)</div><div style="font-size:11px;color:#7dd3fc">Camera swipe velocity</div></div>
+        <div><div style="font-size:13px;font-weight:700">Pointer Speed (-7 to +7)</div><div style="font-size:11px;color:#c4b5fd">Camera swipe velocity</div></div>
         <input id="ptrInput" type="number" min="-7" max="7" value="4" style="width:76px;text-align:center">
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Tap Response (ms)</div><div style="font-size:11px;color:#7dd3fc">Lower = faster fire trigger</div></div>
+        <div><div style="font-size:13px;font-weight:700">Tap Response (ms)</div><div style="font-size:11px;color:#c4b5fd">Lower = faster fire trigger</div></div>
         <input id="tapInput" type="number" min="50" max="400" value="100" style="width:76px;text-align:center">
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Aim Accuracy Hold</div><div style="font-size:11px;color:#7dd3fc">Locks low touch_slop to reduce recoil shake</div></div>
+        <div><div style="font-size:13px;font-weight:700">Aim Accuracy Hold</div><div style="font-size:11px;color:#c4b5fd">Locks low touch_slop to reduce recoil shake</div></div>
         <div id="aimHoldSw" class="sw on" onclick="this.classList.toggle('on')"></div>
       </div>
       <div class="btn btn-full on" id="b3" style="margin-top:12px" onclick="applySensiNow()">APPLY ALL SENSI NOW</div>
@@ -226,12 +226,12 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
         <div class="btn" data-v="1.0" onclick="setAnimScale('1.0',this)">1.0x</div>
       </div>
       <div class="row">
-        <div><div style="font-size:13px;font-weight:700">Disable Window Blurs</div><div style="font-size:11px;color:#7dd3fc">Reduces SurfaceFlinger GPU compositor load</div></div>
+        <div><div style="font-size:13px;font-weight:700">Disable Window Blurs</div><div style="font-size:11px;color:#c4b5fd">Reduces SurfaceFlinger GPU compositor load</div></div>
         <div id="blurSw" class="sw on" onclick="toggleBlur(this)"></div>
       </div>
     </div>
     <div class="card">
-      <div class="chead"><div class="ctitle" id="t6">CUSTOM RESOLUTION & DPI</div><span class="ctag" id="dispCur">--</span></div>
+      <div class="chead"><div class="ctitle" id="t6">CUSTOM RESOLUTION & DPI</div><span class="ctag" id="dispCur">STOCK DISPLAY</span></div>
       <div class="grid2" style="margin-bottom:10px">
         <input id="inRes" placeholder="Resolution (e.g. 720x1600)">
         <input id="inDpi" placeholder="DPI (e.g. 360)">
@@ -284,8 +284,8 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
         <img src="dev.jpg" class="dev-img" alt="LIGHT KRUSHER">
         <div>
           <div style="font-size:16px;font-weight:900;color:#fff">LIGHT KRUSHER</div>
-          <div style="font-size:11.5px;color:#38bdf8;font-weight:700">Android Kernel & Gaming Module Developer</div>
-          <div style="font-size:11px;color:#94a3b8;margin-top:3px">Creator of LIGHT APEX • Shizuku & Root Performance Suite</div>
+          <div style="font-size:11.5px;color:#e879f9;font-weight:700">Android Kernel & Gaming Module Developer</div>
+          <div style="font-size:11px;color:#c4b5fd;margin-top:3px">Creator of LIGHT APEX • Shizuku & Root Performance Suite</div>
         </div>
       </div>
       <div class="cdesc">Engineered from scratch for competitive mobile gamers. Delivers zero-root (Shizuku UID=2000) & Root (UID=0) frame pacing, Game Driver control, pinpoint touch calibration, and low-latency routing.</div>
@@ -299,7 +299,7 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
 
 <div class="modal" id="appModal" onclick="this.classList.remove('open')">
   <div class="mbox" onclick="event.stopPropagation()">
-    <div style="font-size:15px;font-weight:900;color:#38bdf8;margin-bottom:10px">SELECT PLAY STORE APP / GAME</div>
+    <div style="font-size:15px;font-weight:900;color:#e879f9;margin-bottom:10px">SELECT PLAY STORE APP / GAME</div>
     <input id="appSearch" placeholder="Search app or package..." oninput="renderAppList()" style="margin-bottom:10px">
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <input id="customPkg" placeholder="Or type custom package...">
@@ -311,8 +311,8 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
 
 <div class="modal" id="learnModal" onclick="this.classList.remove('open')">
   <div class="mbox" onclick="event.stopPropagation()">
-    <div style="font-size:15px;font-weight:900;color:#38bdf8;margin-bottom:8px" id="mTitle">Info</div>
-    <div style="font-size:12.5px;color:#e0f2fe;line-height:1.55;margin-bottom:14px" id="mBody">Detail</div>
+    <div style="font-size:15px;font-weight:900;color:#e879f9;margin-bottom:8px" id="mTitle">Info</div>
+    <div style="font-size:12.5px;color:#f3e8ff;line-height:1.55;margin-bottom:14px" id="mBody">Detail</div>
     <div class="btn btn-full on" onclick="document.getElementById('learnModal').classList.remove('open')">GOT IT</div>
   </div>
 </div>
@@ -532,20 +532,29 @@ function syncUI(){
   document.getElementById('aimHoldSw').classList.toggle('on',st.aimHold);
   document.getElementById('blurSw').classList.toggle('on',st.blur);
 }
+function cleanVal(v,fb){
+  if(!v||String(v).includes('ERR')||String(v).includes('Shizuku')||String(v).length>28)return fb;
+  return String(v).trim();
+}
 function refresh(){
   if(!window.ApexNative)return;
   try{
     const d=JSON.parse(ApexNative.getTelemetry());
     const b=document.getElementById('modeBadge');
-    b.textContent=d.accessMode;
-    b.className=d.accessMode.includes('LOCKED')?'badge':'badge ok';
+    const locked=d.accessMode.includes('LOCKED');
+    b.textContent=locked?'TAP TO GRANT SHIZUKU':d.accessMode;
+    b.className=locked?'badge':'badge ok';
     document.getElementById('tempVal').textContent=d.tempC+'°C';
     document.getElementById('ramVal').textContent=d.ramFreeMb+'M';
     document.getElementById('hzVal').textContent=d.hz;
-    document.getElementById('ptrVal').textContent='PTR:'+d.ptr;
-    document.getElementById('dispCur').textContent=d.res+' @ '+d.dpi+'dpi';
+    document.getElementById('ptrVal').textContent='PTR:'+cleanVal(d.ptr,'0');
+    const res=cleanVal(d.res,'Stock');
+    const dpi=cleanVal(d.dpi,'Auto');
+    document.getElementById('dispCur').textContent=res==='Stock'?'STOCK DISPLAY':(res+' @ '+dpi+'dpi');
     const c=JSON.parse(ApexNative.getChipsetInfo());
-    document.getElementById('chipBar').textContent='SoC: '+c.soc+' • '+c.gpu;
+    const soc=cleanVal(c.soc,d.device||'Android SoC');
+    const gpu=cleanVal(c.gpu,locked?'Tap badge above to unlock':'Adreno / Mali GPU');
+    document.getElementById('chipBar').textContent='SoC: '+soc+' • '+gpu;
   }catch(e){}
 }
 window.onload=function(){
