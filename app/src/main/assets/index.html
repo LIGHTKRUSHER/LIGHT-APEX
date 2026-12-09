@@ -299,7 +299,7 @@ input,textarea{width:100%;background:#06041a;border:1px solid rgba(192,38,211,.3
 
 <div class="modal" id="appModal" onclick="this.classList.remove('open')">
   <div class="mbox" onclick="event.stopPropagation()">
-    <div style="font-size:15px;font-weight:900;color:#e879f9;margin-bottom:10px">SELECT PLAY STORE APP / GAME</div>
+    <div style="font-size:15px;font-weight:900;color:#e879f9;margin-bottom:10px">SELECT PLAY YOUR APP / GAME</div>
     <input id="appSearch" placeholder="Search app or package..." oninput="renderAppList()" style="margin-bottom:10px">
     <div style="display:flex;gap:8px;margin-bottom:12px">
       <input id="customPkg" placeholder="Or type custom package...">
@@ -497,7 +497,7 @@ function warNet(on){
 }
 function loadPresetMod(t){
   const ta=document.getElementById('modScript');
-  ta.value=t==='sf'?'# SurfaceFlinger Low-Latency\nsettings put global animator_duration_scale 0.0\nsettings put global disable_window_blurs 1\ndumpsys SurfaceFlinger --latency-clear':'# Speed DexOpt Target Game\ncmd package compile -m speed-profile -f '+st.pkg;
+  ta.value=t==='sf'?'# SurfaceFlinger Low-Latency\nsettings put global animator_duration_scale 0.0\nsettings put global disable_window_blurs 1\ndumpsys SurfaceFlinger --latency-clear':'# Speed DexOpt Target Game\cmd package compile -m speed-profile -f '+st.pkg+' || cmd package compile -m speed -f '+st.pkg;
 }
 function execMod(){
   if(window.ApexNative)log(ApexNative.runModuleScript(document.getElementById('modScript').value));
