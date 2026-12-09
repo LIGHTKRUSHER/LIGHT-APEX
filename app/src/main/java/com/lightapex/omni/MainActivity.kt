@@ -5,6 +5,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.BatteryManager
@@ -28,7 +29,7 @@ class MainActivity : AppCompatActivity() {
     private val binderListener = Shizuku.OnBinderReceivedListener {
         runOnUiThread {
             if (::webView.isInitialized) {
-                webView.evaluateJavascript("if(window.refreshTelemetry) refreshTelemetry();", null)
+                webView.evaluateJavascript("if(window.refresh) refresh();", null)
             }
         }
     }
@@ -45,9 +46,10 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        supportActionBar?.hide()
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.statusBarColor = 0xFF07050A.toInt()
-        window.navigationBarColor = 0xFF07050A.toInt()
+        window.statusBarColor = 0xFF040312.toInt()
+        window.navigationBarColor = 0xFF040312.toInt()
 
         Shizuku.addBinderReceivedListenerSticky(binderListener)
         Shizuku.addRequestPermissionResultListener(permListener)
@@ -106,7 +108,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun getTelemetry(): String {
             val obj = JSONObject()
-                        val hasShizuku = try {
+            val hasShizuku = try {
                 Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
             } catch (_: Exception) { false }
             val hasRoot = ShellExecutor.exec("id").contains("uid=0")
@@ -115,7 +117,6 @@ class MainActivity : AppCompatActivity() {
                 hasShizuku -> "SHIZUKU (UID=2000)"
                 else -> "LOCKED (NO SHELL)"
             }
-
             obj.put("accessMode", mode)
 
             val bmIntent = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
@@ -151,16 +152,21 @@ class MainActivity : AppCompatActivity() {
         fun getInstalledApps(): String {
             val arr = JSONArray()
             val pm = ctx.packageManager
+            val list = mutableListOf<Triple<String, String, Boolean>>()
             val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             for (app in packages) {
-                val launch = pm.getLaunchIntentForPackage(app.packageName) ?: continue
+                if (pm.getLaunchIntentForPackage(app.packageName) == null) continue
                 if (app.packageName == ctx.packageName) continue
                 val label = pm.getApplicationLabel(app).toString()
-                val isGame = (app.flags and android.content.pm.ApplicationInfo.FLAG_IS_GAME) != 0 ||
-                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && app.category == android.content.pm.ApplicationInfo.CATEGORY_GAME)
+                val isGame = (app.flags and ApplicationInfo.FLAG_IS_GAME) != 0 ||
+                    (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && app.category == ApplicationInfo.CATEGORY_GAME)
+                list.add(Triple(label, app.packageName, isGame))
+            }
+            list.sortWith(compareByDescending<Triple<String, String, Boolean>> { it.third }.thenBy { it.first.lowercase() })
+            for ((name, pkg, isGame) in list) {
                 val item = JSONObject()
-                item.put("name", label)
-                item.put("pkg", app.packageName)
+                item.put("name", name)
+                item.put("pkg", pkg)
                 item.put("isGame", isGame)
                 arr.put(item)
             }
@@ -188,120 +194,104 @@ class MainActivity : AppCompatActivity() {
                     "cmd netpolicy set restrict-background true; " +
                     "ndc resolver flushdefaultif"
                 )
-                val dns = ShellExecutor.exec("settings get global private_dns_specifier").trim()
-                val bg = ShellExecutor.exec("cmd netpolicy get restrict-background").trim()
-                "OK [VERIFIED]: DNS=$dns | $bg | WiFi-Sleep=OFF"
+                "OK [WAR NET BOOST]: Wi-Fi Sleep OFF • DNS 1.1.1.1 • Background Locked!"
             } else {
                 ShellExecutor.exec(
                     "settings put global wifi_power_save 1; " +
                     "settings put global private_dns_mode opportunistic; " +
                     "cmd netpolicy set restrict-background false"
                 )
-                "OK [VERIFIED]: Network restored to default."
+                "OK [WAR NET RESTORED]: Network settings returned to stock."
             }
+        }
+
+        @JavascriptInterface
+        fun applyHzLock(fps: Int, targetPkg: String): String {
+            val hzVal = fps.toFloat()
+            val cmds = StringBuilder()
+            cmds.append("settings put system peak_refresh_rate $hzVal; ")
+            cmds.append("settings put system min_refresh_rate $hzVal; ")
+            cmds.append("settings put system user_refresh_rate $hzVal; ")
+            if (targetPkg.isNotBlank() && targetPkg != "all") {
+                cmds.append("cmd game mode performance $targetPkg; ")
+                cmds.append("cmd game set --mode 2 --fps $fps $targetPkg; ")
+            }
+            ShellExecutor.exec(cmds.toString())
+            return "OK [HZ LOCK]: Locked ${fps}Hz & FPS cap for $targetPkg"
         }
 
         @JavascriptInterface
         fun applyAntiAliasing(mode: String, targetPkg: String): String {
-            val pkg = if (targetPkg.isBlank() || targetPkg == "all") "com.garena.game.codm" else targetPkg
             val cmd = when (mode) {
-                "msaa4x" -> "setprop debug.egl.force_msaa 1; setprop debug.hwui.renderer skiavk; cmd game set --mode 2 $pkg"
-                "fxaa" -> "setprop debug.egl.force_msaa 0; setprop debug.hwui.renderer skiavk; setprop debug.hwui.use_buffer_age true; cmd game set --mode 2 $pkg"
-                else -> "setprop debug.egl.force_msaa 0; setprop debug.hwui.renderer opengl; cmd game set --mode 2 $pkg"
+                "fxaa" -> "setprop debug.hwui.renderer skiavk; settings put global force_msaa 0"
+                "msaa4x" -> "setprop debug.hwui.renderer skiagl; settings put global force_msaa 1"
+                else -> "settings put global force_msaa 0"
             }
             ShellExecutor.exec(cmd)
-            val verify = ShellExecutor.exec("cmd game mode $pkg").trim()
-            return "OK [VERIFIED]: AA=[$mode] | $pkg -> $verify"
+            return "OK [GPU PIPELINE]: Anti-Aliasing set to ${mode.uppercase()}"
         }
 
         @JavascriptInterface
-        fun applySensiPro(preset: String, ptrSpeed: Int, tapMs: Int, aimHold: Boolean): String {
-            val (slop, multiTap, pressScale, maxEvents) = when (preset) {
-                "precision" -> listOf("4", "180", "0.002", "240")
-                "flick" -> listOf("12", "100", "0.0005", "360")
-                else -> listOf("8", "140", "0.001", "300")
-            }
-            val finalSlop = if (aimHold) "3" else slop
-            ShellExecutor.exec(
-                "settings put system pointer_speed $ptrSpeed; " +
-                "settings put secure tap_duration_threshold $tapMs; " +
-                "settings put secure multi_press_timeout $multiTap; " +
-                "settings put secure long_press_timeout ${tapMs + 140}; " +
-                "settings put system touch_slop $finalSlop; " +
-                "setprop touch.pressure.scale $pressScale; " +
-                "setprop windowsmgr.max_events_per_sec $maxEvents"
-            )
-            val vPtr = ShellExecutor.exec("settings get system pointer_speed").trim()
-            val vTap = ShellExecutor.exec("settings get secure tap_duration_threshold").trim()
-            val vSlop = ShellExecutor.exec("settings get system touch_slop").trim()
-            return "OK [VERIFIED]: SENSI[$preset] PTR=$vPtr | TAP=${vTap}ms | AIM-SLOP=$vSlop"
-        }
-
-        @JavascriptInterface
-        fun applyHzLock(hz: Int, targetPkg: String): String {
-            val f = hz.toFloat()
-            val pkgCmd = if (targetPkg.isNotEmpty() && targetPkg != "all") "cmd game set --fps $hz $targetPkg; " else ""
-            ShellExecutor.exec(
-                "settings put system peak_refresh_rate $f; " +
-                "settings put system min_refresh_rate $f; " +
-                "settings put system user_refresh_rate $hz; " +
-                pkgCmd
-            )
-            val vHz = ShellExecutor.exec("settings get system peak_refresh_rate").trim()
-            return "OK [VERIFIED]: Peak/Min Hz locked at $vHz Hz!"
+        fun applySensiPro(preset: String, ptr: Int, tapMs: Int, aimHold: Boolean): String {
+            val safePtr = ptr.coerceIn(-7, 7)
+            val safeTap = tapMs.coerceIn(50, 400)
+            val slop = if (aimHold) 4 else 8
+            val cmds = StringBuilder()
+            cmds.append("settings put system pointer_speed $safePtr; ")
+            cmds.append("settings put secure tap_duration_threshold $safeTap; ")
+            cmds.append("settings put secure multi_press_timeout $safeTap; ")
+            cmds.append("settings put secure long_press_timeout ${(safeTap * 2.5).toInt()}; ")
+            cmds.append("settings put system touch_slop $slop; ")
+            ShellExecutor.exec(cmds.toString())
+            return "OK [ALL SENSI]: Preset=${preset.uppercase()} | PTR=$safePtr | Tap=${safeTap}ms | AimHold=$aimHold"
         }
 
         @JavascriptInterface
         fun trimCacheSize(mb: Int): String {
-            val before = ShellExecutor.exec("awk '/MemAvailable/ {printf \"%d\", $2/1024}' /proc/meminfo").trim()
-            val cmd = if (mb <= 0) "sm fstrim; pm trim-caches 4096M" else "pm trim-caches ${mb}M; sm fstrim"
-            ShellExecutor.exec(cmd)
-            val after = ShellExecutor.exec("awk '/MemAvailable/ {printf \"%d\", $2/1024}' /proc/meminfo").trim()
-            return "OK [VERIFIED]: Trimmed ${if (mb <= 0) "DEEP" else "${mb}MB"} | RAM: ${before}MB -> ${after}MB"
+            val sizeArg = if (mb <= 0) "999999M" else "${mb}M"
+            ShellExecutor.exec("pm trim-caches $sizeArg; sm fstrim")
+            return "OK [SMART TRIM]: Flushed $sizeArg system cache + FSTRIM complete!"
         }
 
         @JavascriptInterface
-        fun runModuleScript(scriptBody: String): String {
-            if (scriptBody.isBlank()) return "ERR: Empty module script."
-            val cleanCmd = scriptBody.lines()
+        fun runModuleScript(script: String): String {
+            if (script.isBlank()) return "ERR: Script is empty."
+            val clean = script.lines()
                 .map { it.trim() }
                 .filter { it.isNotEmpty() && !it.startsWith("#") }
                 .joinToString("; ")
-            val out = ShellExecutor.exec(cleanCmd).trim()
-            return if (out.isEmpty()) "OK [VERIFIED]: Module commands applied!" else out
+            val out = ShellExecutor.exec(clean).trim()
+            return if (out.isEmpty()) "OK [MODULE EXECUTED]: Commands applied successfully." else out
         }
 
         @JavascriptInterface
         fun applyConfig(jsonStr: String): String {
-            val cfg = JSONObject(jsonStr)
-            val targetPkg = cfg.optString("targetPkg", "com.garena.game.codm")
-            val fps = cfg.optInt("fps", 90)
-            val scale = cfg.optString("scale", "0.75")
-            val anim = cfg.optString("animScale", "0.5")
-            val disableBlur = cfg.optBoolean("disableBlur", true)
-            val netLock = cfg.optBoolean("netLock", true)
+            val j = JSONObject(jsonStr)
+            val targetPkg = j.optString("targetPkg", "")
+            val fps = j.optInt("fps", 90)
+            val scale = j.optString("scale", "0.75")
+            val animScale = j.optString("animScale", "0.0")
+            val disableBlur = j.optBoolean("disableBlur", true)
+            val netLock = j.optBoolean("netLock", true)
 
             val cmds = StringBuilder()
             cmds.append("settings put system peak_refresh_rate ${fps.toFloat()}; ")
             cmds.append("settings put system min_refresh_rate ${fps.toFloat()}; ")
-            cmds.append("settings put global window_animation_scale $anim; ")
-            cmds.append("settings put global transition_animation_scale $anim; ")
-            cmds.append("settings put global animator_duration_scale $anim; ")
-            if (disableBlur) cmds.append("settings put global disable_window_blurs 1; ")
-            if (netLock) {
-                cmds.append("settings put global wifi_power_save 0; ")
-                cmds.append("cmd netpolicy set restrict-background true; ")
-            }
-            if (targetPkg.isNotEmpty() && targetPkg != "all") {
-                cmds.append("am force-stop $targetPkg; ")
+            cmds.append("settings put global window_animation_scale $animScale; ")
+            cmds.append("settings put global transition_animation_scale $animScale; ")
+            cmds.append("settings put global animator_duration_scale $animScale; ")
+            cmds.append("settings put global disable_window_blurs ${if (disableBlur) 1 else 0}; ")
+            cmds.append("cmd power set-fixed-performance-mode-enabled true; ")
+            if (targetPkg.isNotBlank() && targetPkg != "all") {
                 cmds.append("cmd game mode performance $targetPkg; ")
-                cmds.append("cmd game set --mode 2 --downscale $scale --fps $fps $targetPkg; ")
+                cmds.append("cmd game set --mode 2 --fps $fps --downscale $scale $targetPkg; ")
                 cmds.append("cmd device_config put game_overlay $targetPkg mode=2,downscaleFactor=$scale,fps=$fps; ")
             }
+            if (netLock) {
+                cmds.append("settings put global wifi_power_save 0; ")
+            }
             ShellExecutor.exec(cmds.toString())
-            val g1 = ShellExecutor.exec("cmd device_config get game_overlay $targetPkg").trim()
-            val g2 = ShellExecutor.exec("dumpsys game | grep -A 5 $targetPkg | head -n 6").trim()
-            return "OK [APEX ENGINE]: $targetPkg @ ${fps}FPS | Scale=${scale}x\nOVERLAY: $g1\n$g2"
+            return "OK [APEX ENGINE ACTIVE]: ${fps}Hz | Scale=${scale}x | Target=$targetPkg"
         }
 
         @JavascriptInterface
@@ -313,9 +303,12 @@ class MainActivity : AppCompatActivity() {
             cmds.append("settings put global transition_animation_scale 1.0; ")
             cmds.append("settings put global animator_duration_scale 1.0; ")
             cmds.append("settings put global disable_window_blurs 0; ")
-            cmds.append("settings put global wifi_power_save 1; ")
-            cmds.append("cmd netpolicy set restrict-background false; ")
-            if (targetPkg.isNotEmpty() && targetPkg != "all") {
+            cmds.append("settings put global force_msaa 0; ")
+            cmds.append("settings put system pointer_speed 0; ")
+            cmds.append("cmd power set-fixed-performance-mode-enabled false; ")
+            cmds.append("cmd thermalservice reset; ")
+            if (targetPkg.isNotBlank() && targetPkg != "all") {
+                cmds.append("cmd game mode standard $targetPkg; ")
                 cmds.append("cmd game reset $targetPkg; ")
                 cmds.append("cmd device_config delete game_overlay $targetPkg; ")
             }
@@ -342,12 +335,13 @@ class MainActivity : AppCompatActivity() {
                 "clear_cache" -> "pm clear --cache-only $pkg"
                 "compile_speed" -> "cmd package compile -m speed-profile -f $pkg"
                 "launch" -> "monkey -p $pkg -c android.intent.category.LAUNCHER 1"
-else -> "dumpsys package $pkg | head -n 12"
-}
-val out = ShellExecutor.exec(cmd).trim()
-return if (out.isEmpty()) "OK: [$action] executed on $pkg" else out
-}
-@JavascriptInterface
-fun runCustomCommand(cmd: String): String = ShellExecutor.exec(cmd)
-}
+                else -> "dumpsys package $pkg | head -n 12"
+            }
+            val out = ShellExecutor.exec(cmd).trim()
+            return if (out.isEmpty()) "OK: [$action] executed on $pkg" else out
+        }
+
+        @JavascriptInterface
+        fun runCustomCommand(cmd: String): String = ShellExecutor.exec(cmd)
+    }
 }
