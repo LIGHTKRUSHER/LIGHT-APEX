@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -65,6 +66,15 @@ class MainActivity : AppCompatActivity() {
 
     inner class ApexBridge {
         @JavascriptInterface
+        fun openUrl(url: String) {
+            try {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+            } catch (_: Throwable) {}
+        }
+
+        @JavascriptInterface
         fun getTelemetry(): String {
             return try {
                 val mode = ShellExecutor.getAccessMode()
@@ -75,6 +85,7 @@ class MainActivity : AppCompatActivity() {
                 val resInfo = ShellExecutor.exec("wm size 2>/dev/null | awk -F': ' '{print \$NF; exit}'").trim()
                 val dpiInfo = ShellExecutor.exec("wm density 2>/dev/null | awk -F': ' '{print \$NF; exit}'").trim()
                 val hzInfo = ShellExecutor.exec("settings get system peak_refresh_rate 2>/dev/null").trim()
+                val ptrInfo = ShellExecutor.exec("settings get system pointer_speed 2>/dev/null").trim()
                 val model = "${Build.MANUFACTURER.uppercase()} ${Build.MODEL}"
                 JSONObject().apply {
                     put("accessMode", mode)
@@ -85,11 +96,12 @@ class MainActivity : AppCompatActivity() {
                     put("res", if (resInfo.contains("x")) resInfo else "720x1600")
                     put("dpi", if (dpiInfo.toIntOrNull() != null) dpiInfo else "320")
                     put("hz", if (hzInfo.toFloatOrNull() != null) "${hzInfo.toFloat().toInt()}Hz" else "90Hz")
+                    put("ptr", if (ptrInfo.toIntOrNull() != null) ptrInfo else "0")
                     put("device", model)
                     put("android", "Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
                 }.toString()
             } catch (_: Throwable) {
-                """{"accessMode":"STANDBY","tempC":35,"batLvl":85,"ramFreeMb":2048,"ramTotalMb":4096,"res":"720x1600","dpi":"320","hz":"90Hz","device":"ANDROID","android":"SDK 31"}"""
+                """{"accessMode":"STANDBY","tempC":35,"batLvl":85,"ramFreeMb":2048,"ramTotalMb":4096,"res":"720x1600","dpi":"320","hz":"90Hz","ptr":"0","device":"ANDROID","android":"SDK 31"}"""
             }
         }
 
@@ -100,10 +112,12 @@ class MainActivity : AppCompatActivity() {
         fun runCustomCommand(cmd: String): String = ShellExecutor.exec(cmd)
 
         @JavascriptInterface
-        fun putSetting(table: String, key: String, value: String): String {
-            val res = ShellExecutor.exec("settings put $table $key $value")
-            val verify = ShellExecutor.exec("settings get $table $key").trim()
-            return if (res.startsWith("ERR:")) res else "VERIFIED [$table/$key] = $verify"
+        fun setPointerManual(ptrVal: Int, tapMs: Int): String {
+            val safePtr = ptrVal.coerceIn(-7, 7)
+            val safeTap = tapMs.coerceIn(100, 400)
+            val res = ShellExecutor.exec("settings put system pointer_speed $safePtr; settings put secure long_press_timeout $safeTap; settings put secure multi_press_timeout $safeTap")
+            val verifiedPtr = ShellExecutor.exec("settings get system pointer_speed").trim()
+            return if (res.startsWith("ERR:")) res else "VERIFIED POINTER: Speed=$verifiedPtr | TapDelay=${safeTap}ms"
         }
 
         @JavascriptInterface
@@ -111,7 +125,7 @@ class MainActivity : AppCompatActivity() {
             val cmds = mutableListOf<String>()
             if (res == "reset") cmds.add("wm size reset") else if (res.contains("x")) cmds.add("wm size $res")
             if (dpi == "reset") cmds.add("wm density reset") else if (dpi.toIntOrNull() != null) cmds.add("wm density $dpi")
-            if (cmds.isEmpty()) return "ERR: Parameter display tidak valid."
+            if (cmds.isEmpty()) return "ERR: Invalid display parameters."
             val execRes = ShellExecutor.exec(cmds.joinToString("; "))
             val curSize = ShellExecutor.exec("wm size").trim()
             val curDpi = ShellExecutor.exec("wm density").trim()
@@ -120,7 +134,7 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun manageApp(action: String, pkg: String): String {
-            if (pkg.isBlank() || pkg == "all") return "ERR: Pilih atau ketik nama package aplikasi terlebih dahulu!"
+            if (pkg.isBlank() || pkg == "all") return "ERR: Please select or enter a valid package name!"
             return when (action) {
                 "dex_speed" -> ShellExecutor.exec("cmd package compile -m speed -f $pkg")
                 "dex_everything" -> ShellExecutor.exec("cmd package compile -m everything -f $pkg")
@@ -134,7 +148,7 @@ class MainActivity : AppCompatActivity() {
                 "bg_allow" -> ShellExecutor.exec("cmd appops set $pkg RUN_IN_BACKGROUND allow; cmd appops set $pkg RUN_ANY_IN_BACKGROUND allow")
                 "standby_active" -> ShellExecutor.exec("am set-standby-bucket $pkg active")
                 "launch" -> ShellExecutor.exec("monkey -p $pkg -c android.intent.category.LAUNCHER 1")
-                else -> "ERR: Aksi tidak dikenal."
+                else -> "ERR: Unknown action."
             }
         }
 
@@ -152,40 +166,50 @@ class MainActivity : AppCompatActivity() {
                 "hz_overlay_off" -> ShellExecutor.exec("settings put global show_refresh_rate 0")
                 "thermal_unlock" -> ShellExecutor.exec("cmd thermalservice override-status 0")
                 "thermal_reset" -> ShellExecutor.exec("cmd thermalservice reset")
-                "bank_mode_on" -> ShellExecutor.exec("settings put global show_refresh_rate 0; settings put global window_animation_scale 1.0; settings put global transition_animation_scale 1.0; settings put global animator_duration_scale 1.0; cmd power set-fixed-performance-mode-enabled false; cmd thermalservice reset")
-                "restore_screen" -> ShellExecutor.exec("wm size reset; wm density reset; settings put system peak_refresh_rate 60; settings put system min_refresh_rate 60")
-                else -> "OK"
-            }
-        }
-
-        @JavascriptInterface
-        fun applyConfig(jsonStr: String): String {
-            return try {
-                val obj = JSONObject(jsonStr)
-                val targetPkg = obj.optString("targetPkg", "all")
-                val fps = obj.optString("fps", "120")
-                val scale = obj.optString("scale", "1.0")
-                val driver = obj.optInt("driver", 1)
-                val animScale = obj.optString("animScale", "0.0")
-                val frameboost = obj.optBoolean("frameboost", true)
-                val daemon = obj.optBoolean("daemon", true)
-                val sustainedPerf = obj.optBoolean("sustainedPerf", true)
-                val thermalUnlock = obj.optBoolean("thermalUnlock", false)
+                "daemon_start" -> {
+                    try {
+                        val i = Intent(this@MainActivity, DaemonService::class.java)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
+                        "OK: Background Daemon Guard STARTED."
+                    } catch (e: Throwable) { "ERR: ${e.message}" }
+                }
+                "daemon_stop" -> {
+                    try {
+                        stopService(Intent(this@MainActivity, DaemonService::class.java))
+"OK: Background Daemon Guard STOPPED."
+} catch (e: Throwable) { "ERR: ${e.message}" }
+}
+"bank_mode_on" -> ShellExecutor.exec("settings put global show_refresh_rate 0; settings put global window_animation_scale 1.0; settings put global transition_animation_scale 1.0; settings put global animator_duration_scale 1.0; cmd power set-fixed-performance-mode-enabled false; cmd thermalservice reset")
+"restore_screen" -> ShellExecutor.exec("wm size reset; wm density reset; settings put system peak_refresh_rate 60; settings put system min_refresh_rate 60")
+else -> "OK"
+}
+}
+@JavascriptInterface
+fun applyConfig(jsonStr: String): String {
+return try {
+val obj = JSONObject(jsonStr)
+val targetPkg = obj.optString("targetPkg", "all")
+val fps = obj.optString("fps", "120")
+val scale = obj.optString("scale", "1.0")
+val driver = obj.optInt("driver", 1)
+val animScale = obj.optString("animScale", "0.0")
+val frameboost = obj.optBoolean("frameboost", true)
+val daemon = obj.optBoolean("daemon", true)
+val sustainedPerf = obj.optBoolean("sustainedPerf", true)
+val thermalUnlock = obj.optBoolean("thermalUnlock", false)
 val disableBlur = obj.optBoolean("disableBlur", true)
 val highContrast = obj.optBoolean("highContrast", false)
 val keepScreen = obj.optBoolean("keepScreen", true)
 val netLock = obj.optBoolean("netLock", true)
 val autoLaunch = obj.optBoolean("autoLaunch", false)
-val aimSens = obj.optInt("aimSens", 70)
-val snapCurve = obj.optInt("snapCurve", 75)
+val ptrSpeed = obj.optInt("ptrSpeed", 3).coerceIn(-7, 7)
+val tapTimeout = obj.optInt("tapTimeout", 160).coerceIn(100, 400)
 getSharedPreferences("light_apex_prefs", Context.MODE_PRIVATE).edit()
 .putBoolean("engine_active", true)
 .putBoolean("daemon_enabled", daemon)
 .putString("target_pkg", targetPkg)
 .putString("fps_target", fps)
 .apply()
-val ptrSpeed = ((aimSens - 50) / 7).coerceIn(-7, 7)
-val tapTimeout = (280 - (snapCurve * 1.5).toInt()).coerceIn(100, 280)
 val cmds = mutableListOf(
 "settings put system pointer_speed $ptrSpeed",
 "settings put secure long_press_timeout $tapTimeout",
@@ -239,7 +263,8 @@ if (autoLaunch && targetPkg != "all") {
 ShellExecutor.exec("monkey -p $targetPkg -c android.intent.category.LAUNCHER 1")
 }
 val verifiedHz = ShellExecutor.exec("settings get system peak_refresh_rate").trim()
-if (res.startsWith("ERR:")) res else "VERIFIED ACTIVE: ${verifiedHz}Hz | PTR:$ptrSpeed | TAP:${tapTimeout}ms | ANIM:${animScale}x"
+val verifiedPtr = ShellExecutor.exec("settings get system pointer_speed").trim()
+if (res.startsWith("ERR:")) res else "VERIFIED ACTIVE: ${verifiedHz}Hz | PTR:$verifiedPtr | TAP:${tapTimeout}ms | DAEMON:${if(daemon) "ON" else "OFF"}"
 } catch (e: Throwable) {
 "ERR: ${e.message}"
 }
@@ -276,7 +301,7 @@ cmds.add("cmd game downscale disable $targetPkg")
 cmds.add("cmd game mode standard $targetPkg")
 }
 val r = ShellExecutor.exec(cmds.joinToString("; "))
-return if (r.startsWith("ERR:")) r else "RESTORED: Semua 21 parameter sistem dikembalikan ke standar pabrik."
+return if (r.startsWith("ERR:")) r else "RESTORED: All 21 system parameters reverted to factory default."
 }
 }
 }
