@@ -269,19 +269,35 @@ class MainActivity : AppCompatActivity() {
             return "OK [GPU PIPELINE]: Anti-Aliasing set to ${mode.uppercase()}"
         }
 
-        @JavascriptInterface
-        fun applySensiPro(preset: String, ptr: Int, tapMs: Int, aimHold: Boolean): String {
+                @JavascriptInterface
+        fun applySensiPro(preset: String, ptr: Int, tapMs: Int, multiMs: Int, longMs: Int, slopPx: Int, aimHold: Boolean): String {
             val safePtr = ptr.coerceIn(-7, 7)
-            val safeTap = tapMs.coerceIn(50, 400)
-            val slop = if (aimHold) 4 else 8
+            val safeTap = tapMs.coerceIn(10, 5000)
+            val safeMulti = multiMs.coerceIn(10, 5000)
+            val safeLong = longMs.coerceIn(50, 5000)
+            val safeSlop = if (aimHold) slopPx.coerceIn(1, 50) else 8
             val cmds = StringBuilder()
             cmds.append("settings put system pointer_speed $safePtr; ")
             cmds.append("settings put secure tap_duration_threshold $safeTap; ")
-            cmds.append("settings put secure multi_press_timeout $safeTap; ")
-            cmds.append("settings put secure long_press_timeout ${(safeTap * 2.5).toInt()}; ")
-            cmds.append("settings put system touch_slop $slop; ")
+            cmds.append("settings put secure multi_press_timeout $safeMulti; ")
+            cmds.append("settings put secure long_press_timeout $safeLong; ")
+            cmds.append("settings put system touch_slop $safeSlop; ")
+            cmds.append("settings put secure accessibility_interactive_ui_timeout_ms 0; ")
             ShellExecutor.exec(cmds.toString())
-            return "OK [ALL SENSI]: Preset=${preset.uppercase()} | PTR=$safePtr | Tap=${safeTap}ms | AimHold=$aimHold"
+            return "OK [ALL SENSI]: PTR=$safePtr | Tap=${safeTap}ms | Multi=${safeMulti}ms | Long=${safeLong}ms | Slop=${safeSlop}px"
+        }
+
+        @JavascriptInterface
+        fun resetSensiDefault(): String {
+            val cmds = "settings put system pointer_speed 0; " +
+                "settings delete secure tap_duration_threshold; " +
+                "settings delete secure multi_press_timeout; " +
+                "settings delete secure long_press_timeout; " +
+                "settings delete system touch_slop; " +
+                "settings delete secure accessibility_interactive_ui_timeout_ms; " +
+                "settings put system show_touches 0"
+            ShellExecutor.exec(cmds)
+            return "OK [SENSI RESTORED]: All touch & pointer settings returned to stock!"
         }
 
         @JavascriptInterface
