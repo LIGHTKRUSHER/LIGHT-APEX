@@ -516,7 +516,7 @@ function resetDisp(){if(window.ApexNative){log(ApexNative.setDisplayOverride('re
 function warNet(on){if(window.ApexNative)log(ApexNative.applyWarNetBoost(on));}
 function loadPresetMod(t){
   const ta=document.getElementById('modScript');
-  ta.value=t==='sf'?'# SurfaceFlinger Low-Latency\nsettings put global animator_duration_scale 0.0\nsettings put global disable_window_blurs 1\ndumpsys SurfaceFlinger --latency-clear':'# Speed DexOpt Target Game\ncmd package compile -m speed '+st.pkg+' || cmd package compile -m speed-profile '+st.pkg;
+    ta.value=t==='sf'?'# SurfaceFlinger Low-Latency\nsettings put global animator_duration_scale 0.0\nsettings put global disable_window_blurs 1\ndumpsys SurfaceFlinger --latency-clear':'# Speed DexOpt Target Game\n(pm compile -m speed -f --check-prof false '+st.pkg+' >/dev/null 2>&1 && echo "OK: Speed DexOpt Success") || (cmd package compile -m speed --check-prof false '+st.pkg+' >/dev/null 2>&1 && echo "OK: Speed DexOpt Success") || (cmd package bg-dexopt-job '+st.pkg+' >/dev/null 2>&1 && echo "OK: DexOpt Job Triggered")';
 }
 function execMod(){if(window.ApexNative)log(ApexNative.runModuleScript(document.getElementById('modScript').value));}
 function appAct(a){if(window.ApexNative)log(ApexNative.manageApp(a,st.pkg));}
