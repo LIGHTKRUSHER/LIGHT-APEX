@@ -207,15 +207,18 @@ class MainActivity : AppCompatActivity() {
             }
             return arr.toString()
         }
-        @JavascriptInterface
+                @JavascriptInterface
         fun getChipsetInfo(): String {
-            val soc = ShellExecutor.exec("getprop ro.soc.model").trim().ifEmpty {
-                ShellExecutor.exec("getprop ro.board.platform").trim().ifEmpty { Build.HARDWARE }
-            }
-            val gpu = ShellExecutor.exec("dumpsys SurfaceFlinger | grep -i GLES | head -n 1").trim()
-                .substringAfter(":", "").trim().ifEmpty { "Adreno / Mali GPU" }
-            val gameMode = ShellExecutor.exec("cmd game mode").trim().ifEmpty { "STANDARD" }
-            return "{\"soc\":\"$soc\",\"gpu\":\"$gpu\",\"gameMode\":\"$gameMode\"}"
+            val obj = JSONObject()
+            val soc = ShellExecutor.exec("getprop ro.soc.model").trim()
+                .ifEmpty { ShellExecutor.exec("getprop ro.board.platform").trim() }
+                .ifEmpty { Build.HARDWARE }
+            val rawGpu = ShellExecutor.exec("dumpsys SurfaceFlinger | grep -i GLES | head -n 1").trim()
+                .substringAfter(":", "").substringBefore("(").trim()
+                .ifEmpty { "Adreno / Mali GPU" }
+            obj.put("soc", soc.uppercase())
+            obj.put("gpu", rawGpu)
+            return obj.toString()
         }
 
         @JavascriptInterface
