@@ -371,7 +371,8 @@ class MainActivity : AppCompatActivity() {
             val cmd = when (action) {
                 "stop" -> "am force-stop $pkg"
                 "clear_cache" -> "pm clear --cache-only $pkg"
-                "compile_speed" -> "cmd package compile -m speed-profile -f $pkg || cmd package compile -m speed -f $pkg"
+                "compile_speed" -> "cmd package compile -m speed $pkg || cmd package compile -m speed-profile $pkg || cmd package compile -m speed -f $pkg"
+
                 "launch" -> "monkey -p $pkg -c android.intent.category.LAUNCHER 1"
                 else -> "dumpsys package $pkg | head -n 12"
             }
