@@ -386,8 +386,8 @@ class MainActivity : AppCompatActivity() {
             if (pkg.isBlank() || pkg == "all") return "ERR: Select a valid package name first."
             val cmd = when (action) {
                 "stop" -> "am force-stop $pkg"
-                "clear_cache" -> "pm clear --cache-only $pkg"
-                "compile_speed" -> "cmd package compile -m speed $pkg || cmd package compile -m speed-profile $pkg || cmd package compile -m speed -f $pkg"
+                                "clear_cache" -> "rm -rf /sdcard/Android/data/$pkg/cache/* /storage/emulated/0/Android/data/$pkg/cache/* 2>/dev/null; pm trim-caches 512M"
+                "compile_speed" -> "(cmd package compile -m speed $pkg >/dev/null 2>&1 && echo 'OK: Speed Compile Success ($pkg)') || (cmd package compile -m speed-profile $pkg >/dev/null 2>&1 && echo 'OK: Speed-Profile Compile Success ($pkg)') || (cmd package compile -m speed -f $pkg)"
 
                 "launch" -> "monkey -p $pkg -c android.intent.category.LAUNCHER 1"
                 else -> "dumpsys package $pkg | head -n 12"
