@@ -387,7 +387,7 @@ class MainActivity : AppCompatActivity() {
             val cmd = when (action) {
                 "stop" -> "am force-stop $pkg"
                                 "clear_cache" -> "rm -rf /sdcard/Android/data/$pkg/cache/* /storage/emulated/0/Android/data/$pkg/cache/* 2>/dev/null; pm trim-caches 512M"
-                "compile_speed" -> "(cmd package compile -m speed $pkg >/dev/null 2>&1 && echo 'OK: Speed Compile Success ($pkg)') || (cmd package compile -m speed-profile $pkg >/dev/null 2>&1 && echo 'OK: Speed-Profile Compile Success ($pkg)') || (cmd package compile -m speed -f $pkg)"
+                                "compile_speed" -> "(pm compile -m speed -f --check-prof false $pkg >/dev/null 2>&1 && echo 'OK: Speed Compile Success ($pkg)') || (cmd package compile -m speed --check-prof false $pkg >/dev/null 2>&1 && echo 'OK: Speed Compile Success ($pkg)') || (cmd package bg-dexopt-job $pkg >/dev/null 2>&1 && echo 'OK: Speed-Dexopt Success ($pkg)') || echo 'ERR: Failed (Need Root/Shizuku)'"
 
                 "launch" -> "monkey -p $pkg -c android.intent.category.LAUNCHER 1"
                 else -> "dumpsys package $pkg | head -n 12"
