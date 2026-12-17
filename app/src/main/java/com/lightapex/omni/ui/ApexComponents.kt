@@ -280,8 +280,8 @@ fun OptionGrid(
 @Composable
 fun LearnMoreLink(
     text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
 ) {
     Row(
         modifier = modifier
