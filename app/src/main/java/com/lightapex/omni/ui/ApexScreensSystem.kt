@@ -203,7 +203,7 @@ fun DisplayScreen(
             ) {
                 ApexTextField(
                     value = vm.resInput,
-                    onValueChange = { vm.setResInput(it) },
+                    onValueChange = { vm.updateResInput(it) },
                     modifier = Modifier.weight(1.25f),
                     label = s.labelResolution,
                     placeholder = s.resPlaceholder,
@@ -211,7 +211,7 @@ fun DisplayScreen(
                 )
                 ApexTextField(
                     value = vm.dpiInput,
-                    onValueChange = { vm.setDpiInput(it) },
+                    onValueChange = { vm.updateDpiInput(it) },
                     modifier = Modifier.weight(0.75f),
                     label = s.labelDpi,
                     placeholder = s.dpiPlaceholder,

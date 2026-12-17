@@ -429,21 +429,21 @@ fun SensiScreen(
             ) {
                 ApexTextField(
                     value = vm.tapText,
-                    onValueChange = { vm.setTapText(it) },
+                    onValueChange = { vm.updateTapText(it) },
                     modifier = Modifier.weight(1f),
                     label = s.labelTap,
                     keyboardType = KeyboardType.Number
                 )
                 ApexTextField(
                     value = vm.multiText,
-                    onValueChange = { vm.setMultiText(it) },
+                    onValueChange = { vm.updateMultiText(it) },
                     modifier = Modifier.weight(1f),
                     label = s.labelMulti,
                     keyboardType = KeyboardType.Number
                 )
                 ApexTextField(
                     value = vm.longText,
-                    onValueChange = { vm.setLongText(it) },
+                    onValueChange = { vm.updateLongText(it) },
                     modifier = Modifier.weight(1f),
                     label = s.labelLong,
                     keyboardType = KeyboardType.Number
@@ -469,7 +469,7 @@ fun SensiScreen(
                     Text(text = s.aimHoldSub, color = ApexColors.muted, fontSize = 11.sp)
                 }
                 Spacer(Modifier.width(12.dp))
-                NeonSwitch(checked = vm.aimHold, onCheckedChange = { vm.setAimHold(it) })
+                NeonSwitch(checked = vm.aimHold, onCheckedChange = { vm.updateAimHold(it) })
             }
 
             ApexDivider()

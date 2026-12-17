@@ -540,36 +540,36 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         launchShellAction("show_touch") { ApexEngine.setShowTouches(enabled) }
     }
 
-    fun setAimHold(value: Boolean) {
+    fun updateAimHold(value: Boolean) {
         aimHold = value
         persist()
     }
 
-    fun setTapText(value: String) {
+    fun updateTapText(value: String) {
         tapText = value.filter { it.isDigit() }.take(5)
     }
 
-    fun setMultiText(value: String) {
+    fun updateMultiText(value: String) {
         multiText = value.filter { it.isDigit() }.take(5)
     }
 
-    fun setLongText(value: String) {
+    fun updateLongText(value: String) {
         longText = value.filter { it.isDigit() }.take(5)
     }
 
-    fun setResInput(value: String) {
+    fun updateResInput(value: String) {
         resInput = value.filter { it.isDigit() || it == 'x' || it == 'X' }.lowercase().take(12)
     }
 
-    fun setDpiInput(value: String) {
+    fun updateDpiInput(value: String) {
         dpiInput = value.filter { it.isDigit() }.take(4)
     }
 
-    fun setScriptText(value: String) {
+    fun updateScriptText(value: String) {
         scriptText = value
     }
 
-    fun setCmdText(value: String) {
+    fun updateCmdText(value: String) {
         cmdText = value
     }
 

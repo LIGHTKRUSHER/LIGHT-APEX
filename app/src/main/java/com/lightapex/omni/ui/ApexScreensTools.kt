@@ -109,7 +109,7 @@ fun ScriptScreen(
 
             ApexTextField(
                 value = vm.scriptText,
-                onValueChange = { vm.setScriptText(it) },
+                onValueChange = { vm.updateScriptText(it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 160.dp),
@@ -196,7 +196,7 @@ fun TerminalScreen(
             ) {
                 ApexTextField(
                     value = vm.cmdText,
-                    onValueChange = { vm.setCmdText(it) },
+                    onValueChange = { vm.updateCmdText(it) },
                     modifier = Modifier.weight(1f),
                     placeholder = s.cmdPlaceholder,
                     singleLine = true,
