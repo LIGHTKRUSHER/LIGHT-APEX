@@ -17,7 +17,7 @@ class DaemonService : Service() {
         val notif = NotificationCompat.Builder(this, "apex_daemon")
             .setContentTitle("LIGHT APEX")
             .setContentText("Engine Active")
-            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setSmallIcon(R.drawable.ic_stat_apex)
             .setOngoing(true)
             .build()
         startForeground(101, notif)

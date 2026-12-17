@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="apex_bg">#040312</color>
+    <color name="apex_card">#0B0824</color>
+    <color name="apex_cyan">#00D2FF</color>
+    <color name="apex_pink">#E879F9</color>
+    <color name="apex_magenta">#C026D3</color>
+    <color name="apex_violet">#9333EA</color>
+    <color name="apex_text">#F5F3FF</color>
+    <color name="apex_muted">#C4B5FD</color>
+    <color name="ic_launcher_background">#3DDC84</color>
+</resources>

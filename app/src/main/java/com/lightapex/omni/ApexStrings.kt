@@ -1,0 +1,333 @@
+package com.lightapex.omni
+
+class ApexStrings(val lang: String) {
+    private fun t(en: String, id: String) = if (lang == "id") id else en
+
+    val learnMore = t("Learn more ›", "Pelajari ›")
+    val close = t("CLOSE", "TUTUP")
+    val copy = t("COPY", "SALIN")
+    val clear = t("CLEAR", "HAPUS")
+    val logLabel = t("LOG", "LOG")
+
+    // Header & badges
+    val subtitle = "Cyber Neon Edition • by LIGHT KRUSHER"
+    val socScanning = t("SoC: Scanning Hardware...", "SoC: Memindai Hardware...")
+    val badgeRoot = "ROOT"
+    val badgeShizuku = "SHIZUKU"
+    val badgeLocked = t("LOCKED • TAP", "KUNCI • TAP")
+    val badgeNoShizuku = t("NO SHIZUKU", "SHIZUKU OFF")
+    val tempLabel = "TEMP"
+    val ramLabel = "FREE RAM"
+    val hzLabel = "REFRESH"
+    val ptrLabel = "SENSI"
+
+    // Main tabs
+    val navGame = "GAME"
+    val navSensi = "SENSI"
+    val navSystem = "SYSTEM"
+    val navTools = "TOOLS"
+    val navAbout = "ABOUT"
+
+    // Sub tabs
+    val subTarget = "TARGET"
+    val subEngine = "ENGINE"
+    val subDriver = "DRIVER"
+    val subRefresh = "REFRESH"
+    val subRender = "RENDER"
+    val subThermal = "THERMAL"
+    val subCache = "CACHE"
+    val subAnim = t("ANIMATION", "ANIMASI")
+    val subDisplay = t("DISPLAY", "LAYAR")
+    val subNetwork = t("NETWORK", "JARINGAN")
+    val subScript = t("SCRIPT", "SKRIP")
+    val subTerminal = "TERMINAL"
+
+    // Target game & profiles
+    val t0 = "TARGET GAME & PROFILE"
+    val d0 = t(
+        "Select target game (auto-detected from installed apps) and apply a ready profile.",
+        "Pilih game target (otomatis terdeteksi dari aplikasi terpasang) lalu aktifkan profil siap pakai."
+    )
+    val selectLabel = t("SELECT ›", "PILIH ›")
+    val profileBattery = "BATTERY"
+    val profileBatterySub = "60Hz • Cool"
+    val profileBalance = "BALANCE"
+    val profileBalanceSub = t("90Hz • Stable", "90Hz • Stabil")
+    val profileMax = "MAXIMUM"
+    val profileMaxSub = "120-144Hz • Pro"
+    val entry = t("WEAK-CHIP ASSIST (ANTI-FRAME DROP WAR)", "BANTUAN CHIP ENTRY (ANTI-FRAME DROP)")
+    val learnTargetTitle = t("Target & Profiles", "Target & Profil")
+    val learnTargetBody = t(
+        "Configures Android native cmd game mode performance and game_overlay downscaling specifically for your selected game.",
+        "Mengatur cmd game mode performance dan downscaling game_overlay untuk game yang dipilih."
+    )
+
+    // Engine tab
+    val tEngine = t("LIGHT APEX ENGINE", "MESIN LIGHT APEX")
+    val tagCore = "CORE"
+    val dEngine = t(
+        "Review your active configuration, then activate the full performance engine or restore stock values.",
+        "Periksa konfigurasi aktifmu, lalu aktifkan mesin performa penuh atau kembalikan nilai stok."
+    )
+    val labelTarget = t("Target", "Target")
+    val labelFps = t("FPS Lock", "Kunci FPS")
+    val labelScale = t("Render Scale", "Skala Render")
+    val labelAa = "Anti-Aliasing"
+    val labelAnim = t("Animation Scale", "Skala Animasi")
+    val labelBlur = t("Window Blurs", "Blur Jendela")
+    val labelNet = t("War Net Lock", "Kunci War Net")
+    val onLabel = t("ON", "AKTIF")
+    val offLabel = t("OFF", "MATI")
+    val act = "ACTIVATE LIGHT APEX ENGINE"
+    val rst = "RESTORE DEFAULT SYSTEM"
+    val learnEngineTitle = t("Light Apex Engine", "Mesin Light Apex")
+    val learnEngineBody = t(
+        "Applies refresh rate, animation scales, blur override, fixed-performance mode, per-game overlay and Wi-Fi power lock in one pass.",
+        "Menerapkan refresh rate, skala animasi, override blur, mode performa tetap, overlay per-game, dan kunci daya Wi-Fi sekaligus."
+    )
+
+    // Driver tab
+    val tDrv = "GAME DRIVER & GRAPHICS ENGINE"
+    val tagGpuDriver = "GPU DRIVER"
+    val dDrv = t(
+        "Force Android Graphics Driver preference for your selected game package.",
+        "Paksa preferensi driver grafis Android untuk game pilihanmu."
+    )
+    val drvDefaultTitle = "DEFAULT"
+    val drvDefaultSub = t("Stock Driver", "Driver Stok")
+    val drvGameTitle = "GAME DRIVER"
+    val drvGameSub = "Opt-In Boost"
+    val drvPreTitle = "PRERELEASE"
+    val drvPreSub = t("Dev Driver", "Driver Dev")
+    val drvSysTitle = "SYSTEM GPU"
+    val drvSysSub = "ANGLE / Native"
+    val learnDriverTitle = "Game Driver Preference"
+    val learnDriverBody = t(
+        "Writes updatable_driver_production_opt_in_apps and updatable_driver_prerelease_opt_in_apps via global settings for the target game.",
+        "Menulis updatable_driver_production_opt_in_apps dan updatable_driver_prerelease_opt_in_apps lewat setelan global untuk game target."
+    )
+
+    // Refresh tab
+    val t1 = "REFRESH RATE & FPS LOCK"
+    val tagHz = "UP TO 144Hz"
+    val d1 = t(
+        "Lock screen refresh rate & game FPS cap to prevent frame drops during intense combat.",
+        "Kunci refresh rate layar & batas FPS game agar tidak turun saat pertempuran sengit."
+    )
+    val b1 = t("APPLY HZ LOCK NOW", "TERAPKAN HZ LOCK SEKARANG")
+    val learnRefreshTitle = t("144Hz & FPS Lock", "144Hz & Kunci FPS")
+    val learnRefreshBody = t(
+        "Forces peak_refresh_rate, min_refresh_rate, and cmd game set --fps via system settings for consistent frame pacing.",
+        "Memaksa peak_refresh_rate, min_refresh_rate, dan cmd game set --fps lewat setelan sistem agar frame pacing konsisten."
+    )
+
+    // Render tab
+    val t2 = "RENDER SCALE & ANTI-ALIASING"
+    val tagGpuPipeline = "GPU PIPELINE"
+    val d2 = t(
+        "Lower 3D render scale for smoother FPS and pick Anti-Aliasing filter pipeline.",
+        "Turunkan skala render 3D agar FPS lebih lancar dan pilih pipeline Anti-Aliasing."
+    )
+    val labelRenderScale = t("Render Scale", "Skala Render")
+    val labelAA = "Anti-Aliasing"
+    val aaOffTitle = "AA OFF"
+    val aaOffSub = t("Max FPS", "FPS Maks")
+    val aaFxaaTitle = "VULKAN FXAA"
+    val aaFxaaSub = t("Smooth", "Halus")
+    val aaMsaaTitle = "4x MSAA"
+    val aaMsaaSub = t("Sharp HD", "Tajam HD")
+    val renderHint = t(
+        "Render scale applies when you activate the engine. Anti-Aliasing applies instantly.",
+        "Skala render diterapkan saat kamu mengaktifkan mesin. Anti-Aliasing langsung diterapkan."
+    )
+    val learnRenderTitle = "Render Scale & Anti-Aliasing"
+    val learnRenderBody = t(
+        "Downscales internal 3D game resolution while keeping UI crisp, or switches HWUI renderer to SkiaVulkan.",
+        "Menurunkan resolusi internal game 3D sambil menjaga UI tetap tajam, atau mengganti renderer HWUI ke SkiaVulkan."
+    )
+
+    // Sensi tab
+    val t3 = "ALL SENSI FPS & AIM STABILIZER"
+    val tagManualPreset = "MANUAL + PRESET"
+    val d3 = t(
+        "Calibrate pointer speed, tap response, multi-press, long-press, and micro-jitter Aim Hold lock (10ms–5000ms).",
+        "Atur pointer speed, tap response, multi-press, long-press, dan Aim Hold micro-lock (10ms–5000ms)."
+    )
+    val sensiPrecision = "PRECISION"
+    val sensiPrecisionSub = "PTR:4 • Tap:80ms • Multi:90 • Slop:3"
+    val sensiBalanced = "BALANCED"
+    val sensiBalancedSub = "PTR:5 • Tap:110ms • Multi:120 • Slop:5"
+    val sensiFlick = "ULTRA FLICK"
+    val sensiFlickSub = "PTR:7 • Tap:50ms • Multi:60 • Slop:2"
+    val labelPointer = t("Pointer Speed (-7 to 7)", "Kecepatan Pointer (-7 sampai 7)")
+    val labelSlop = t("Touch Slop Micro-Aim (1–50 px)", "Touch Slop Micro-Aim (1–50 px)")
+    val labelTap = "Tap (ms)"
+    val labelMulti = "Multi (ms)"
+    val labelLong = "Long (ms)"
+    val aimHoldTitle = "Aim Hold Micro-Lock"
+    val aimHoldSub = t("Apply custom Touch Slop anti-jitter lock", "Terapkan kunci anti-getar Touch Slop khusus")
+    val showTouchTitle = t("Show Touch Feedback", "Tampilkan Umpan Balik Sentuhan")
+    val showTouchSub = t("Display real-time touch dot indicator on screen", "Tampilkan titik sentuhan real-time di layar")
+    val b3 = t("APPLY ALL SENSI NOW", "TERAPKAN ALL SENSI SEKARANG")
+    val resetSensi = t("RESET DEFAULT SENSI", "RESET SENSI DEFAULT")
+    val learnSensiTitle = "All Sensi Pro Manual"
+    val learnSensiBody = t(
+        "Writes pointer_speed, tap_duration_threshold, multi_press_timeout, long_press_timeout, touch_slop, and zero UI dispatch timeout via Shizuku.",
+        "Menulis pointer_speed, tap_duration_threshold, multi_press_timeout, long_press_timeout, touch_slop, dan timeout UI nol lewat Shizuku."
+    )
+
+    // Thermal tab
+    val tThermal = "THERMAL & CPU/GPU TUNER"
+    val tagSocBoost = "SOC BOOST"
+    val dThermal = t(
+        "Set Android fixed-performance mode & thermal throttling override for sustained FPS.",
+        "Atur mode performa tetap Android & override thermal throttling agar FPS stabil."
+    )
+    val thermCool = "COOL SAVE"
+    val thermCoolSub = t("Power Saver", "Hemat Daya")
+    val thermBalanced = "BALANCED"
+    val thermBalancedSub = t("Normal Thermal", "Thermal Normal")
+    val thermPerf = "PERFORMANCE"
+    val thermPerfSub = t("Fixed Clock", "Clock Tetap")
+    val thermExtreme = "EXTREME WAR"
+    val thermExtremeSub = t("Thermal Bypass", "Bypass Thermal")
+    val learnThermalTitle = "Thermal & CPU/GPU Tuner"
+    val learnThermalBody = t(
+        "Uses cmd power set-fixed-performance-mode-enabled and cmd thermalservice override-status to sustain peak SoC clocks.",
+        "Memakai cmd power set-fixed-performance-mode-enabled dan cmd thermalservice override-status untuk menjaga clock SoC puncak."
+    )
+
+    // Cache tab
+    val t4 = "SMART TRIM CACHE & MEMORY KILLER"
+    val tagRamCleaner = "RAM CLEANER"
+    val d4 = t(
+        "Flush system caches & kill background processes to free maximum RAM before war.",
+        "Bersihkan cache sistem & hentikan proses latar belakang untuk membebaskan RAM sebelum perang."
+    )
+    val trim512 = "TRIM 512 MB"
+    val trim1gb = "TRIM 1 GB"
+    val trim2gb = "TRIM 2 GB"
+    val trimDeep = "DEEP TRIM ALL"
+    val killBg = "KILL BACKGROUND APPS (AM KILL-ALL)"
+    val learnCacheTitle = "Smart Trim & Memory Killer"
+    val learnCacheBody = t(
+        "Runs pm trim-caches, sm fstrim, and am kill-all to reclaim storage I/O speed and free RAM.",
+        "Menjalankan pm trim-caches, sm fstrim, dan am kill-all untuk mengembalikan kecepatan I/O dan membebaskan RAM."
+    )
+
+    // Animation tab
+    val t5 = "UI ANIMATION & BLUR"
+    val tagZeroDelay = "ZERO DELAY"
+    val blurTitle = t("Disable Window Blurs", "Matikan Blur Jendela")
+    val blurSub = t("Save GPU shader bandwidth", "Hemat bandwidth shader GPU")
+    val learnAnimTitle = "UI Animation & Blur"
+    val learnAnimBody = t(
+        "Sets window, transition, and animator scales plus disables window blurs to cut UI latency and GPU shader load.",
+        "Mengatur skala window, transition, animator serta mematikan blur jendela untuk mengurangi latensi UI dan beban shader GPU."
+    )
+
+    // Display tab
+    val t6 = "CUSTOM RESOLUTION & DPI"
+    val tagStockDisplay = t("STOCK DISPLAY", "DISPLAY STOK")
+    val tagOverride = t("OVERRIDE", "OVERRIDE")
+    val dDisplay = t(
+        "Override screen resolution and DPI. Use Reset Stock if the layout looks wrong.",
+        "Override resolusi layar dan DPI. Gunakan Reset Stok jika tata letak terlihat aneh."
+    )
+    val resPlaceholder = "e.g. 720x1600"
+    val dpiPlaceholder = "e.g. 360"
+    val labelResolution = t("Resolution", "Resolusi")
+    val labelDpi = "DPI"
+    val applyDisplay = t("APPLY DISPLAY", "TERAPKAN DISPLAY")
+    val resetStock = t("RESET STOCK", "RESET STOK")
+    val learnDisplayTitle = "Custom Resolution & DPI"
+    val learnDisplayBody = t(
+        "Uses wm size and wm density overrides. Resolution must use WIDTHxHEIGHT format, e.g. 720x1600.",
+        "Memakai override wm size dan wm density. Resolusi harus format LEBARxTINGGI, contoh 720x1600."
+    )
+
+    // Network tab
+    val t7 = "ANTI-LAG WAR NET BOOST"
+    val tagLowPing = "LOW PING"
+    val d7 = t(
+        "Disable Wi-Fi power sleep, route to Cloudflare DNS 1.1.1.1, and lock background sync during war.",
+        "Matikan Wi-Fi power sleep, arahkan ke Cloudflare DNS 1.1.1.1, dan kunci sinkronisasi latar saat perang."
+    )
+    val warActivate = t("ACTIVATE WAR NET", "AKTIFKAN WAR NET")
+    val warRestore = t("RESTORE NET", "PULIHKAN NET")
+    val learnNetTitle = "Anti-Lag War Net"
+    val learnNetBody = t(
+        "Disables wifi_power_save, enforces private DNS one.one.one.one, and restricts background data sync.",
+        "Mematikan wifi_power_save, memaksa private DNS one.one.one.one, dan membatasi sinkronisasi data latar."
+    )
+
+    // Script tab
+    val t8 = "IN-APP MODULE & SCRIPT RUNNER"
+    val tagShellRunner = "SHELL RUNNER"
+    val d8 = t(
+        "Run built-in tweak modules or paste your own shell (.sh) script below.",
+        "Jalankan paket tweak modul internal atau tempel skrip shell (.sh) buatanmu di bawah."
+    )
+    val presetSf = "MOD: SurfaceFlinger"
+    val presetDex = "MOD: Speed DexOpt"
+    val scriptPlaceholder = t("# Paste custom shell commands here...", "# Tempel perintah shell di sini...")
+    val b8 = t("EXECUTE MODULE NOW", "JALANKAN MODUL SEKARANG")
+    val learnScriptTitle = "In-App Module Runner"
+    val learnScriptBody = t(
+        "Blank lines and # comments are stripped, then commands run through Shizuku or root shell.",
+        "Baris kosong dan komentar # dihapus, lalu perintah dijalankan lewat Shizuku atau shell root."
+    )
+
+    // Terminal tab
+    val t9 = "APP MANAGER & SHELL TERMINAL"
+    val tagShizuku = "SHIZUKU"
+    val dTerminal = t(
+        "Manage the selected target app and run raw shell commands through Shizuku.",
+        "Kelola aplikasi target terpilih dan jalankan perintah shell langsung lewat Shizuku."
+    )
+    val appStop = "FORCE STOP"
+    val appClearCache = "CLEAR CACHE"
+    val appCompile = "SPEED COMPILE"
+    val appLaunch = "LAUNCH GAME"
+    val cmdPlaceholder = "e.g. dumpsys game"
+    val runLabel = "RUN"
+    val learnTerminalTitle = "App Manager & Terminal"
+    val learnTerminalBody = t(
+        "App actions use the currently selected target package. Terminal commands run with the same shell privileges as the engine.",
+        "Aksi aplikasi memakai paket target yang sedang dipilih. Perintah terminal berjalan dengan hak shell yang sama seperti mesin."
+    )
+
+    // About tab
+    val aboutTitle = "DEVELOPER & COMMUNITY"
+    val aboutTag = "OFFICIAL"
+    val devName = "LIGHT KRUSHER"
+    val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
+    val devVersion = "LIGHT APEX v7.0 • Cyber Neon Edition"
+    val aboutDesc = t(
+        "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
+        "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."
+    )
+    val aboutIcons = t("Brand icons from UIcons by Flaticon.", "Ikon brand dari UIcons by Flaticon.")
+    val githubRepo = "GITHUB REPOSITORY"
+    val magiskModule = "MAGISK MODULE"
+    val telegramGroup = "TELEGRAM GROUP"
+
+    // App picker
+    val appPickerTitle = t("SELECT GAME / APP", "PILIH GAME / APP")
+    val appSearchPlaceholder = t("Search game or app...", "Cari game atau aplikasi...")
+    val customPkgPlaceholder = t("Or type package name...", "Atau ketik nama paket...")
+    val setLabel = "SET"
+    val loadingApps = t("Loading apps...", "Memuat aplikasi...")
+    val noApps = t("No launcher apps found. Type a package name manually.", "Tidak ada aplikasi launcher. Ketik nama paket manual.")
+    val gameBadge = "GAME"
+    val invalidPkg = t("ERR: Invalid package name.", "ERR: Nama paket tidak valid.")
+
+    // Log dialog
+    val logTitle = "LIVE COMMAND LOG"
+    val logCopied = t("Log copied to clipboard.", "Log disalin ke clipboard.")
+    val logCleared = "[LOG CLEARED] Ready."
+    val busyWait = t("Another action is still running...", "Aksi lain masih berjalan...")
+
+    // Info dialog
+    val infoTitle = t("Info", "Info")
+}
