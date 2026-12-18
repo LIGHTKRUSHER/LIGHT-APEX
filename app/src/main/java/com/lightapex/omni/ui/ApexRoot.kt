@@ -245,6 +245,71 @@ fun ApexRoot(vm: ApexViewModel) {
             )
         }
 
+        if (vm.showUpdateDialog) {
+            val s2 = s
+            AlertDialog(
+                onDismissRequest = { vm.showUpdateDialog = false },
+                containerColor = ApexColors.card,
+                titleContentColor = ApexColors.cyan,
+                textContentColor = ApexColors.desc,
+                shape = RoundedCornerShape(20.dp),
+                title = {
+                    Text(
+                        text = "Update Tersedia",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Black
+                    )
+                },
+                text = {
+                    Column(modifier = Modifier.width(260.dp)) {
+                        Text(
+                            text = "Versi baru ${vm.latestVersion} tersedia. Unduh sekarang?",
+                            fontSize = 12.5.sp,
+                            lineHeight = 19.sp
+                        )
+                        if (vm.downloadStatus.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = vm.downloadStatus,
+                                fontSize = 11.sp,
+                                color = ApexColors.muted,
+                                lineHeight = 16.sp
+                            )
+                        }
+                        if (vm.downloadProgress > 0 && vm.downloadProgress < 100) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            LinearProgressIndicator(
+                                modifier = Modifier.fillMaxWidth(),
+                                progress = vm.downloadProgress / 100f,
+                                color = ApexColors.cyan,
+                                trackColor = ApexColors.border.copy(alpha = 0.25f)
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { vm.downloadApk(vm.downloadUrl) }) {
+                        Text(
+                            text = if (vm.downloadProgress == 100) "Buka Installer" else "Unduh",
+                            color = ApexColors.cyan,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp
+                        )
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { vm.showUpdateDialog = false }) {
+                        Text(
+                            text = s2.close,
+                            color = ApexColors.rose,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            )
+        }
+
         if (showLog) {
             LogDialog(vm, s, onClose = { showLog = false })
         }

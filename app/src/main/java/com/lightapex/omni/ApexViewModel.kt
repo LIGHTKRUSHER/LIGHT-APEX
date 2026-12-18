@@ -25,6 +25,13 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import android.net.Uri
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
+import java.io.InputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.math.roundToInt
 
 data class LogEntry(val message: String, val isError: Boolean)
@@ -123,6 +130,20 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     var toastEvent by mutableStateOf<ToastEvent?>(null)
         private set
 
+    // Update check state
+    var updateAvailable by mutableStateOf(false)
+        private set
+    var latestVersion by mutableStateOf("")
+        private set
+    var downloadUrl by mutableStateOf("")
+        private set
+    var downloadProgress by mutableIntStateOf(0)
+        private set
+    var downloadStatus by mutableStateOf("")
+        private set
+    var showUpdateDialog by mutableStateOf(false)
+        private set
+
     private val telemetryMutex = Mutex()
     private val actionMutex = Mutex()
 
@@ -136,6 +157,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             refreshTelemetryInternal()
             reloadAppsInternal()
+            checkForUpdates()
             while (isActive) {
                 delay(4500)
                 refreshTelemetryInternal()
@@ -716,6 +738,102 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearLog() {
         logLines = listOf(LogEntry(strings().logCleared, false))
+    }
+
+    // --- Update check via GitHub Releases API ---
+    fun checkForUpdates() {
+        viewModelScope.launch {
+            try {
+                val url = URL("https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest")
+                val connection = url.openConnection() as HttpURLConnection
+                connection.requestMethod = "GET"
+                connection.connectTimeout = 10000
+                connection.readTimeout = 10000
+                connection.addRequestProperty("Accept", "application/vnd.github.v3+json")
+                connection.addRequestProperty("User-Agent", "LIGHT-APEX-App")
+
+                if (connection.responseCode == 200) {
+                    val reader = java.io.BufferedReader(java.io.InputStreamReader(connection.inputStream))
+                    val response = reader.readText()
+                    reader.close()
+
+                    val tagName = extractJsonValue(response, "tag_name")
+                    val dlUrl = extractJsonValue(response, "browser_download_url")
+
+                    if (tagName.isNotBlank()) {
+                        latestVersion = tagName
+                        downloadUrl = dlUrl
+
+                        val currentCode = BuildConfig.VERSION_CODE
+                        val remoteCode = tagName.replace("v", "").replace(".", "").toIntOrNull() ?: 0
+
+                        if (remoteCode > currentCode) {
+                            updateAvailable = true
+                            showUpdateDialog = true
+                            downloadStatus = "Versi baru tersedia: $tagName"
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                downloadStatus = "Gagal cek update: ${e.message ?: e.toString()}"
+            }
+        }
+    }
+
+    fun downloadApk(urlString: String) {
+        viewModelScope.launch {
+            downloadStatus = "Mengunduh..."
+            downloadProgress = 0
+            try {
+                val url = URL(urlString)
+                val connection = url.openConnection() as HttpURLConnection
+                connection.connectTimeout = 15000
+                connection.readTimeout = 15000
+
+                val totalLength = connection.contentLength
+                val input: InputStream = connection.inputStream
+
+                val file = File(getApplication<android.app.Application>().cacheDir, "LIGHT-APEX-update.apk")
+                val output = FileOutputStream(file)
+
+                val buffer = ByteArray(8192)
+                var totalRead = 0
+                var read: Int
+                while (input.read(buffer).also { read = it } != -1) {
+                    if (!isActive) break
+                    output.write(buffer, 0, read)
+                    totalRead += read
+                    if (totalLength > 0) {
+                        downloadProgress = (totalRead * 100 / totalLength).toInt()
+                    }
+                }
+                output.close()
+                input.close()
+
+                downloadStatus = "Unduhan selesai"
+                downloadProgress = 100
+
+                installApk(file)
+            } catch (e: Exception) {
+                downloadStatus = "Gagal unduh: ${e.message ?: e.toString()}"
+            }
+        }
+    }
+
+    private fun installApk(file: File) {
+        val ctx = getApplication<android.app.Application>()
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(
+                FileProvider.getUriForFile(ctx, "${ctx.packageName}.provider", file),
+                "application/vnd.android.package-archive"
+            )
+            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        ctx.startActivity(intent)
+    }
+
+    private fun extractJsonValue(json: String, key: String): String {
+        return Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.getOrNull(1) ?: ""
     }
 
     companion object {
