@@ -248,7 +248,7 @@ fun ApexRoot(vm: ApexViewModel) {
         if (vm.showUpdateDialog) {
             val s2 = s
             AlertDialog(
-                onDismissRequest = { vm.showUpdateDialog = false },
+                onDismissRequest = { vm.dismissUpdateDialog() },
                 containerColor = ApexColors.card,
                 titleContentColor = ApexColors.cyan,
                 textContentColor = ApexColors.desc,
@@ -298,7 +298,7 @@ fun ApexRoot(vm: ApexViewModel) {
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { vm.showUpdateDialog = false }) {
+                    TextButton(onClick = { vm.dismissUpdateDialog() }) {
                         Text(
                             text = s2.close,
                             color = ApexColors.rose,

@@ -33,6 +33,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.roundToInt
+import com.lightapex.omni.BuildConfig
 
 data class LogEntry(val message: String, val isError: Boolean)
 
@@ -834,6 +835,10 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun extractJsonValue(json: String, key: String): String {
         return Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.getOrNull(1) ?: ""
+    }
+
+    fun dismissUpdateDialog() {
+        showUpdateDialog = false
     }
 
     companion object {
