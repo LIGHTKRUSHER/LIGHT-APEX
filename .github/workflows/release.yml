@@ -51,9 +51,6 @@ jobs:
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Sign APK with release keystore
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
