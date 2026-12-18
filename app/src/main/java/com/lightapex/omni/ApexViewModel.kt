@@ -764,7 +764,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                         latestVersion = tagName
                         downloadUrl = dlUrl
 
-                        val currentCode = BuildConfig.VERSION_CODE
+                        val currentCode = 71
                         val remoteCode = tagName.replace("v", "").replace(".", "").toIntOrNull() ?: 0
 
                         if (remoteCode > currentCode) {
