@@ -33,7 +33,6 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.roundToInt
-import com.lightapex.omni.BuildConfig
 
 data class LogEntry(val message: String, val isError: Boolean)
 
