@@ -40,9 +40,13 @@ jobs:
           printf '%s' "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
           echo "Keystore release didekode ke $RUNNER_TEMP/release-keystore.jks"
 
+      - name: Generate Gradle Wrapper
+        run: |
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
+
       - name: Build Debug APK
         run: |
-          chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
