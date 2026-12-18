@@ -27,6 +27,36 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk output/LIGHT-APEX.apk
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Decode release keystore from secret (base64)
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+        run: |
+          printf '%s' "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
+          echo "Keystore release didekode ke $RUNNER_TEMP/release-keystore.jks"
+      - name: Sign APK with release keystore
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR"/build-tools/* 2>/dev/null | sort -V | tail -n 1 || true)
+          mkdir -p output/signed
+          "$BUILD_TOOLS_DIR/zipalign" -f -p 4 output/LIGHT-APEX.apk output/signed/aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks "$RUNNER_TEMP/release-keystore.jks" \
+            --ks-key-alias "$RELEASE_KEY_ALIAS" \
+            --ks-pass pass:"$RELEASE_KEYSTORE_PASSWORD" \
+            --key-pass pass:"$RELEASE_KEY_PASSWORD" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out output/LIGHT-APEX.apk \
+            output/signed/aligned.apk
+          rm -f output/signed/aligned.apk output/signed/*.idsig
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose output/LIGHT-APEX.apk
       - uses: actions/upload-artifact@v4
         with:
           name: LIGHT-APEX-APK
