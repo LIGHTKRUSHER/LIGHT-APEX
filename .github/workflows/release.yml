@@ -100,10 +100,17 @@ jobs:
           body: |
             ## LIGHT APEX ${{ steps.version.outputs.tag }}
 
-            Signed with release keystore. Consistent signature across all LIGHT ecosystem APKs.
+            ### Fitur Update
+            - **Cek versi otomatis**: Aplikasi akan mengecek versi terbaru dari GitHub Releases API saat dibuka.
+            - **Dialog update**: Jika ada versi baru, akan muncul dialog dengan tombol Unduh.
+            - **Unduh di dalam aplikasi**: APK baru diunduh langsung di dalam aplikasi, tidak lempar ke browser.
+            - **Buka Installer**: Setelah unduhan selesai, akan membuka installer Android otomatis.
+            - **Tanda tangan konsisten**: Semua APK LIGHT ecosystem ditandatangani dengan keystore yang sama, jadi tidak bentrok saat update dari versi lama.
 
+            ### Detail Rilis
             - Version: ${{ steps.version.outputs.version }}
             - Build: ${{ github.run_number }}
+            - Signed with release keystore (v1 + v2 + v3)
           files: |
             output/LIGHT-APEX.apk
           generate_release_notes: false
