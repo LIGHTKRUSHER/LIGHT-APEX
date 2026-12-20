@@ -1,18 +1,26 @@
 package com.lightapex.omni
 
+import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.lightapex.omni.ui.ApexRoot
 import rikka.shizuku.Shizuku
 
 class MainActivity : AppCompatActivity() {
 
     private val vm: ApexViewModel by viewModels()
+
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     private val binderListener = Shizuku.OnBinderReceivedListener {
         runOnUiThread {
@@ -43,6 +51,9 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addBinderReceivedListenerSticky(binderListener)
         Shizuku.addRequestPermissionResultListener(permListener)
 
+        handleNotificationIntent(intent)
+        ApexPush.init(this)
+
         setContent {
             ApexRoot(vm)
         }
@@ -53,6 +64,40 @@ class MainActivity : AppCompatActivity() {
             }
         } catch (_: Throwable) {
         }
+
+        window.decorView.postDelayed({ requestNotificationPermissionIfNeeded() }, 1500)
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        if (intent == null) return
+        val version = intent.getStringExtra(UpdateNotifier.EXTRA_VERSION)
+            ?: intent.getStringExtra("version")
+            ?: intent.getStringExtra("tag")
+            ?: return
+        val url = intent.getStringExtra(UpdateNotifier.EXTRA_URL)
+            ?: intent.getStringExtra("url")
+            ?: intent.getStringExtra("download_url")
+            ?: ""
+        intent.removeExtra(UpdateNotifier.EXTRA_VERSION)
+        intent.removeExtra(UpdateNotifier.EXTRA_URL)
+        vm.onUpdateNotificationOpened(version, url)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
     }
 
     override fun onResume() {

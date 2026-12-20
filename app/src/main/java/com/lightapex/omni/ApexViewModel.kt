@@ -810,6 +810,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                         updateAvailable = true
                         showUpdateDialog = true
                         downloadStatus = strings().updateWaiting(tagName)
+                        notifyUpdateAvailable(tagName, dlUrl)
                     }
                 }
             } catch (e: CancellationException) {
@@ -959,6 +960,42 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         return Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.getOrNull(1) ?: ""
     }
 
+    private fun notifyUpdateAvailable(tagName: String, dlUrl: String) {
+        if (prefs.getString(KEY_NOTIFIED_TAG, "") == tagName) return
+        val posted = UpdateNotifier.notifyUpdate(
+            ctx = getApplication<Application>(),
+            title = tr("LIGHT APEX Update Available", "Update LIGHT APEX Tersedia"),
+            message = tr(
+                "Version $tagName is ready. Tap to download and install.",
+                "Versi $tagName sudah siap. Ketuk untuk unduh dan pasang."
+            ),
+            versionTag = tagName,
+            url = dlUrl
+        )
+        if (posted) {
+            prefs.edit().putString(KEY_NOTIFIED_TAG, tagName).apply()
+        }
+    }
+
+    fun onUpdateNotificationOpened(version: String, url: String) {
+        if (version.isNotBlank()) {
+            latestVersion = version
+            if (url.isNotBlank()) downloadUrl = url
+            prefs.edit().putString(KEY_NOTIFIED_TAG, version).apply()
+            if (parseVersionCode(version) > CURRENT_VERSION_CODE) {
+                updateAvailable = true
+                showUpdateDialog = true
+                downloadStatus = strings().updateWaiting(version)
+                return
+            }
+        }
+        if (updateAvailable) {
+            showUpdateDialog = true
+        } else {
+            checkForUpdates()
+        }
+    }
+
     fun dismissUpdateDialog() {
         showUpdateDialog = false
     }
@@ -967,8 +1004,9 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         private const val UPDATE_API =
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
-        // Keep in sync with versionName "7.2-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 2 * 100
+        private const val KEY_NOTIFIED_TAG = "notified_update_tag"
+        // Keep in sync with versionName "7.3-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 3 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")
