@@ -98,14 +98,14 @@ jobs:
           body: |
             ## LIGHT APEX ${{ steps.version.outputs.tag }}
 
-            ### Fitur Update
-            - **Cek versi otomatis**: Aplikasi akan mengecek versi terbaru dari GitHub Releases API saat dibuka.
-            - **Dialog update**: Jika ada versi baru, akan muncul dialog dengan tombol Unduh.
-            - **Unduh di dalam aplikasi**: APK baru diunduh langsung di dalam aplikasi, tidak lempar ke browser.
-            - **Buka Installer**: Setelah unduhan selesai, akan membuka installer Android otomatis.
-            - **Tanda tangan konsisten**: Semua APK LIGHT ecosystem ditandatangani dengan keystore yang sama, jadi tidak bentrok saat update dari versi lama.
+            ### Update Features
+            - **Automatic version check**: The app checks the latest version from the GitHub Releases API on launch.
+            - **Update dialog**: When a new version is available, a dialog appears with a Download button.
+            - **In-app download**: The new APK is downloaded directly inside the app, no browser redirect.
+            - **Open Installer**: Once the download finishes, the Android installer opens automatically.
+            - **Consistent signing**: All LIGHT ecosystem APKs are signed with the same keystore, so updates install cleanly over older versions.
 
-            ### Detail Rilis
+            ### Release Details
             - Version: ${{ steps.version.outputs.version }}
             - Build: ${{ github.run_number }}
             - Signed with release keystore (v1 + v2 + v3)
