@@ -8,5 +8,5 @@
     <color name="apex_violet">#9333EA</color>
     <color name="apex_text">#F5F3FF</color>
     <color name="apex_muted">#C4B5FD</color>
-    <color name="ic_launcher_background">#3DDC84</color>
+    <color name="ic_launcher_background">#000000</color>
 </resources>
