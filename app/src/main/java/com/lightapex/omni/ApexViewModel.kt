@@ -967,8 +967,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         private const val UPDATE_API =
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
-        // Keep in sync with versionName "7.1-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 1 * 100
+        // Keep in sync with versionName "7.2-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 2 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")
