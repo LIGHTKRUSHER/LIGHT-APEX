@@ -22,9 +22,9 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.7
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
           mkdir -p output
-          cp app/build/outputs/apk/debug/app-debug.apk output/LIGHT-APEX.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk output/LIGHT-APEX.apk
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
       - name: Decode release keystore from secret (base64)

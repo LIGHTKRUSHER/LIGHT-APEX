@@ -57,7 +57,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        vm.setForeground(true)
         vm.refreshTelemetry()
+    }
+
+    override fun onPause() {
+        vm.setForeground(false)
+        super.onPause()
     }
 
     override fun onDestroy() {

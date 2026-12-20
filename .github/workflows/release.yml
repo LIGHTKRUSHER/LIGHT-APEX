@@ -45,9 +45,9 @@ jobs:
           gradle wrapper --gradle-version 8.7
           chmod +x gradlew
 
-      - name: Build Debug APK
+      - name: Build Release APK (unsigned)
         run: |
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
         env:
           GRADLE_OPTS: -Dorg.gradle.daemon=false
 
@@ -60,7 +60,7 @@ jobs:
           SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR"/build-tools/* 2>/dev/null | sort -V | tail -n 1 || true)
           mkdir -p output/signed
-          "$BUILD_TOOLS_DIR/zipalign" -f -p 4 app/build/outputs/apk/debug/app-debug.apk output/signed/aligned.apk
+          "$BUILD_TOOLS_DIR/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk output/signed/aligned.apk
           "$BUILD_TOOLS_DIR/apksigner" sign \
             --ks "$RUNNER_TEMP/release-keystore.jks" \
             --ks-key-alias "$RELEASE_KEY_ALIAS" \
@@ -69,12 +69,10 @@ jobs:
             --v1-signing-enabled true \
             --v2-signing-enabled true \
             --v3-signing-enabled true \
-            --out app/build/outputs/apk/debug/app-debug.apk \
+            --out output/LIGHT-APEX.apk \
             output/signed/aligned.apk
-          rm -f output/signed/aligned.apk output/signed/*.idsig
-          "$BUILD_TOOLS_DIR/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
-          mkdir -p output
-          cp app/build/outputs/apk/debug/app-debug.apk output/LIGHT-APEX.apk
+          rm -f output/signed/aligned.apk output/signed/*.idsig output/LIGHT-APEX.apk.idsig
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose output/LIGHT-APEX.apk
 
       - name: Resolve release version
         id: version
@@ -84,7 +82,7 @@ jobs:
             TAG="${GITHUB_REF#refs/tags/}"
           fi
           if [ -z "$TAG" ]; then
-            TAG="v${{ github.run_number }}"
+            TAG="v7.1-build${{ github.run_number }}"
           fi
           VER="${TAG#v}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"

@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -29,7 +30,6 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.roundToInt
@@ -143,9 +143,18 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var showUpdateDialog by mutableStateOf(false)
         private set
+    var isDownloading by mutableStateOf(false)
+        private set
 
     private val telemetryMutex = Mutex()
     private val actionMutex = Mutex()
+
+    @Volatile
+    private var isForeground = false
+
+    fun setForeground(visible: Boolean) {
+        isForeground = visible
+    }
 
     @Volatile
     private var cachedSoc: String? = null
@@ -159,8 +168,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             reloadAppsInternal()
             checkForUpdates()
             while (isActive) {
-                delay(4500)
-                refreshTelemetryInternal()
+                delay(5000)
+                if (isForeground) refreshTelemetryInternal()
             }
         }
     }
@@ -495,14 +504,17 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         launchShellAction("entry", startLog = "[ENGINE] Activating LIGHT APEX Cyber Core...") {
             val net = ApexEngine.applyWarNetBoost(true)
             val engine = ApexEngine.applyConfig(pkg, fps, scale, anim, blur, true)
-            "$net\n$engine"
+            val antialias = ApexEngine.applyAntiAliasing("off")
+            "$net\n$engine\n$antialias"
         }
     }
 
     fun activateAllEngine() {
         persist()
         launchShellAction("engine", startLog = "[ENGINE] Activating LIGHT APEX Cyber Core...") {
-            ApexEngine.applyConfig(pkg, fps, scale, anim, blur, true)
+            val engine = ApexEngine.applyConfig(pkg, fps, scale, anim, blur, true)
+            val antialias = ApexEngine.applyAntiAliasing(aa)
+            "$engine\n$antialias"
         }
     }
 
@@ -569,14 +581,20 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     fun updateTapText(value: String) {
         tapText = value.filter { it.isDigit() }.take(5)
+        tapText.toIntOrNull()?.let { tap = it }
+        persist()
     }
 
     fun updateMultiText(value: String) {
         multiText = value.filter { it.isDigit() }.take(5)
+        multiText.toIntOrNull()?.let { multi = it }
+        persist()
     }
 
     fun updateLongText(value: String) {
         longText = value.filter { it.isDigit() }.take(5)
+        longText.toIntOrNull()?.let { longPress = it }
+        persist()
     }
 
     fun updateResInput(value: String) {
@@ -597,10 +615,12 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setPtrFromSlider(value: Float) {
         ptr = value.roundToInt().coerceIn(-7, 7)
+        persist()
     }
 
     fun setSlopFromSlider(value: Float) {
         slop = value.roundToInt().coerceIn(1, 50)
+        persist()
     }
 
     fun pickSensi(preset: String) {
@@ -636,6 +656,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         tapText = safeTap.toString()
         multiText = safeMulti.toString()
         longText = safeLong.toString()
+        sensiPreset = "custom"
         persist()
         val hold = aimHold
         launchShellAction("sensi") {
@@ -741,87 +762,189 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // --- Update check via GitHub Releases API ---
+    private fun tr(en: String, id: String) = if (lang == "id") id else en
+
+    private fun parseVersionCode(tag: String): Int {
+        val m = Regex("^[vV]?(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:[-+].*)?$")
+            .find(tag.trim()) ?: return 0
+        val major = m.groupValues[1].toIntOrNull() ?: return 0
+        val minor = m.groupValues[2].toIntOrNull() ?: return 0
+        val patch = m.groupValues[3].toIntOrNull() ?: 0
+        return major * 10000 + minor * 100 + patch
+    }
+
     fun checkForUpdates() {
         viewModelScope.launch {
             try {
-                val url = URL("https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest")
-                val connection = url.openConnection() as HttpURLConnection
-                connection.requestMethod = "GET"
-                connection.connectTimeout = 10000
-                connection.readTimeout = 10000
-                connection.addRequestProperty("Accept", "application/vnd.github.v3+json")
-                connection.addRequestProperty("User-Agent", "LIGHT-APEX-App")
-
-                if (connection.responseCode == 200) {
-                    val reader = java.io.BufferedReader(java.io.InputStreamReader(connection.inputStream))
-                    val response = reader.readText()
-                    reader.close()
-
-                    val tagName = extractJsonValue(response, "tag_name")
-                    val dlUrl = extractJsonValue(response, "browser_download_url")
-
-                    if (tagName.isNotBlank()) {
-                        latestVersion = tagName
-                        downloadUrl = dlUrl
-
-                        val currentCode = 71
-                        val remoteCode = tagName.replace("v", "").replace(".", "").toIntOrNull() ?: 0
-
-                        if (remoteCode > currentCode) {
-                            updateAvailable = true
-                            showUpdateDialog = true
-                            downloadStatus = "Versi baru tersedia: $tagName"
+                val response = withContext(Dispatchers.IO) {
+                    val connection = URL(UPDATE_API).openConnection() as HttpURLConnection
+                    try {
+                        connection.requestMethod = "GET"
+                        connection.connectTimeout = 10000
+                        connection.readTimeout = 10000
+                        connection.addRequestProperty("Accept", "application/vnd.github.v3+json")
+                        connection.addRequestProperty("User-Agent", "LIGHT-APEX-App")
+                        if (connection.responseCode != 200) {
+                            throw java.io.IOException("HTTP ${connection.responseCode}")
                         }
+                        connection.inputStream.bufferedReader().use { it.readText() }
+                    } finally {
+                        connection.disconnect()
                     }
                 }
+
+                val tagName = extractJsonValue(response, "tag_name")
+                val dlUrl = extractJsonValue(response, "browser_download_url")
+                if (tagName.isBlank()) return@launch
+
+                latestVersion = tagName
+                downloadUrl = dlUrl
+
+                if (parseVersionCode(tagName) > CURRENT_VERSION_CODE) {
+                    if (dlUrl.isBlank()) {
+                        downloadStatus = tr(
+                            "Update found but no APK asset is attached.",
+                            "Update ditemukan tapi file APK tidak dilampirkan."
+                        )
+                    } else {
+                        updateAvailable = true
+                        showUpdateDialog = true
+                        downloadStatus = strings().updateWaiting(tagName)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                downloadStatus = "Gagal cek update: ${e.message ?: e.toString()}"
+                downloadStatus = tr(
+                    "Update check failed: ${e.message ?: e.toString()}",
+                    "Gagal cek update: ${e.message ?: e.toString()}"
+                )
             }
         }
     }
 
     fun downloadApk(urlString: String) {
+        if (isDownloading) return
+        val cacheDir = getApplication<Application>().cacheDir
+        val target = File(cacheDir, UPDATE_APK_NAME)
+        val part = File(cacheDir, "$UPDATE_APK_NAME.part")
         viewModelScope.launch {
-            downloadStatus = "Mengunduh..."
+            isDownloading = true
+            downloadStatus = tr("Downloading...", "Mengunduh...")
             downloadProgress = 0
             try {
-                val url = URL(urlString)
-                val connection = url.openConnection() as HttpURLConnection
-                connection.connectTimeout = 15000
-                connection.readTimeout = 15000
-
-                val totalLength = connection.contentLength
-                val input: InputStream = connection.inputStream
-
-                val file = File(getApplication<android.app.Application>().cacheDir, "LIGHT-APEX-update.apk")
-                val output = FileOutputStream(file)
-
-                val buffer = ByteArray(8192)
-                var totalRead = 0
-                var read: Int
-                while (input.read(buffer).also { read = it } != -1) {
-                    if (!isActive) break
-                    output.write(buffer, 0, read)
-                    totalRead += read
-                    if (totalLength > 0) {
-                        downloadProgress = (totalRead * 100 / totalLength).toInt()
+                if (!urlString.startsWith("https://")) {
+                    downloadStatus = tr("Invalid download URL.", "URL unduhan tidak valid.")
+                    return@launch
+                }
+                val completed = withContext(Dispatchers.IO) {
+                    val connection = URL(urlString).openConnection() as HttpURLConnection
+                    try {
+                        connection.connectTimeout = 15000
+                        connection.readTimeout = 15000
+                        connection.instanceFollowRedirects = true
+                        val code = connection.responseCode
+                        if (code !in 200..299) {
+                            throw java.io.IOException("HTTP $code")
+                        }
+                        val totalLength = connection.contentLengthLong
+                        var totalRead = 0L
+                        var lastPct = -1
+                        connection.inputStream.use { input ->
+                            FileOutputStream(part).use { output ->
+                                val buffer = ByteArray(8192)
+                                while (true) {
+                                    if (!isActive) {
+                                        part.delete()
+                                        return@withContext false
+                                    }
+                                    val read = input.read(buffer)
+                                    if (read == -1) break
+                                    output.write(buffer, 0, read)
+                                    totalRead += read
+                                    if (totalLength > 0) {
+                                        val pct = ((totalRead * 100) / totalLength)
+                                            .toInt().coerceIn(0, 100)
+                                        if (pct != lastPct) {
+                                            lastPct = pct
+                                            withContext(Dispatchers.Main) {
+                                                downloadProgress = pct
+                                            }
+                                        }
+                                    }
+                                }
+                                output.flush()
+                            }
+                        }
+                        if (part.length() <= 0L) {
+                            part.delete()
+                            throw java.io.IOException("Empty APK file")
+                        }
+                        if (target.exists()) target.delete()
+                        if (!part.renameTo(target)) {
+                            part.copyTo(target, overwrite = true)
+                            part.delete()
+                        }
+                        true
+                    } finally {
+                        connection.disconnect()
+                        if (part.exists()) part.delete()
                     }
                 }
-                output.close()
-                input.close()
-
-                downloadStatus = "Unduhan selesai"
+                if (!completed) {
+                    downloadProgress = 0
+                    downloadStatus = tr("Download cancelled.", "Unduhan dibatalkan.")
+                    return@launch
+                }
                 downloadProgress = 100
-
-                installApk(file)
+                downloadStatus = tr(
+                    "Download complete. Opening installer...",
+                    "Unduhan selesai. Membuka installer..."
+                )
+                openInstaller()
+            } catch (e: CancellationException) {
+                part.delete()
+                throw e
             } catch (e: Exception) {
-                downloadStatus = "Gagal unduh: ${e.message ?: e.toString()}"
+                part.delete()
+                downloadProgress = 0
+                downloadStatus = tr(
+                    "Download failed: ${e.message ?: e.toString()}",
+                    "Gagal unduh: ${e.message ?: e.toString()}"
+                )
+            } finally {
+                isDownloading = false
             }
         }
     }
 
+    fun openInstaller() {
+        val ctx = getApplication<Application>()
+        val file = File(ctx.cacheDir, UPDATE_APK_NAME)
+        if (!file.exists() || file.length() <= 0L) {
+            downloadProgress = 0
+            val msg = tr(
+                "Downloaded APK not found. Please download again.",
+                "APK hasil unduhan tidak ditemukan. Silakan unduh ulang."
+            )
+            downloadStatus = msg
+            showToast(msg)
+            return
+        }
+        try {
+            installApk(file)
+        } catch (e: Exception) {
+            val msg = tr(
+                "Failed to open installer: ${e.message ?: e.toString()}",
+                "Gagal membuka installer: ${e.message ?: e.toString()}"
+            )
+            downloadStatus = msg
+            showToast(msg)
+        }
+    }
+
     private fun installApk(file: File) {
-        val ctx = getApplication<android.app.Application>()
+        val ctx = getApplication<Application>()
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(
                 FileProvider.getUriForFile(ctx, "${ctx.packageName}.provider", file),
@@ -841,6 +964,11 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
+        private const val UPDATE_API =
+            "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
+        private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
+        // Keep in sync with versionName "7.1-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 1 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")

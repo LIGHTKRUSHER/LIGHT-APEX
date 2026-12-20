@@ -302,7 +302,7 @@ class ApexStrings(val lang: String) {
     val aboutTag = "OFFICIAL"
     val devName = "LIGHT KRUSHER"
     val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
-    val devVersion = "LIGHT APEX v7.0 • Cyber Neon Edition"
+    val devVersion = "LIGHT APEX v7.1 • Cyber Neon Edition"
     val aboutDesc = t(
         "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
         "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."
@@ -311,6 +311,20 @@ class ApexStrings(val lang: String) {
     val githubRepo = "GITHUB REPOSITORY"
     val magiskModule = "MAGISK MODULE"
     val telegramGroup = "TELEGRAM GROUP"
+
+    // Update dialog
+    val updateTitle = t("UPDATE AVAILABLE", "UPDATE TERSEDIA")
+    fun updateMsg(ver: String) = t(
+        "New version $ver is available. Download now?",
+        "Versi baru $ver tersedia. Unduh sekarang?"
+    )
+    val updateDownload = t("DOWNLOAD", "UNDUH")
+    val updateOpenInstaller = t("OPEN INSTALLER", "BUKA INSTALLER")
+    val updateBusy = t("DOWNLOADING...", "MENGUNDUH...")
+    fun updateWaiting(ver: String) = t(
+        "New version available: $ver",
+        "Versi baru tersedia: $ver"
+    )
 
     // App picker
     val appPickerTitle = t("SELECT GAME / APP", "PILIH GAME / APP")

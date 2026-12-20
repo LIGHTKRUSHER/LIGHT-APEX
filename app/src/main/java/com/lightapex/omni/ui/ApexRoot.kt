@@ -255,7 +255,7 @@ fun ApexRoot(vm: ApexViewModel) {
                 shape = RoundedCornerShape(20.dp),
                 title = {
                     Text(
-                        text = "Update Tersedia",
+                        text = s2.updateTitle,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Black
                     )
@@ -263,7 +263,7 @@ fun ApexRoot(vm: ApexViewModel) {
                 text = {
                     Column(modifier = Modifier.width(260.dp)) {
                         Text(
-                            text = "Versi baru ${vm.latestVersion} tersedia. Unduh sekarang?",
+                            text = s2.updateMsg(vm.latestVersion),
                             fontSize = 12.5.sp,
                             lineHeight = 19.sp
                         )
@@ -288,9 +288,22 @@ fun ApexRoot(vm: ApexViewModel) {
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { vm.downloadApk(vm.downloadUrl) }) {
+                    TextButton(
+                        enabled = !vm.isDownloading,
+                        onClick = {
+                            if (vm.downloadProgress == 100 && !vm.isDownloading) {
+                                vm.openInstaller()
+                            } else {
+                                vm.downloadApk(vm.downloadUrl)
+                            }
+                        }
+                    ) {
                         Text(
-                            text = if (vm.downloadProgress == 100) "Buka Installer" else "Unduh",
+                            text = when {
+                                vm.isDownloading -> s2.updateBusy
+                                vm.downloadProgress == 100 -> s2.updateOpenInstaller
+                                else -> s2.updateDownload
+                            },
                             color = ApexColors.cyan,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 12.sp

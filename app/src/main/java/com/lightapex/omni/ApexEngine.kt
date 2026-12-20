@@ -7,24 +7,34 @@ object ApexEngine {
             "settings delete global updatable_driver_prerelease_opt_in_apps; " +
             "settings delete global updatable_driver_production_opt_out_apps"
 
+    private fun execAndReport(command: String, okMessage: String): String {
+        val out = ShellExecutor.exec(command).trim()
+        return when {
+            out.startsWith("ERR") -> out
+            out.isEmpty() || out.startsWith("OK: Executed successfully.") -> okMessage
+            else -> "$okMessage\n$out"
+        }
+    }
+
     fun applyWarNetBoost(enable: Boolean): String {
         return if (enable) {
-            ShellExecutor.exec(
+            execAndReport(
                 "settings put global wifi_power_save 0; " +
                     "settings put global mobile_data_always_on 1; " +
                     "settings put global private_dns_mode hostname; " +
                     "settings put global private_dns_specifier one.one.one.one; " +
                     "cmd netpolicy set restrict-background true; " +
-                    "ndc resolver flushdefaultif"
+                    "ndc resolver flushdefaultif",
+                "OK [WAR NET BOOST]: Wi-Fi Sleep OFF • DNS 1.1.1.1 • Background Locked!"
             )
-            "OK [WAR NET BOOST]: Wi-Fi Sleep OFF • DNS 1.1.1.1 • Background Locked!"
         } else {
-            ShellExecutor.exec(
+            execAndReport(
                 "settings put global wifi_power_save 1; " +
                     "settings put global private_dns_mode opportunistic; " +
-                    "cmd netpolicy set restrict-background false"
+                    "settings delete global private_dns_specifier; " +
+                    "cmd netpolicy set restrict-background false",
+                "OK [WAR NET RESTORED]: Network settings returned to stock."
             )
-            "OK [WAR NET RESTORED]: Network settings returned to stock."
         }
     }
 
@@ -38,18 +48,16 @@ object ApexEngine {
             cmds.append("cmd game mode performance $targetPkg; ")
             cmds.append("cmd game set --mode 2 --fps $fps $targetPkg; ")
         }
-        ShellExecutor.exec(cmds.toString())
-        return "OK [HZ LOCK]: Locked ${fps}Hz & FPS cap for $targetPkg"
+        return execAndReport(cmds.toString(), "OK [HZ LOCK]: Locked ${fps}Hz & FPS cap for $targetPkg")
     }
 
     fun applyAntiAliasing(mode: String): String {
         val cmd = when (mode) {
             "fxaa" -> "setprop debug.hwui.renderer skiavk; settings put global force_msaa 0"
             "msaa4x" -> "setprop debug.hwui.renderer skiagl; settings put global force_msaa 1"
-            else -> "settings put global force_msaa 0"
+            else -> "setprop debug.hwui.renderer skiagl; settings put global force_msaa 0"
         }
-        ShellExecutor.exec(cmd)
-        return "OK [GPU PIPELINE]: Anti-Aliasing set to ${mode.uppercase()}"
+        return execAndReport(cmd, "OK [GPU PIPELINE]: Anti-Aliasing set to ${mode.uppercase()}")
     }
 
     fun applySensiPro(
@@ -72,8 +80,10 @@ object ApexEngine {
         cmds.append("settings put secure long_press_timeout $safeLong; ")
         cmds.append("settings put system touch_slop $safeSlop; ")
         cmds.append("settings put secure accessibility_interactive_ui_timeout_ms 0; ")
-        ShellExecutor.exec(cmds.toString())
-        return "OK [ALL SENSI]: PTR=$safePtr | Tap=${safeTap}ms | Multi=${safeMulti}ms | Long=${safeLong}ms | Slop=${safeSlop}px"
+        return execAndReport(
+            cmds.toString(),
+            "OK [ALL SENSI]: PTR=$safePtr | Tap=${safeTap}ms | Multi=${safeMulti}ms | Long=${safeLong}ms | Slop=${safeSlop}px"
+        )
     }
 
     fun resetSensiDefault(): String {
@@ -84,14 +94,15 @@ object ApexEngine {
             "settings delete system touch_slop; " +
             "settings delete secure accessibility_interactive_ui_timeout_ms; " +
             "settings put system show_touches 0"
-        ShellExecutor.exec(cmds)
-        return "OK [SENSI RESTORED]: All touch & pointer settings returned to stock!"
+        return execAndReport(cmds, "OK [SENSI RESTORED]: All touch & pointer settings returned to stock!")
     }
 
     fun trimCacheSize(mb: Int): String {
         val sizeArg = if (mb <= 0) "999999M" else "${mb}M"
-        ShellExecutor.exec("pm trim-caches $sizeArg; sm fstrim")
-        return "OK [SMART TRIM]: Flushed $sizeArg system cache + FSTRIM complete!"
+        return execAndReport(
+            "pm trim-caches $sizeArg; sm fstrim",
+            "OK [SMART TRIM]: Flushed $sizeArg system cache + FSTRIM complete!"
+        )
     }
 
     fun runModuleScript(script: String): String {
@@ -129,8 +140,10 @@ object ApexEngine {
         if (netLock) {
             cmds.append("settings put global wifi_power_save 0; ")
         }
-        ShellExecutor.exec(cmds.toString())
-        return "OK [APEX ENGINE ACTIVE]: ${fps}Hz | Scale=${scale}x | Target=$targetPkg"
+        return execAndReport(
+            cmds.toString(),
+            "OK [APEX ENGINE ACTIVE]: ${fps}Hz | Scale=${scale}x | Target=$targetPkg"
+        )
     }
 
     fun restoreDefault(targetPkg: String): String {
@@ -142,7 +155,9 @@ object ApexEngine {
         cmds.append("settings put global animator_duration_scale 1.0; ")
         cmds.append("settings put global disable_window_blurs 0; ")
         cmds.append("settings put global force_msaa 0; ")
+        cmds.append("setprop debug.hwui.renderer skiagl; ")
         cmds.append("settings put system pointer_speed 0; ")
+        cmds.append("settings put global wifi_power_save 1; ")
         cmds.append("cmd power set-fixed-performance-mode-enabled false; ")
         cmds.append("cmd thermalservice reset; ")
         if (targetPkg.isNotBlank() && targetPkg != "all") {
@@ -150,8 +165,7 @@ object ApexEngine {
             cmds.append("cmd game reset $targetPkg; ")
             cmds.append("cmd device_config delete game_overlay $targetPkg; ")
         }
-        ShellExecutor.exec(cmds.toString())
-        return "OK [RESTORED]: All system & game parameters returned to stock!"
+        return execAndReport(cmds.toString(), "OK [RESTORED]: All system & game parameters returned to stock!")
     }
 
     fun setDisplayOverride(res: String, dpi: String): String {
@@ -160,8 +174,16 @@ object ApexEngine {
         else if (res.contains("x")) cmds.append("wm size $res; ")
         if (dpi.equals("reset", true)) cmds.append("wm density reset; ")
         else if (dpi.toIntOrNull() != null) cmds.append("wm density $dpi; ")
-        ShellExecutor.exec(cmds.toString())
-        return "OK: Display -> ${ShellExecutor.exec("wm size").trim()} | ${ShellExecutor.exec("wm density").trim()}"
+        val out = ShellExecutor.exec(cmds.toString()).trim()
+        if (out.startsWith("ERR")) return out
+        val size = ShellExecutor.exec("wm size").trim()
+        if (size.startsWith("ERR")) return size
+        val density = ShellExecutor.exec("wm density").trim()
+        if (density.startsWith("ERR")) return density
+        val detail = listOf(size, density).filter { it.isNotBlank() }.joinToString(" | ") { line ->
+            line.lines().joinToString("; ") { it.trim() }
+        }
+        return "OK: Display -> $detail"
     }
 
     fun manageApp(action: String, pkg: String): String {
