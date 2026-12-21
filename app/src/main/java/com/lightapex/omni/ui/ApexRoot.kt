@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -267,6 +268,30 @@ fun ApexRoot(vm: ApexViewModel) {
                             fontSize = 12.5.sp,
                             lineHeight = 19.sp
                         )
+                        if (vm.changelog.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Text(
+                                text = s2.whatsNew,
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ApexColors.cyan,
+                                letterSpacing = 1.sp
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 160.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                Text(
+                                    text = vm.changelog,
+                                    fontSize = 11.sp,
+                                    lineHeight = 16.sp,
+                                    color = ApexColors.desc
+                                )
+                            }
+                        }
                         if (vm.downloadStatus.isNotBlank()) {
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(

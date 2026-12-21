@@ -17,6 +17,7 @@ object UpdateNotifier {
     const val CHANNEL_ID = "apex_updates"
     const val EXTRA_VERSION = "apex_update_version"
     const val EXTRA_URL = "apex_update_url"
+    const val EXTRA_CHANGELOG = "apex_update_changelog"
     private const val CHANNEL_NAME = "LIGHT APEX Updates"
     private const val UPDATE_NOTIFICATION_ID = 9001
     private const val MESSAGE_NOTIFICATION_ID = 9002
@@ -52,7 +53,8 @@ object UpdateNotifier {
         title: String,
         message: String,
         versionTag: String,
-        url: String
+        url: String,
+        changelog: String = ""
     ): Boolean {
         if (!canNotify(ctx)) return false
         ensureChannel(ctx)
@@ -61,6 +63,7 @@ object UpdateNotifier {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_VERSION, versionTag)
             putExtra(EXTRA_URL, url)
+            putExtra(EXTRA_CHANGELOG, changelog)
         }
         val pendingIntent = PendingIntent.getActivity(
             ctx,

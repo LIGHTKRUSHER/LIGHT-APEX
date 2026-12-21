@@ -11,6 +11,7 @@ class ApexMessagingService : FirebaseMessagingService() {
         val type = data["type"].orEmpty()
         val version = data["version"] ?: data["tag"] ?: ""
         val url = data["url"] ?: data["download_url"] ?: ""
+        val changelog = data["changelog"] ?: data["release_notes"] ?: ""
         val title = message.notification?.title
             ?: data["title"]
             ?: getString(R.string.app_name)
@@ -32,7 +33,8 @@ class ApexMessagingService : FirebaseMessagingService() {
                 title = title,
                 message = text,
                 versionTag = version,
-                url = url
+                url = url,
+                changelog = changelog
             )
         } else {
             UpdateNotifier.notifyMessage(this, title, body.ifBlank { "LIGHT APEX notification" })

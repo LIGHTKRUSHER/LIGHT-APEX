@@ -33,6 +33,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.math.roundToInt
+import org.json.JSONObject
 
 data class LogEntry(val message: String, val isError: Boolean)
 
@@ -140,6 +141,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     var downloadProgress by mutableIntStateOf(0)
         private set
     var downloadStatus by mutableStateOf("")
+        private set
+    var changelog by mutableStateOf("")
         private set
     var showUpdateDialog by mutableStateOf(false)
         private set
@@ -793,14 +796,33 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
 
-                val tagName = extractJsonValue(response, "tag_name")
-                val dlUrl = extractJsonValue(response, "browser_download_url")
+                val releaseJson = JSONObject(response)
+                val tagName = releaseJson.optString("tag_name")
+                val releaseBody = releaseJson.optString("body")
+                val dlUrl = run {
+                    val assets = releaseJson.optJSONArray("assets")
+                    var result = ""
+                    if (assets != null) {
+                        for (i in 0 until assets.length()) {
+                            val asset = assets.optJSONObject(i) ?: continue
+                            val url = asset.optString("browser_download_url")
+                            if (url.isBlank()) continue
+                            if (result.isBlank()) result = url
+                            if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
+                                result = url
+                                break
+                            }
+                        }
+                    }
+                    result
+                }
                 if (tagName.isBlank()) return@launch
 
                 latestVersion = tagName
                 downloadUrl = dlUrl
 
                 if (parseVersionCode(tagName) > CURRENT_VERSION_CODE) {
+                    changelog = cleanChangelog(releaseBody)
                     if (dlUrl.isBlank()) {
                         downloadStatus = tr(
                             "Update found but no APK asset is attached.",
@@ -810,7 +832,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                         updateAvailable = true
                         showUpdateDialog = true
                         downloadStatus = strings().updateWaiting(tagName)
-                        notifyUpdateAvailable(tagName, dlUrl)
+                        notifyUpdateAvailable(tagName, dlUrl, changelog)
                     }
                 }
             } catch (e: CancellationException) {
@@ -956,11 +978,27 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         ctx.startActivity(intent)
     }
 
-    private fun extractJsonValue(json: String, key: String): String {
-        return Regex("\"$key\"\\s*:\\s*\"([^\"]*)\"").find(json)?.groupValues?.getOrNull(1) ?: ""
+    private fun cleanChangelog(raw: String): String {
+        if (raw.isBlank()) return ""
+        val out = ArrayList<String>()
+        for (line in raw.replace("\r\n", "\n").replace("\r", "\n").lines()) {
+            var l = line.trim()
+            if (l.isEmpty()) {
+                if (out.isNotEmpty() && out.last().isNotEmpty()) out.add("")
+                continue
+            }
+            l = l.replace(Regex("^#{1,6}\\s*"), "")
+            l = l.replace(Regex("^[-*+]\\s+"), "• ")
+            l = l.replace(Regex("\\*\\*(.+?)\\*\\*"), "$1")
+            l = l.replace(Regex("__(.+?)__"), "$1")
+            l = l.replace(Regex("`([^`]+)`"), "$1")
+            l = l.replace(Regex("\\[([^\\]]+)\\]\\(([^)]+)\\)"), "$1 ($2)")
+            out.add(l)
+        }
+        return out.joinToString("\n").trim().take(1800)
     }
 
-    private fun notifyUpdateAvailable(tagName: String, dlUrl: String) {
+    private fun notifyUpdateAvailable(tagName: String, dlUrl: String, changelogText: String) {
         if (prefs.getString(KEY_NOTIFIED_TAG, "") == tagName) return
         val posted = UpdateNotifier.notifyUpdate(
             ctx = getApplication<Application>(),
@@ -970,17 +1008,20 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                 "Versi $tagName sudah siap. Ketuk untuk unduh dan pasang."
             ),
             versionTag = tagName,
-            url = dlUrl
+            url = dlUrl,
+            changelog = changelogText
         )
         if (posted) {
             prefs.edit().putString(KEY_NOTIFIED_TAG, tagName).apply()
         }
     }
 
-    fun onUpdateNotificationOpened(version: String, url: String) {
+    fun onUpdateNotificationOpened(version: String, url: String, changelogText: String = "") {
         if (version.isNotBlank()) {
+            if (version != latestVersion) changelog = ""
             latestVersion = version
             if (url.isNotBlank()) downloadUrl = url
+            if (changelogText.isNotBlank()) changelog = cleanChangelog(changelogText)
             prefs.edit().putString(KEY_NOTIFIED_TAG, version).apply()
             if (parseVersionCode(version) > CURRENT_VERSION_CODE) {
                 updateAvailable = true
@@ -1005,8 +1046,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
         private const val KEY_NOTIFIED_TAG = "notified_update_tag"
-        // Keep in sync with versionName "7.4-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 4 * 100
+        // Keep in sync with versionName "7.5-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 5 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")

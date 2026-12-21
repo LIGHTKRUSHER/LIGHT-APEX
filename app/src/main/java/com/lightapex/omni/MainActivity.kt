@@ -89,9 +89,14 @@ class MainActivity : AppCompatActivity() {
             ?: intent.getStringExtra("url")
             ?: intent.getStringExtra("download_url")
             ?: ""
+        val changelog = intent.getStringExtra(UpdateNotifier.EXTRA_CHANGELOG)
+            ?: intent.getStringExtra("changelog")
+            ?: intent.getStringExtra("release_notes")
+            ?: ""
         intent.removeExtra(UpdateNotifier.EXTRA_VERSION)
         intent.removeExtra(UpdateNotifier.EXTRA_URL)
-        vm.onUpdateNotificationOpened(version, url)
+        intent.removeExtra(UpdateNotifier.EXTRA_CHANGELOG)
+        vm.onUpdateNotificationOpened(version, url, changelog)
     }
 
     override fun onNewIntent(intent: Intent) {

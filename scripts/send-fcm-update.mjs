@@ -12,6 +12,25 @@ function fail(message) {
   process.exit(1);
 }
 
+async function fetchReleaseNotes(tag) {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${REPO}/releases/tags/${encodeURIComponent(tag)}`,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'LIGHT-APEX-Release-Bot',
+        },
+      }
+    );
+    if (!res.ok) return '';
+    const data = await res.json();
+    return typeof data.body === 'string' ? data.body.trim() : '';
+  } catch {
+    return '';
+  }
+}
+
 async function main() {
   const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
   if (!raw) {
@@ -60,16 +79,21 @@ async function main() {
   if (!tokenRes.ok) fail(`Gagal ambil access token (${tokenRes.status}): ${tokenText}`);
   const accessToken = JSON.parse(tokenText).access_token;
 
+  const data = {
+    type: 'update',
+    title: 'LIGHT APEX Update Available',
+    body: `LIGHT APEX ${tag} is now available. Tap to download and install.`,
+    version: tag,
+    url: `https://github.com/${REPO}/releases/download/${tag}/LIGHT-APEX.apk`,
+  };
+  // FCM data payload dibatasi 4KB; cukup potong changelog biar tetap aman.
+  const releaseNotes = await fetchReleaseNotes(tag);
+  if (releaseNotes) data.changelog = releaseNotes.slice(0, 1200);
+
   const request = {
     message: {
       topic: TOPIC,
-      data: {
-        type: 'update',
-        title: 'LIGHT APEX Update Available',
-        body: `LIGHT APEX ${tag} is now available. Tap to download and install.`,
-        version: tag,
-        url: `https://github.com/${REPO}/releases/download/${tag}/LIGHT-APEX.apk`,
-      },
+      data,
       android: { priority: 'high' },
     },
   };
