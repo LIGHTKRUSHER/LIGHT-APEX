@@ -40,6 +40,22 @@ jobs:
           printf '%s' "$RELEASE_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
           echo "Keystore release didekode ke $RUNNER_TEMP/release-keystore.jks"
 
+      - name: Prepare google-services.json from secret (optional)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "GOOGLE_SERVICES_JSON secret belum diisi; build tanpa Firebase/FCM."
+            exit 0
+          fi
+          mkdir -p app
+          if [[ "${GOOGLE_SERVICES_JSON:0:1}" == "{" ]]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          else
+            printf '%s' "$GOOGLE_SERVICES_JSON" | base64 -d > app/google-services.json
+          fi
+          echo "app/google-services.json siap dipakai."
+
       - name: Generate Gradle Wrapper
         run: |
           gradle wrapper --gradle-version 8.7
