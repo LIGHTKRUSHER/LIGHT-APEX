@@ -12,6 +12,17 @@ function fail(message) {
   process.exit(1);
 }
 
+function extractChangelog(body) {
+  const startMarker = '<!-- CHANGELOG_START -->';
+  const endMarker = '<!-- CHANGELOG_END -->';
+  const start = body.indexOf(startMarker);
+  const end = body.indexOf(endMarker);
+  if (start !== -1 && end > start) {
+    return body.slice(start + startMarker.length, end).trim();
+  }
+  return body.trim();
+}
+
 async function fetchReleaseNotes(tag) {
   try {
     const res = await fetch(
@@ -25,7 +36,7 @@ async function fetchReleaseNotes(tag) {
     );
     if (!res.ok) return '';
     const data = await res.json();
-    return typeof data.body === 'string' ? data.body.trim() : '';
+    return typeof data.body === 'string' ? extractChangelog(data.body) : '';
   } catch {
     return '';
   }
