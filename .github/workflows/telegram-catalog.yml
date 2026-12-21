@@ -1,0 +1,52 @@
+name: Telegram Catalog
+
+on:
+  workflow_dispatch:
+    inputs:
+      repos:
+        description: "Comma-separated repos (default: all LIGHT apps)"
+        required: false
+      message_id:
+        description: "Existing catalog message_id to edit (default: saved variable)"
+        required: false
+      force_new:
+        description: "Post a new message instead of editing the saved one"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Preview only, do not send to Telegram"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "0 1 * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Post latest releases catalog
+        id: catalog
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
+          GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
+          REPOS: ${{ inputs.repos }}
+          EDIT_MESSAGE_ID: ${{ inputs.message_id || vars.TELEGRAM_CATALOG_MESSAGE_ID }}
+          FORCE_NEW: ${{ inputs.force_new }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: python3 .github/scripts/telegram_catalog.py
+
+      - name: Save catalog message id
+        if: steps.catalog.outputs.message_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE_ID: ${{ steps.catalog.outputs.message_id }}
+        run: gh variable set TELEGRAM_CATALOG_MESSAGE_ID --body "$MESSAGE_ID" || true
