@@ -302,7 +302,7 @@ class ApexStrings(val lang: String) {
     val aboutTag = "OFFICIAL"
     val devName = "LIGHT KRUSHER"
     val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
-    val devVersion = "LIGHT APEX v7.3 • Cyber Neon Edition"
+    val devVersion = "LIGHT APEX v7.4 • Cyber Neon Edition"
     val aboutDesc = t(
         "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
         "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."
