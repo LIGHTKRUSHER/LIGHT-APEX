@@ -128,3 +128,9 @@ jobs:
           files: |
             output/LIGHT-APEX.apk
           generate_release_notes: false
+
+      - name: Send FCM update notification
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: node scripts/send-fcm-update.mjs
