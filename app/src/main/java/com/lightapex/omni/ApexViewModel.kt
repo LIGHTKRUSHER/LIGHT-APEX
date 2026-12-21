@@ -96,6 +96,12 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     var blur by mutableStateOf(prefs.getBoolean("blur", true))
         private set
 
+    // APEX Tuner state (Category 1)
+    var tunerActive by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var rootAvailable by mutableStateOf(false)
+        private set
+
     var tapText by mutableStateOf(prefs.getInt("tap", 80).toString())
         private set
     var multiText by mutableStateOf(prefs.getInt("multi", 90).toString())
@@ -166,6 +172,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     private var cachedGpu: String? = null
 
     init {
+        tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
         viewModelScope.launch {
             refreshTelemetryInternal()
             reloadAppsInternal()
@@ -217,7 +224,12 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             .apply()
     }
 
-    private fun launchShellAction(label: String, startLog: String? = null, block: () -> String) {
+    private fun launchShellAction(
+        label: String,
+        startLog: String? = null,
+        onComplete: ((String) -> Unit)? = null,
+        block: () -> String
+    ) {
         viewModelScope.launch {
             actionMutex.withLock {
                 busyAction = label
@@ -229,6 +241,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                         "ERR: ${e.message ?: "Action failed"}"
                     }
                     appendLog(result)
+                    onComplete?.invoke(result)
                     showToast(result.lineSequence().firstOrNull()?.take(110) ?: "OK")
                 } finally {
                     busyAction = null
@@ -286,6 +299,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             val ctx = getApplication<Application>()
             val snap = withContext(Dispatchers.IO) { collectTelemetry(ctx) }
             telemetry = snap
+            rootAvailable = withContext(Dispatchers.IO) { ShellExecutor.isRootAvailable() }
         }
     }
 
@@ -459,6 +473,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         appName = name.ifBlank { pkgName }
         pkg = pkgName.trim()
         persist()
+        tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
         showToast(appName)
     }
 
@@ -471,6 +486,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         appName = v
         pkg = v
         persist()
+        tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
         showToast(v)
         return true
     }
@@ -575,6 +591,114 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         persist()
         val enabled = showTouch
         launchShellAction("show_touch") { ApexEngine.setShowTouches(enabled) }
+    }
+
+    // --- APEX Tuner (Category 1: Game Mode, Graphics Driver & FPS Overlay) ---
+
+    private fun tunerKey(pkgName: String) = "tuner_active::$pkgName"
+
+    private fun saveTunerState() {
+        prefs.edit().putStringSet(tunerKey(pkg), tunerActive).apply()
+    }
+
+    private fun tunerCommand(raw: String) = raw.replace("{pkg}", pkg)
+
+    fun tunerToggle(id: String) {
+        val fn = TunerRegistry.category1ById[id] ?: return
+        if (fn.requiresRoot && !ShellExecutor.isRootAvailable()) {
+            val msg = strings().tunerRootDenied
+            appendLog(msg, true)
+            showToast(msg)
+            return
+        }
+        val enabling = id !in tunerActive
+        val commands = if (enabling) fn.applyCommands else fn.resetCommands
+        val cmdLine = commands.joinToString("; ") { tunerCommand(it) }
+        if (enabling && cmdLine.isBlank()) return
+        launchShellAction(
+            label = "tuner_$id",
+            startLog = "[TUNER] ${if (enabling) "APPLY" else "RESET"} ${fn.title}",
+            onComplete = { result ->
+                if (!result.trim().startsWith("ERR")) {
+                    val next = tunerActive.toMutableSet()
+                    if (enabling) {
+                        val group = fn.exclusiveGroup
+                        if (group != null) {
+                            TunerRegistry.category1Functions
+                                .filter { it.exclusiveGroup == group && it.id != fn.id }
+                                .forEach { next.remove(it.id) }
+                        }
+                        next.add(fn.id)
+                    } else {
+                        next.remove(fn.id)
+                    }
+                    tunerActive = next
+                    saveTunerState()
+                }
+            }
+        ) {
+            if (cmdLine.isBlank()) {
+                "OK [TUNER] ${fn.title}: ${if (enabling) "APPLIED" else "RESET"}"
+            } else {
+                val out = ShellExecutor.exec(cmdLine).trim()
+                if (out.startsWith("ERR")) {
+                    out
+                } else {
+                    val suffix = if (out.isNotBlank() && !out.startsWith("OK: Executed")) "\n$out" else ""
+                    "OK [TUNER] ${fn.title}: ${if (enabling) "APPLIED" else "RESET"}$suffix"
+                }
+            }
+        }
+    }
+
+    private fun tunerResetFunctions(functions: List<TunerFunction>, label: String) {
+        val ids = functions.map { it.id }.toSet()
+        val cmdLine = functions
+            .flatMap { it.resetCommands }
+            .map { tunerCommand(it) }
+            .filter { it.isNotBlank() }
+            .joinToString("; ")
+        launchShellAction(
+            label = "tuner_reset",
+            startLog = "[TUNER] RESET $label (${functions.size} function)",
+            onComplete = { result ->
+                if (!result.trim().startsWith("ERR")) {
+                    tunerActive = tunerActive - ids
+                    saveTunerState()
+                }
+            }
+        ) {
+            if (cmdLine.isBlank()) {
+                "OK [TUNER] RESET $label"
+            } else {
+                val out = ShellExecutor.exec(cmdLine).trim()
+                if (out.startsWith("ERR")) {
+                    out
+                } else {
+                    val suffix = if (out.isNotBlank() && !out.startsWith("OK: Executed")) "\n$out" else ""
+                    "OK [TUNER] RESET $label$suffix"
+                }
+            }
+        }
+    }
+
+    fun tunerResetGroup(groupKey: String) {
+        val group = TunerRegistry.category1Groups.firstOrNull { it.key == groupKey } ?: return
+        val active = group.functions.filter { it.id in tunerActive }
+        if (active.isEmpty()) {
+            showToast(strings().tunerNoActive)
+            return
+        }
+        tunerResetFunctions(active, group.title)
+    }
+
+    fun tunerResetAll() {
+        if (tunerActive.isEmpty()) {
+            showToast(strings().tunerNoActive)
+            return
+        }
+        val active = TunerRegistry.category1Functions.filter { it.id in tunerActive }
+        tunerResetFunctions(active, "ALL")
     }
 
     fun updateAimHold(value: Boolean) {
@@ -1046,8 +1170,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
         private const val KEY_NOTIFIED_TAG = "notified_update_tag"
-        // Keep in sync with versionName "7.5-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 5 * 100
+        // Keep in sync with versionName "7.6-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 6 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")

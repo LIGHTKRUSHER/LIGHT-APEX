@@ -302,7 +302,7 @@ class ApexStrings(val lang: String) {
     val aboutTag = "OFFICIAL"
     val devName = "LIGHT KRUSHER"
     val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
-    val devVersion = "LIGHT APEX v7.5 • Cyber Neon Edition"
+    val devVersion = "LIGHT APEX v7.6 • Cyber Neon Edition"
     val aboutDesc = t(
         "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
         "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."
@@ -342,6 +342,61 @@ class ApexStrings(val lang: String) {
     val logCopied = t("Log copied to clipboard.", "Log disalin ke clipboard.")
     val logCleared = "[LOG CLEARED] Ready."
     val busyWait = t("Another action is still running...", "Aksi lain masih berjalan...")
+
+    // APEX Tuner (Category 1)
+    val navTuner = "TUNER"
+    val subTunerGame = "GAME MODE"
+    val subTunerDriver = "DRIVER"
+    val subTunerPower = "POWER"
+    val subTunerSf = "SF / HWUI"
+    val subTunerRoot = "ROOT GPU"
+    val tTuner = t("APEX TUNER • CATEGORY 1", "APEX TUNER • KATEGORI 1")
+    val tagTuner = t("60 FUNCTIONS", "60 FUNGSI")
+    val dTuner = t(
+        "Deep Game Mode, GPU driver, power policy, SurfaceFlinger/HWUI and root-only hardware tuning for the selected target game.",
+        "Tuning mendalam Game Mode, driver GPU, kebijakan daya, SurfaceFlinger/HWUI, dan hardware khusus root untuk game target."
+    )
+    val tunerTargetLabel = t("ACTIVE TARGET GAME", "GAME TARGET AKTIF")
+    val tunerRootOn = t("ROOT ACTIVE", "ROOT AKTIF")
+    val tunerRootOff = t("ROOT LOCKED", "ROOT TERKUNCI")
+    fun tunerActiveCount(n: Int) = t("$n ACTIVE", "$n AKTIF")
+    val tunerActiveLabel = t("ACTIVE", "AKTIF")
+    val tunerResetAll = t("RESET ALL TUNER", "RESET SEMUA TUNER")
+    val tunerResetGroup = t("RESET GROUP", "RESET GRUP")
+    val tunerNoActive = t("No active functions to reset.", "Tidak ada fungsi aktif untuk direset.")
+    val tunerRootLocked = t(
+        "ROOT REQUIRED — root-only functions are locked until root is detected.",
+        "BUTUH ROOT — fungsi khusus root terkunci sampai root terdeteksi."
+    )
+    val tunerRootDenied = t("ERR: This function requires root access.", "ERR: Fungsi ini membutuhkan akses root.")
+    val tunerLockedLabel = t("LOCKED • ROOT REQUIRED", "TERKUNCI • BUTUH ROOT")
+    val tunerLearnTitle = "APEX Tuner — Category 1"
+    val tunerLearnBody = t(
+        "Runs 60 registry-driven functions from Master Index Category 1: 50 non-root commands via Shizuku/ADB and 10 root-only hardware props. Root-only functions stay locked until root is detected; active state is saved per target game.",
+        "Menjalankan 60 fungsi dari Master Index Kategori 1: 50 perintah non-root lewat Shizuku/ADB dan 10 prop hardware khusus root. Fungsi khusus root terkunci sampai root terdeteksi; status aktif disimpan per game target."
+    )
+    fun tunerGroupSubtitle(key: String): String = when (key) {
+        "game_mode" -> t(
+            "Performance, standard, or battery profile for the target game",
+            "Profil performa, standar, atau hemat baterai untuk game target"
+        )
+        "driver" -> t(
+            "GPU driver preference, ANGLE bypass, FPS overlay & downscale",
+            "Preferensi driver GPU, bypass ANGLE, overlay FPS & downscale"
+        )
+        "power" -> t(
+            "Fixed performance mode, power save flags, background & thermal policy",
+            "Mode performa tetap, flag hemat daya, kebijakan latar & thermal"
+        )
+        "sf_hwui" -> t(
+            "SurfaceFlinger, HWUI, Skia, EGL & composition props",
+            "Prop SurfaceFlinger, HWUI, Skia, EGL & komposisi"
+        )
+        else -> t(
+            "Root-only GPU, display & hardware acceleration props",
+            "Prop GPU, layar & akselerasi hardware khusus root"
+        )
+    }
 
     // Info dialog
     val infoTitle = t("Info", "Info")

@@ -1,8 +1,13 @@
 # LIGHT APEX Roadmap & Feature Ideas
 
-Current status: **v7.5** — core performance features are stable, and the update pipeline is complete
-(GitHub release check, in-app APK download, local notifications, FCM push, automatic release push,
-and changelog in the update dialog).
+Current status: **v7.6** — core performance features, update pipeline (GitHub release check, in-app
+APK download, local notifications, FCM push, automatic release push, and changelog in the update
+dialog), and APEX Tuner Category 1 are complete.
+
+## Implemented from Master Index
+- **Category 1: Game Mode, Driver Grafis & Overlay FPS (60 functions)** — TUNER tab with 5 groups,
+  per-function apply/reset, per-game active state, Reset Group, Reset All, and automatic root
+  detection locking the 10 `[ROOT]` functions on non-root devices.
 
 ## Product focus
 - **Gaming performance first.** LIGHT APEX is a gaming performance app, not a general daily-life app.

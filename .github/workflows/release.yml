@@ -120,6 +120,8 @@ jobs:
 
             ### What's New in ${{ steps.version.outputs.tag }}
             <!-- CHANGELOG_START -->
+            - **APEX Tuner — Category 1 (60 functions)**: New TUNER tab with 60 registry-driven functions across Game Mode, Driver & Overlay, Power & Policy, SF/HWUI/EGL, and ROOT GPU Props — each with apply/reset, per-game active state, Reset Group, and Reset All Tuner.
+            - **Automatic root detection & locking**: Detects root automatically and keeps the 10 root-only GPU props locked with a ROOT badge on non-root devices, while the 50 non-root functions run through Shizuku/ADB.
             - **Changelog in update dialog**: Update notifications and the in-app update dialog now show release highlights before downloading.
             - **Automatic FCM push on release**: Every new release automatically sends an update notification to the `light_apex_updates` topic.
             <!-- CHANGELOG_END -->
@@ -147,6 +149,8 @@ jobs:
             - **Shizuku / ADB integration**: Non-destructive Android settings via Shizuku or root shell without touching read-only system partitions.
             - **Bilingual cyber neon UI**: English/Indonesian language toggle, edge-to-edge neon interface, custom launcher icon, and theme color.
             - **Community links**: Quick access to the GitHub repository, Magisk module, and Telegram group.
+            - **APEX Tuner (Category 1)**: Dedicated TUNER tab with 60 functions across 5 groups (Game Mode, Driver & Overlay, Power & Policy, SF/HWUI/EGL, ROOT GPU Props) driven by the tuner registry, with apply/reset per function, per-game active state, group reset, and global reset.
+            - **Root-aware tuner lock**: Automatically detects root and locks the 10 root-only GPU props (with ROOT badge) when root is unavailable, while 50 non-root functions run through Shizuku/ADB.
 
             ### Release Details
             - Version: ${{ steps.version.outputs.version }}

@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -80,6 +81,7 @@ fun ApexRoot(vm: ApexViewModel) {
         var mainTab by rememberSaveable { mutableStateOf("game") }
         var gameSub by rememberSaveable { mutableStateOf("target") }
         var systemSub by rememberSaveable { mutableStateOf("thermal") }
+        var tunerSub by rememberSaveable { mutableStateOf("game_mode") }
         var toolsSub by rememberSaveable { mutableStateOf("network") }
         var showPicker by remember { mutableStateOf(false) }
         var showLog by remember { mutableStateOf(false) }
@@ -146,6 +148,17 @@ fun ApexRoot(vm: ApexViewModel) {
                         selected = systemSub,
                         onSelect = { systemSub = it }
                     )
+                    "tuner" -> SubTabs(
+                        tabs = listOf(
+                            "game_mode" to s.subTunerGame,
+                            "driver" to s.subTunerDriver,
+                            "power" to s.subTunerPower,
+                            "sf_hwui" to s.subTunerSf,
+                            "root_gpu" to s.subTunerRoot
+                        ),
+                        selected = tunerSub,
+                        onSelect = { tunerSub = it }
+                    )
                     "tools" -> SubTabs(
                         tabs = listOf(
                             "network" to s.subNetwork,
@@ -173,6 +186,7 @@ fun ApexRoot(vm: ApexViewModel) {
                             "display" -> DisplayScreen(vm, s, onLearn)
                             else -> ThermalScreen(vm, s, onLearn)
                         }
+                        "tuner" -> TunerScreen(vm, s, tunerSub, onLearn)
                         "tools" -> when (toolsSub) {
                             "script" -> ScriptScreen(vm, s, onLearn)
                             "terminal" -> TerminalScreen(vm, s, onLearn)
@@ -620,6 +634,7 @@ private fun ApexBottomBar(
         Triple("game", s.navGame, Icons.Filled.SportsEsports),
         Triple("sensi", s.navSensi, Icons.Filled.TouchApp),
         Triple("system", s.navSystem, Icons.Filled.Settings),
+        Triple("tuner", s.navTuner, Icons.Filled.Tune),
         Triple("tools", s.navTools, Icons.Filled.Build),
         Triple("about", s.navAbout, Icons.Filled.Person)
     )
