@@ -6,12 +6,11 @@ adds one inline URL button per app that downloads its APK directly from GitHub
 Releases (the asset's browser_download_url). If a release has no APK asset it
 falls back to the release page.
 
-Smart behaviour: the catalog is kept as ONE Telegram message. The bot saves
-the message_id + a content fingerprint in STATE_FILE (GitHub Actions cache)
-and:
-  * skips the run entirely when no release changed (no daily spam),
-  * edits the saved catalog message in place when a release changes,
-  * only sends a new message when there is no saved message (or FORCE_NEW).
+Manual only (workflow_dispatch): the catalog is kept as ONE Telegram message.
+The bot saves the message_id in STATE_FILE (GitHub Actions cache) and:
+  * always edits the saved catalog message in place (no new notification),
+  * sends a new message only when there is no saved message or FORCE_NEW=1,
+  * falls back to a new message if the saved one was deleted.
 
 Set EDIT_MESSAGE_ID to target a specific message, FORCE_NEW=1 to post a new
 one. Use DRY_RUN=1 to preview without touching Telegram or the state file.
@@ -342,16 +341,6 @@ def emit(message_id, state_changed):
 state = load_state()
 saved_message_id = str(state.get("message_id") or "").strip()
 target_message_id = EDIT_MESSAGE_ID or saved_message_id
-
-if (
-    not FORCE_NEW
-    and not EDIT_MESSAGE_ID
-    and saved_message_id
-    and state.get("fingerprint") == fingerprint
-):
-    print("Catalog unchanged since last update; skipping Telegram post.")
-    emit(saved_message_id, state_changed=False)
-    sys.exit(0)
 
 message_id = None
 if target_message_id and not FORCE_NEW:

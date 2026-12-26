@@ -17,8 +17,7 @@ on:
         description: "Preview only, do not send to Telegram"
         type: boolean
         default: false
-  schedule:
-    - cron: "0 1 * * *"
+# Manual only — no schedule, so the bot never posts by itself.
 
 permissions:
   contents: read
