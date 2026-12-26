@@ -1,0 +1,42 @@
+name: Telegram Chats (temp)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List Telegram bot chats from recent updates
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+          token = os.environ["TELEGRAM_BOT_TOKEN"]
+          def call(method, **params):
+              url = f"https://api.telegram.org/bot{token}/{method}"
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+              with urllib.request.urlopen(url, timeout=30) as r:
+                  return json.load(r)
+          print("webhook:", json.dumps(call("getWebhookInfo"), ensure_ascii=False))
+          upd = call("getUpdates", limit=100)
+          print("updates ok:", upd.get("ok"), "count:", len(upd.get("result", [])))
+          seen = {}
+          for u in upd.get("result", []):
+              for key in ("message", "edited_message", "channel_post", "my_chat_member", "callback_query"):
+                  obj = u.get(key)
+                  if not isinstance(obj, dict):
+                      continue
+                  chat = obj.get("chat") or (obj.get("message") or {}).get("chat")
+                  if isinstance(chat, dict) and chat.get("id") is not None:
+                      seen[chat["id"]] = (chat.get("type"), chat.get("title") or chat.get("username") or chat.get("first_name") or "")
+          for cid, (typ, title) in seen.items():
+              print(f"CHAT {cid} | {typ} | {title}")
+          if not seen:
+              print("No chats found in pending updates.")
+          PY
