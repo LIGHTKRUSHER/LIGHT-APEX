@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import time
 
 OWNER = "LIGHTKRUSHER"
 
@@ -317,12 +318,30 @@ api = f"https://api.telegram.org/bot{TOKEN}"
 
 
 def call(method, body):
-    resp = requests.post(f"{api}/{method}", json=body, timeout=30)
-    try:
-        payload = resp.json()
-    except Exception:
-        payload = {"ok": False, "description": resp.text[:300]}
-    return bool(resp.ok and payload.get("ok")), payload
+    last_payload = {"ok": False, "description": "request failed"}
+    for attempt in range(1, 4):
+        try:
+            resp = requests.post(f"{api}/{method}", json=body, timeout=30)
+        except Exception as error:
+            last_payload = {"ok": False, "description": str(error)}
+            print(f"{method} network error (attempt {attempt}/3): {error}")
+            time.sleep(2 * attempt)
+            continue
+        try:
+            payload = resp.json()
+        except Exception:
+            payload = {"ok": False, "description": resp.text[:300]}
+        if resp.ok and payload.get("ok"):
+            return True, payload
+        last_payload = payload
+        if resp.status_code < 500:
+            return False, payload
+        print(
+            f"{method} HTTP {resp.status_code} (attempt {attempt}/3):",
+            payload.get("description", ""),
+        )
+        time.sleep(2 * attempt)
+    return False, last_payload
 
 
 def emit(message_id, state_changed):
