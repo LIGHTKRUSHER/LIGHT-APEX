@@ -7,7 +7,7 @@ on:
         description: "Comma-separated repos (default: all LIGHT apps)"
         required: false
       message_id:
-        description: "Existing catalog message_id to edit (default: saved variable)"
+        description: "Existing catalog message_id to edit (default: saved state)"
         required: false
       force_new:
         description: "Post a new message instead of editing the saved one"
@@ -31,6 +31,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Restore catalog state
+        uses: actions/cache/restore@v4
+        with:
+          path: .telegram-catalog-state.json
+          key: telegram-catalog-state-${{ github.run_id }}
+          restore-keys: |
+            telegram-catalog-state-
+
       - name: Post latest releases catalog
         id: catalog
         env:
@@ -39,14 +47,15 @@ jobs:
           TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
           GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
           REPOS: ${{ inputs.repos }}
-          EDIT_MESSAGE_ID: ${{ inputs.message_id || vars.TELEGRAM_CATALOG_MESSAGE_ID }}
+          EDIT_MESSAGE_ID: ${{ inputs.message_id }}
           FORCE_NEW: ${{ inputs.force_new }}
           DRY_RUN: ${{ inputs.dry_run }}
+          STATE_FILE: .telegram-catalog-state.json
         run: python3 .github/scripts/telegram_catalog.py
 
-      - name: Save catalog message id
-        if: steps.catalog.outputs.message_id != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          MESSAGE_ID: ${{ steps.catalog.outputs.message_id }}
-        run: gh variable set TELEGRAM_CATALOG_MESSAGE_ID --body "$MESSAGE_ID" || true
+      - name: Save catalog state
+        if: steps.catalog.outputs.state_changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .telegram-catalog-state.json
+          key: telegram-catalog-state-${{ github.run_id }}

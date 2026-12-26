@@ -2,13 +2,22 @@
 """Post a Telegram catalog with the latest APK release of every LIGHT app.
 
 The message lists each app's latest release (tag, date, top highlights) and
-adds one inline URL button per app that opens its GitHub release page
-directly, so people can pick which app they want to update.
+adds one inline URL button per app that downloads its APK directly from GitHub
+Releases (the asset's browser_download_url). If a release has no APK asset it
+falls back to the release page.
 
-Set EDIT_MESSAGE_ID to refresh an existing catalog message instead of
-sending a new one. Use DRY_RUN=1 to preview without touching Telegram.
+Smart behaviour: the catalog is kept as ONE Telegram message. The bot saves
+the message_id + a content fingerprint in STATE_FILE (GitHub Actions cache)
+and:
+  * skips the run entirely when no release changed (no daily spam),
+  * edits the saved catalog message in place when a release changes,
+  * only sends a new message when there is no saved message (or FORCE_NEW).
+
+Set EDIT_MESSAGE_ID to target a specific message, FORCE_NEW=1 to post a new
+one. Use DRY_RUN=1 to preview without touching Telegram or the state file.
 """
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -63,6 +72,31 @@ GH_TOKEN = need("GH_TOKEN")
 EDIT_MESSAGE_ID = need("EDIT_MESSAGE_ID")
 FORCE_NEW = need("FORCE_NEW").lower() in ("1", "true", "yes")
 DRY_RUN = need("DRY_RUN").lower() in ("1", "true", "yes")
+STATE_FILE = need("STATE_FILE") or ".telegram-catalog-state.json"
+
+
+def load_state():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as fh:
+            data = json.load(fh)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_state(message_id, fingerprint, updated):
+    try:
+        with open(STATE_FILE, "w", encoding="utf-8") as fh:
+            json.dump(
+                {
+                    "message_id": message_id,
+                    "fingerprint": fingerprint,
+                    "updated": updated,
+                },
+                fh,
+            )
+    except Exception as error:
+        print("Could not save catalog state:", error)
 
 repos_env = need("REPOS")
 REPOS = (
@@ -96,6 +130,16 @@ def fetch_latest(repo):
     except Exception as error:
         print(f"{repo}: release fetch failed", error)
         return None
+
+
+def apk_download_url(release):
+    """Return the direct download URL of the release's first APK asset."""
+    for asset in release.get("assets") or []:
+        name = (asset.get("name") or "").lower()
+        url = (asset.get("browser_download_url") or "").strip()
+        if name.endswith(".apk") and url:
+            return url
+    return ""
 
 
 def extract_bullets(body):
@@ -194,6 +238,9 @@ for repo in REPOS:
     tag = (release.get("tag_name") or "").strip()
     if not tag:
         continue
+    release_url = release.get("html_url") or (
+        f"https://github.com/{OWNER}/{repo}/releases/tag/{tag}"
+    )
     apps.append(
         {
             "repo": repo,
@@ -201,8 +248,7 @@ for repo in REPOS:
             "tag": tag,
             "published": release.get("published_at") or "",
             "date": short_date(release.get("published_at") or ""),
-            "url": release.get("html_url")
-            or f"https://github.com/{OWNER}/{repo}/releases/tag/{tag}",
+            "url": apk_download_url(release) or release_url,
             "bullets": extract_bullets(release.get("body")),
         }
     )
@@ -213,10 +259,16 @@ if not apps:
 
 apps.sort(key=lambda a: a["published"], reverse=True)
 
+# Fingerprint of everything shown in the catalog; ignores the date stamp so
+# day-to-day runs with no new release are treated as unchanged.
+fingerprint = hashlib.sha256(
+    json.dumps(apps, sort_keys=True, ensure_ascii=False).encode("utf-8")
+).hexdigest()
+
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%d %b %Y")
 header = (
     "<b>📱 LIGHT Apps — Latest Releases</b>\n"
-    f"<i>Updated {stamp} · tap an app button to open its release page.</i>"
+    f"<i>Updated {stamp} · tap a download button to get the APK directly.</i>"
 )
 
 
@@ -242,7 +294,7 @@ for limit, chars in ((2, 140), (2, 110), (1, 110), (1, 80), (0, 0)):
 
 keyboard = {"inline_keyboard": []}
 for app in apps:
-    label = f"📥 {app['name']} {app['tag']}"
+    label = f"⬇️ Download {app['name']} {app['tag']}"
     if len(label) > MAX_BUTTON:
         label = label[: MAX_BUTTON - 1].rstrip() + "…"
     keyboard["inline_keyboard"].append([{"text": label, "url": app["url"]}])
@@ -274,23 +326,40 @@ def call(method, body):
     return bool(resp.ok and payload.get("ok")), payload
 
 
-def emit(message_id):
+def emit(message_id, state_changed):
     if not message_id:
         return
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with open(output, "a", encoding="utf-8") as fh:
             fh.write(f"message_id={message_id}\n")
+            fh.write(
+                f"state_changed={'true' if state_changed else 'false'}\n"
+            )
     print(f"CATALOG_MESSAGE_ID={message_id}")
 
 
+state = load_state()
+saved_message_id = str(state.get("message_id") or "").strip()
+target_message_id = EDIT_MESSAGE_ID or saved_message_id
+
+if (
+    not FORCE_NEW
+    and not EDIT_MESSAGE_ID
+    and saved_message_id
+    and state.get("fingerprint") == fingerprint
+):
+    print("Catalog unchanged since last update; skipping Telegram post.")
+    emit(saved_message_id, state_changed=False)
+    sys.exit(0)
+
 message_id = None
-if EDIT_MESSAGE_ID and not FORCE_NEW:
+if target_message_id and not FORCE_NEW:
     ok, payload = call(
         "editMessageText",
         {
             "chat_id": CHAT_ID,
-            "message_id": int(EDIT_MESSAGE_ID),
+            "message_id": int(target_message_id),
             "parse_mode": "HTML",
             "text": text,
             "reply_markup": keyboard,
@@ -298,10 +367,10 @@ if EDIT_MESSAGE_ID and not FORCE_NEW:
         },
     )
     if ok:
-        message_id = EDIT_MESSAGE_ID
+        message_id = target_message_id
         print("Catalog message updated:", message_id)
     elif "not modified" in str(payload.get("description", "")).lower():
-        message_id = EDIT_MESSAGE_ID
+        message_id = target_message_id
         print("Catalog message already up to date:", message_id)
     else:
         print("editMessageText failed, sending a new message:", payload)
@@ -324,4 +393,6 @@ if not message_id:
     message_id = payload.get("result", {}).get("message_id")
     print("Catalog message sent:", message_id)
 
-emit(message_id)
+stamp_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+save_state(message_id, fingerprint, stamp_iso)
+emit(message_id, state_changed=True)
