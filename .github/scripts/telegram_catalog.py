@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Post a Telegram catalog with the latest APK release of every LIGHT app.
 
-The message lists each app's latest release (tag, date, top highlights) and
-adds one inline URL button per app that downloads its APK directly from GitHub
-Releases (the asset's browser_download_url). If a release has no APK asset it
-falls back to the release page.
+The message is short: a one-line list of each app's latest release (tag) and
+two inline buttons per app — Download (direct APK asset via GitHub Releases,
+falls back to the release page) and Release Notes (GitHub release page with
+the full description/features/changelog). A final "Update Catalog" button
+opens this workflow's manual run page.
 
 Manual only (workflow_dispatch): the catalog is kept as ONE Telegram message.
 The bot saves the message_id in STATE_FILE (GitHub Actions cache) and:
@@ -20,7 +21,6 @@ import hashlib
 import html
 import json
 import os
-import re
 import sys
 import time
 
@@ -142,92 +142,12 @@ def apk_download_url(release):
     return ""
 
 
-def extract_bullets(body):
-    if not body:
-        return []
-    english = re.search(
-        r"<!--\s*update-notes:en\s*-->(.*?)<!--\s*/update-notes:en\s*-->",
-        body,
-        re.S,
-    )
-    if english:
-        section = english.group(1)
-    else:
-        text = re.sub(r"<!--.*?-->", "", body, flags=re.S)
-        lines = text.splitlines()
-        heading = re.compile(
-            r"^#{1,4}\s*(?:what'?s new|changelog|highlights|new in|recent changes|features|update)",
-            re.I,
-        )
-        start = None
-        level = 0
-        for index, line in enumerate(lines):
-            stripped = line.strip()
-            if heading.search(stripped):
-                start = index + 1
-                level = len(stripped) - len(stripped.lstrip("#"))
-                break
-        if start is None:
-            section = text
-        else:
-            collected = []
-            for line in lines[start:]:
-                stripped = line.strip()
-                if level and re.match(r"^#{1,%d}\s" % level, stripped):
-                    break
-                collected.append(line)
-            section = "\n".join(collected)
-
-    bullets = []
-    for raw in section.splitlines():
-        line = raw.strip()
-        if not line.startswith(("- ", "* ")):
-            continue
-        line = line[2:].strip()
-        if not line or line.startswith("http"):
-            continue
-        if re.match(
-            r"^(signed with|version:|build:|package:|signature:|sha-?256|"
-            r"consistent signing|apk verification)",
-            line,
-            re.I,
-        ):
-            continue
-        bullets.append(line)
-    return bullets
-
-
-def md_to_html(text):
-    text = html.escape(text, quote=False)
-    text = re.sub(
-        r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-        lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>',
-        text,
-    )
-    text = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", text)
-    text = re.sub(r"__([^_]+)__", r"<b>\1</b>", text)
-    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
-    return text
-
-
 def short_date(value):
     try:
         parsed = datetime.datetime.strptime(value[:10], "%Y-%m-%d")
         return parsed.strftime("%d %b %Y")
     except Exception:
         return value[:10]
-
-
-def clip(text, limit):
-    """Trim plain text on a word boundary so bullets don't end mid-word."""
-    text = " ".join(text.split())
-    if len(text) <= limit:
-        return text
-    cut = text[: limit - 1].rstrip()
-    space = cut.rfind(" ")
-    if space > limit // 2:
-        cut = cut[:space].rstrip(" ,;:-–—")
-    return cut + "…"
 
 
 apps = []
@@ -249,7 +169,7 @@ for repo in REPOS:
             "published": release.get("published_at") or "",
             "date": short_date(release.get("published_at") or ""),
             "url": apk_download_url(release) or release_url,
-            "bullets": extract_bullets(release.get("body")),
+            "notes": release_url,
         }
     )
 
@@ -266,38 +186,49 @@ fingerprint = hashlib.sha256(
 ).hexdigest()
 
 stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%d %b %Y")
-header = (
-    "<b>📱 LIGHT Apps — Latest Releases</b>\n"
-    f"<i>Updated {stamp} · tap a download button to get the APK directly.</i>"
+CATALOG_UPDATE_URL = (
+    f"https://github.com/{OWNER}/LIGHT-APEX/actions/workflows/telegram-catalog.yml"
 )
 
+header = (
+    "<b>📱 LIGHT Apps — Latest APKs</b>\n"
+    f"<i>Download my latest APK &amp; updates below 👇 · Updated {stamp}</i>"
+)
+lines = [header, ""]
+for app in apps:
+    lines.append(
+        f"• <b>{html.escape(app['name'])}</b> — {html.escape(app['tag'])}"
+        f" <i>({app['date']})</i>"
+    )
+text = "\n".join(lines)
+if len(text) > MAX_TEXT:
+    text = text[: MAX_TEXT - 1] + "…"
 
-def build(bullet_limit, bullet_chars):
-    blocks = []
-    for index, app in enumerate(apps, 1):
-        lines = [
-            f"<b>{index}. {html.escape(app['name'])} — {html.escape(app['tag'])}</b>"
-            f" <i>({app['date']})</i>"
-        ]
-        for bullet in app["bullets"][:bullet_limit]:
-            text = md_to_html(clip(bullet, bullet_chars))
-            lines.append("• " + text)
-        blocks.append("\n".join(lines))
-    return header + "\n\n" + "\n\n".join(blocks)
 
+def button_label(label):
+    if len(label) > MAX_BUTTON:
+        return label[: MAX_BUTTON - 1].rstrip() + "…"
+    return label
 
-text = build(3, 150)
-for limit, chars in ((2, 140), (2, 110), (1, 110), (1, 80), (0, 0)):
-    if len(text) <= MAX_TEXT:
-        break
-    text = build(limit, chars)
 
 keyboard = {"inline_keyboard": []}
 for app in apps:
-    label = f"⬇️ Download {app['name']} {app['tag']}"
-    if len(label) > MAX_BUTTON:
-        label = label[: MAX_BUTTON - 1].rstrip() + "…"
-    keyboard["inline_keyboard"].append([{"text": label, "url": app["url"]}])
+    name = app["name"]
+    keyboard["inline_keyboard"].append(
+        [
+            {
+                "text": button_label(f"⬇️ Download APK {name} {app['tag']}"),
+                "url": app["url"],
+            },
+            {
+                "text": button_label(f"📝 Release Notes {name}"),
+                "url": app["notes"],
+            },
+        ]
+    )
+keyboard["inline_keyboard"].append(
+    [{"text": "🔄 Update Catalog", "url": CATALOG_UPDATE_URL}]
+)
 
 if DRY_RUN:
     print("=== DRY RUN (not sent) ===")
