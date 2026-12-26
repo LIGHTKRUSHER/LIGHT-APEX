@@ -1,5 +1,6 @@
 package com.lightapex.omni
 
+import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.drawable.Icon
@@ -73,7 +74,12 @@ class ApexBoostTileService : TileService() {
             try {
                 val component = ComponentName(context, ApexBoostTileService::class.java)
                 val icon = Icon.createWithResource(context, R.drawable.ic_tile_apex)
-                TileService.requestAddTileService(
+                val statusBarManager = context.getSystemService(StatusBarManager::class.java)
+                if (statusBarManager == null) {
+                    onResult(-2)
+                    return
+                }
+                statusBarManager.requestAddTileService(
                     component,
                     "APEX BOOST",
                     icon,
