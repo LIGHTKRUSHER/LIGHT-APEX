@@ -10,6 +10,14 @@ on:
         description: "Post again even if already announced"
         type: boolean
         default: false
+      repo:
+        description: "Source repo (owner/name) to pull the release/APK from"
+        required: false
+        default: "LIGHTKRUSHER/LIGHT-APEX"
+      app_name:
+        description: "Display name shown in the Telegram caption"
+        required: false
+        default: "LIGHT APEX"
 
 permissions:
   contents: write
@@ -25,9 +33,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          REPO: ${{ inputs.repo }}
         run: |
           mkdir -p release-assets
-          gh release download "$TAG" -D release-assets --pattern '*.apk' || true
+          gh release download "$TAG" -R "$REPO" -D release-assets --pattern '*.apk' || true
           ls -la release-assets || true
 
       - name: Send to Telegram
@@ -36,9 +45,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }}
           GH_TOKEN: ${{ github.token }}
-          APP_NAME: LIGHT APEX
+          APP_NAME: ${{ inputs.app_name }}
           RELEASE_TAG: ${{ inputs.tag }}
-          REPO_SLUG: ${{ github.repository }}
+          REPO_SLUG: ${{ inputs.repo }}
           APK_GLOB: release-assets/*.apk
           FORCE_POST: ${{ inputs.force }}
         run: python3 .github/scripts/telegram_release.py
