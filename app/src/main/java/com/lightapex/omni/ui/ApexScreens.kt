@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lightapex.omni.ApexProfiles
 import com.lightapex.omni.ApexStrings
 import com.lightapex.omni.ApexViewModel
 import com.lightapex.omni.R
@@ -135,6 +136,50 @@ fun TargetGameScreen(
                     lineHeight = 15.sp
                 )
             }
+
+            ApexDivider()
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = s.quickAccessTitle,
+                    color = Color.White,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.4.sp
+                )
+                Text(
+                    text = s.quickAccessDesc,
+                    color = ApexColors.muted,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
+                )
+                Text(
+                    text = s.tileProfileInfo(ApexProfiles.find(vm.boostProfile).summary),
+                    color = ApexColors.sky,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+
+            ApexTextButton(
+                text = s.addTileButton,
+                onClick = { vm.addQuickSettingsTile() },
+                selected = true,
+                modifier = Modifier.fillMaxWidth(),
+                height = 46.dp
+            )
+
+            OptionGrid(
+                columns = 3,
+                options = listOf(
+                    GridOption("battery", s.pinBattery, "60Hz"),
+                    GridOption("balance", s.pinBalance, "90Hz"),
+                    GridOption("maximum", s.pinMaximum, "120Hz • FXAA")
+                ),
+                selectedValue = null,
+                onClick = { vm.pinShortcut(it) },
+                buttonHeight = 54.dp
+            )
 
             LearnMoreLink(text = s.learnMore) { onLearn(s.learnTargetTitle, s.learnTargetBody) }
         }

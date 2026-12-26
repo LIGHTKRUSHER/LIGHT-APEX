@@ -62,6 +62,38 @@ class ApexStrings(val lang: String) {
         "Mengatur cmd game mode performance dan downscaling game_overlay untuk game yang dipilih."
     )
 
+    // Quick Settings tile & home screen shortcuts
+    val quickAccessTitle = t("QUICK SETTINGS & HOME SHORTCUTS", "QUICK SETTINGS & SHORTCUT HOMESCREEN")
+    val quickAccessDesc = t(
+        "APEX BOOST tile applies your saved profile straight from the notification panel. Pin a profile shortcut to apply it right from the home screen.",
+        "Tile APEX BOOST menerapkan profil tersimpan langsung dari panel notifikasi. Pin shortcut profil untuk menerapkannya langsung dari homescreen."
+    )
+    fun tileProfileInfo(summary: String) = t("Tile applies: $summary", "Tile menerapkan: $summary")
+    val addTileButton = t("ADD APEX BOOST TILE", "TAMBAH TILE APEX BOOST")
+    val pinBattery = t("PIN BATTERY", "PIN BATTERY")
+    val pinBalance = t("PIN BALANCE", "PIN BALANCE")
+    val pinMaximum = t("PIN MAXIMUM", "PIN MAXIMUM")
+    val tileAdded = t(
+        "OK: APEX BOOST tile added to Quick Settings.",
+        "OK: Tile APEX BOOST ditambahkan ke Quick Settings."
+    )
+    val tileAlreadyAdded = t(
+        "APEX BOOST tile is already in Quick Settings.",
+        "Tile APEX BOOST sudah ada di Quick Settings."
+    )
+    val tileManualHint = t(
+        "Add APEX BOOST from the Quick Settings edit panel (Android 13+ can prompt automatically).",
+        "Tambahkan APEX BOOST dari panel edit Quick Settings (Android 13+ bisa muncul otomatis)."
+    )
+    val shortcutPinRequested = t(
+        "Pin shortcut request sent to launcher.",
+        "Permintaan pin shortcut dikirim ke launcher."
+    )
+    val shortcutPinUnsupported = t(
+        "Launcher does not support pinned shortcuts.",
+        "Launcher tidak mendukung shortcut yang di-pin."
+    )
+
     // Engine tab
     val tEngine = t("LIGHT APEX ENGINE", "MESIN LIGHT APEX")
     val tagCore = "CORE"
@@ -302,7 +334,7 @@ class ApexStrings(val lang: String) {
     val aboutTag = "OFFICIAL"
     val devName = "LIGHT KRUSHER"
     val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
-    val devVersion = "LIGHT APEX v7.6 • Cyber Neon Edition"
+    val devVersion = "LIGHT APEX v7.7 • Cyber Neon Edition"
     val aboutDesc = t(
         "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
         "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."

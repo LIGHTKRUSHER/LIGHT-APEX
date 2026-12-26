@@ -1,11 +1,15 @@
 # LIGHT APEX Roadmap & Feature Ideas
 
-Current status: **v7.6** — core performance features, update pipeline (GitHub release check, in-app
+Current status: **v7.7** — core performance features, update pipeline (GitHub release check, in-app
 APK download, local notifications, FCM push, automatic release push, and changelog in the update
-dialog), and APEX Tuner Category 1 are complete.
+dialog), APEX Tuner Category 1, and Quick Settings Tile "APEX BOOST" + home screen shortcuts are
+complete.
 
-## Implemented from Master Index
-- **Category 1: Game Mode, Driver Grafis & Overlay FPS (60 functions)** — TUNER tab with 5 groups,
+## Implemented
+- **Quick Settings Tile "APEX BOOST" + home screen shortcuts** — tile applies the saved profile
+  via Shizuku/root; Battery/Balance/Maximum dynamic and pinned shortcuts; Android 13+ add-tile
+  prompt; profile sync on resume.
+- **Master Index Category 1: Game Mode, Driver Grafis & Overlay FPS (60 functions)** — TUNER tab with 5 groups,
   per-function apply/reset, per-game active state, Reset Group, Reset All, and automatic root
   detection locking the 10 `[ROOT]` functions on non-root devices.
 
@@ -17,7 +21,7 @@ dialog), and APEX Tuner Category 1 are complete.
 
 ## Next feature candidates (priority order)
 
-### 1. Quick Settings Tile "APEX BOOST" + home screen shortcuts
+### 1. ~~Quick Settings Tile "APEX BOOST" + home screen shortcuts~~ (Implemented in v7.7)
 - Apply a saved profile / refresh-rate lock directly from the notification panel.
 - Add home screen shortcuts for profiles (Battery / Balance / Maximum).
 - Smallest scope, high daily usefulness.

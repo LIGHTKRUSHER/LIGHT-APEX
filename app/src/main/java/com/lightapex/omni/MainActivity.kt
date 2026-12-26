@@ -51,7 +51,9 @@ class MainActivity : AppCompatActivity() {
         Shizuku.addBinderReceivedListenerSticky(binderListener)
         Shizuku.addRequestPermissionResultListener(permListener)
 
+        ApexShortcuts.registerDynamic(this)
         handleNotificationIntent(intent)
+        handleShortcutIntent(intent)
         ApexPush.init(this)
 
         setContent {
@@ -99,14 +101,23 @@ class MainActivity : AppCompatActivity() {
         vm.onUpdateNotificationOpened(version, url, changelog)
     }
 
+    private fun handleShortcutIntent(intent: Intent?) {
+        if (intent == null || intent.action != ApexProfiles.ACTION_APPLY_PROFILE) return
+        val profile = intent.getStringExtra(ApexProfiles.EXTRA_PROFILE) ?: return
+        intent.removeExtra(ApexProfiles.EXTRA_PROFILE)
+        vm.applyPresetProfile(profile)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleNotificationIntent(intent)
+        handleShortcutIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
+        vm.syncProfilePrefs()
         vm.setForeground(true)
         vm.refreshTelemetry()
     }

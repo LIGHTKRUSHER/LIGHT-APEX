@@ -36,6 +36,17 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".ApexBoostTileService"
+            android:label="@string/tile_label"
+            android:icon="@drawable/ic_tile_apex"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_apex" />

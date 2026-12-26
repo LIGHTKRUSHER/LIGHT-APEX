@@ -2,6 +2,7 @@ package com.lightapex.omni
 
 import android.app.ActivityManager
 import android.app.Application
+import android.app.StatusBarManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -94,6 +95,12 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     var anim by mutableStateOf(prefs.getString("anim", "0.0") ?: "0.0")
         private set
     var blur by mutableStateOf(prefs.getBoolean("blur", true))
+        private set
+
+    var boostProfile by mutableStateOf(
+        prefs.getString(ApexProfiles.KEY_BOOST_PROFILE, ApexProfiles.DEFAULT_PROFILE)
+            ?: ApexProfiles.DEFAULT_PROFILE
+    )
         private set
 
     // APEX Tuner state (Category 1)
@@ -221,6 +228,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             .putBoolean("showTouch", showTouch)
             .putString("anim", anim)
             .putBoolean("blur", blur)
+            .putString(ApexProfiles.KEY_BOOST_PROFILE, boostProfile)
             .apply()
     }
 
@@ -492,25 +500,47 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun applyPresetProfile(profile: String) {
-        when (profile) {
-            "battery" -> {
-                fps = 60
-                scale = "0.65"
-                aa = "off"
-            }
-            "maximum" -> {
-                fps = 120
-                scale = "0.85"
-                aa = "fxaa"
-            }
-            else -> {
-                fps = 90
-                scale = "0.75"
-                aa = "off"
-            }
-        }
+        val preset = ApexProfiles.find(profile)
+        boostProfile = preset.key
+        fps = preset.fps
+        scale = preset.scale
+        aa = preset.aa
         persist()
         activateAllEngine()
+    }
+
+    fun syncProfilePrefs() {
+        val savedFps = prefs.getInt("fps", fps)
+        val savedScale = prefs.getString("scale", scale) ?: scale
+        val savedAa = prefs.getString("aa", aa) ?: aa
+        val savedProfile = prefs.getString(ApexProfiles.KEY_BOOST_PROFILE, boostProfile)
+            ?: boostProfile
+        if (fps != savedFps || scale != savedScale || aa != savedAa || boostProfile != savedProfile) {
+            fps = savedFps
+            scale = savedScale
+            aa = savedAa
+            boostProfile = savedProfile
+        }
+    }
+
+    fun pinShortcut(profileKey: String) {
+        val ok = ApexShortcuts.pin(getApplication<Application>(), profileKey)
+        showToast(if (ok) strings().shortcutPinRequested else strings().shortcutPinUnsupported)
+    }
+
+    fun addQuickSettingsTile() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            showToast(strings().tileManualHint)
+            return
+        }
+        ApexBoostTileService.requestAddTile(getApplication<Application>()) { result ->
+            val msg = when (result) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> strings().tileAdded
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> strings().tileAlreadyAdded
+                else -> strings().tileManualHint
+            }
+            showToast(msg)
+        }
     }
 
     fun applyEntryAssist() {
@@ -1170,8 +1200,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
         private const val KEY_NOTIFIED_TAG = "notified_update_tag"
-        // Keep in sync with versionName "7.6-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 6 * 100
+        // Keep in sync with versionName "7.7-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 7 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")

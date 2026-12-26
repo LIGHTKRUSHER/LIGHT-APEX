@@ -15,8 +15,8 @@ android {
         applicationId "com.lightapex.omni"
         minSdk 26
         targetSdk 34
-        versionCode 76
-        versionName "7.6-APEX"
+        versionCode 77
+        versionName "7.7-APEX"
     }
 
     compileOptions {

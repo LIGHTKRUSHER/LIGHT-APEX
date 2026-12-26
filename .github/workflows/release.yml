@@ -131,6 +131,8 @@ jobs:
 
             ### What's New in ${{ steps.version.outputs.tag }}
             <!-- CHANGELOG_START -->
+            - **Quick Settings Tile "APEX BOOST"**: Apply your saved Battery, Balance, or Maximum profile (Hz lock, FPS cap, render scale, AA, engine config) straight from the notification panel, with live profile/Hz subtitle and Shizuku/root status feedback.
+            - **Home screen profile shortcuts**: Battery (60Hz), Balance (90Hz), and Maximum (120Hz + FXAA) shortcuts are registered dynamically and can be pinned to the home screen from GAME › TARGET; tapping one launches LIGHT APEX and applies that profile immediately.
             - **APEX Tuner — Category 1 (60 functions)**: New TUNER tab with 60 registry-driven functions across Game Mode, Driver & Overlay, Power & Policy, SF/HWUI/EGL, and ROOT GPU Props — each with apply/reset, per-game active state, Reset Group, and Reset All Tuner.
             - **Automatic root detection & locking**: Detects root automatically and keeps the 10 root-only GPU props locked with a ROOT badge on non-root devices, while the 50 non-root functions run through Shizuku/ADB.
             - **Changelog in update dialog**: Update notifications and the in-app update dialog now show release highlights before downloading.
@@ -162,6 +164,8 @@ jobs:
             - **Community links**: Quick access to the GitHub repository, Magisk module, and Telegram group.
             - **APEX Tuner (Category 1)**: Dedicated TUNER tab with 60 functions across 5 groups (Game Mode, Driver & Overlay, Power & Policy, SF/HWUI/EGL, ROOT GPU Props) driven by the tuner registry, with apply/reset per function, per-game active state, group reset, and global reset.
             - **Root-aware tuner lock**: Automatically detects root and locks the 10 root-only GPU props (with ROOT badge) when root is unavailable, while 50 non-root functions run through Shizuku/ADB.
+            - **Quick Settings Tile "APEX BOOST"**: Native Quick Settings tile that applies the saved profile via Shizuku/root with profile+Hz subtitle, success/error feedback, and an in-app add-tile prompt on Android 13+.
+            - **Home screen profile shortcuts**: Dynamic and pinned shortcuts for Battery, Balance, and Maximum profiles that open the app and apply the selected profile on tap, with profile sync on resume.
 
             ### Release Details
             - Version: ${{ steps.version.outputs.version }}
