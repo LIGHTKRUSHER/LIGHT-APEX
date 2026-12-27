@@ -118,6 +118,15 @@ class ApexStrings(val lang: String) {
         "Menerapkan refresh rate, skala animasi, override blur, mode performa tetap, overlay per-game, dan kunci daya Wi-Fi sekaligus."
     )
 
+    // Apply & Verify + crash-safe snapshot / Restore Guard (v7.8)
+    val snapshotLabel = "RESTORE GUARD"
+    fun snapshotCountText(n: Int) = t("$n saved", "$n tersimpan")
+    val snapshotNone = t("Clear", "Bersih")
+    val snapshotHint = t(
+        "Apply & Verify: each tweak is read back after applying and reported as Applied & Verified or No effect. Original values are snapshotted first, so RESTORE DEFAULT SYSTEM or the RESTORE ALL notification action rolls back everything — even after an interrupted apply or reboot.",
+        "Apply & Verify: setiap tweak dibaca ulang setelah diterapkan dan dilaporkan Applied & Verified atau No effect. Nilai asli di-snapshot dulu, jadi RESTORE DEFAULT SYSTEM atau aksi RESTORE ALL di notifikasi bisa mengembalikan semuanya — bahkan setelah apply terputus atau reboot."
+    )
+
     // Driver tab
     val tDrv = "GAME DRIVER & GRAPHICS ENGINE"
     val tagGpuDriver = "GPU DRIVER"
@@ -293,6 +302,58 @@ class ApexStrings(val lang: String) {
         "Mematikan wifi_power_save, memaksa private DNS one.one.one.one, dan membatasi sinkronisasi data latar."
     )
 
+    // Ping & Jitter Test (v7.8)
+    val tPing = t("PING & JITTER TEST", "TES PING & JITTER")
+    val tagPingDiagnostics = t("NET DIAGNOSTICS", "DIAGNOSTIK NET")
+    val dPing = t(
+        "Measure real TCP latency and jitter to game servers or any host. No root required — pick a preset or enter a custom host:port.",
+        "Ukur latensi dan jitter TCP nyata ke server game atau host mana pun. Tanpa root — pilih preset atau isi host:port sendiri."
+    )
+    val pingPresetCloudflare = "CLOUDFLARE"
+    val pingPresetGoogle = "GOOGLE"
+    val pingPresetQuad9 = "QUAD9"
+    val pingPresetCloudflareSub = "1.1.1.1:443"
+    val pingPresetGoogleSub = "8.8.8.8:443"
+    val pingPresetQuad9Sub = "9.9.9.9:443"
+    val pingHostLabel = "Host / IP"
+    val pingPortLabel = "Port"
+    val pingStart = t("TEST PING & JITTER", "TES PING & JITTER")
+    val pingStop = t("STOP TEST", "HENTIKAN TES")
+    fun pingProgress(done: Int, total: Int) = t("Probing $done / $total...", "Menguji $done / $total...")
+    val pingTargetLabel = "Target"
+    val pingAvg = "AVG"
+    val pingMin = "MIN"
+    val pingMax = "MAX"
+    val pingJitter = "JITTER"
+    val pingLoss = t("PACKET LOSS", "PAKET HILANG")
+    val pingVerdictTitle = t("VERDICT", "KESIMPULAN")
+    fun pingVerdictLabel(v: String): String = when (v) {
+        "EXCELLENT" -> t("EXCELLENT", "SANGAT BAIK")
+        "GOOD" -> t("GOOD", "BAGUS")
+        "FAIR" -> t("FAIR", "CUKUP")
+        "POOR" -> t("POOR", "BURUK")
+        else -> t("UNREACHABLE", "TIDAK TERJANGKAU")
+    }
+    fun pingSummary(avg: Int, jitter: Int, loss: Int, verdict: String) = t(
+        "PING: avg ${avg}ms • jitter ${jitter}ms • loss ${loss}% • ${pingVerdictLabel(verdict)}",
+        "PING: rata-rata ${avg}ms • jitter ${jitter}ms • loss ${loss}% • ${pingVerdictLabel(verdict)}"
+    )
+    val pingInvalidHost = t(
+        "ERR: Enter a valid host or IP address (no spaces).",
+        "ERR: Masukkan host atau IP yang valid (tanpa spasi)."
+    )
+    val pingInvalidPort = t(
+        "ERR: Port must be between 1 and 65535.",
+        "ERR: Port harus antara 1 sampai 65535."
+    )
+    fun pingFailed(msg: String) = t("ERR: Ping failed — $msg", "ERR: Ping gagal — $msg")
+    val pingCancelled = t("Ping test cancelled.", "Tes ping dihentikan.")
+    val learnPingTitle = t("Ping & Jitter Test", "Tes Ping & Jitter")
+    val learnPingBody = t(
+        "Runs 16 TCP connect probes (2s timeout, 120ms spacing) to the chosen host:port and reports min, average, and max latency, mean jitter between probes, packet loss, and a quality verdict. Works without root or Shizuku.",
+        "Menjalankan 16 probe koneksi TCP (timeout 2 detik, jeda 120ms) ke host:port pilihan dan melaporkan latensi min, rata-rata, maks, jitter rata-rata antar probe, packet loss, dan kesimpulan kualitas. Berjalan tanpa root maupun Shizuku."
+    )
+
     // Script tab
     val t8 = "IN-APP MODULE & SCRIPT RUNNER"
     val tagShellRunner = "SHELL RUNNER"
@@ -334,7 +395,7 @@ class ApexStrings(val lang: String) {
     val aboutTag = "OFFICIAL"
     val devName = "LIGHT KRUSHER"
     val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
-    val devVersion = "LIGHT APEX v7.7 • Cyber Neon Edition"
+    val devVersion = "LIGHT APEX v7.8 • Cyber Neon Edition"
     val aboutDesc = t(
         "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
         "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."

@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -23,8 +25,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.lightapex.omni.ApexPing
 import com.lightapex.omni.ApexStrings
 import com.lightapex.omni.ApexViewModel
 import com.lightapex.omni.R
@@ -71,6 +75,156 @@ fun NetworkScreen(
 
             LearnMoreLink(text = s.learnMore) { onLearn(s.learnNetTitle, s.learnNetBody) }
         }
+
+        PingCard(vm, s, onLearn)
+    }
+}
+
+@Composable
+private fun PingCard(
+    vm: ApexViewModel,
+    s: ApexStrings,
+    onLearn: (String, String) -> Unit
+) {
+    NeonCard {
+        CardHeader(
+            title = s.tPing,
+            tag = s.tagPingDiagnostics,
+            icon = {
+                Icon(
+                    imageVector = Icons.Filled.Speed,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        )
+        Text(text = s.dPing, color = ApexColors.desc, fontSize = 12.sp, lineHeight = 18.sp)
+
+        val parsedPort = vm.pingPort.toIntOrNull() ?: 0
+        val selectedPreset = ApexPing.presetFor(vm.pingHost, parsedPort)?.key
+        OptionGrid(
+            columns = 3,
+            options = listOf(
+                GridOption("cloudflare", s.pingPresetCloudflare, s.pingPresetCloudflareSub),
+                GridOption("google", s.pingPresetGoogle, s.pingPresetGoogleSub),
+                GridOption("quad9", s.pingPresetQuad9, s.pingPresetQuad9Sub)
+            ),
+            selectedValue = selectedPreset,
+            onClick = { vm.usePingPreset(it) },
+            buttonHeight = 52.dp
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ApexTextField(
+                value = vm.pingHost,
+                onValueChange = { vm.updatePingHost(it) },
+                modifier = Modifier.weight(1f),
+                label = s.pingHostLabel,
+                placeholder = ApexPing.DEFAULT_HOST,
+                singleLine = true
+            )
+            ApexTextField(
+                value = vm.pingPort,
+                onValueChange = { vm.updatePingPort(it) },
+                modifier = Modifier.width(96.dp),
+                label = s.pingPortLabel,
+                placeholder = ApexPing.DEFAULT_PORT.toString(),
+                keyboardType = KeyboardType.Number,
+                singleLine = true
+            )
+        }
+
+        if (vm.pingRunning) {
+            val total = vm.pingTotal.coerceAtLeast(1)
+            val progress = (vm.pingDone.toFloat() / total).coerceIn(0f, 1f)
+            LinearProgressIndicator(
+                modifier = Modifier.fillMaxWidth(),
+                progress = progress,
+                color = ApexColors.cyan,
+                trackColor = ApexColors.border.copy(alpha = 0.25f)
+            )
+            Text(
+                text = s.pingProgress(vm.pingDone, vm.pingTotal),
+                color = ApexColors.sky,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            ApexTextButton(
+                text = s.pingStop,
+                onClick = { vm.cancelPingTest() },
+                modifier = Modifier.fillMaxWidth(),
+                height = 48.dp
+            )
+        } else {
+            ApexButton(
+                onClick = { vm.startPingTest() },
+                selected = true,
+                modifier = Modifier.fillMaxWidth(),
+                height = 52.dp
+            ) {
+                Text(
+                    text = s.pingStart,
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Black,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
+        vm.pingError?.let { err ->
+            Text(text = err, color = ApexColors.rose, fontSize = 11.sp, lineHeight = 16.sp)
+        }
+
+        vm.pingResult?.let { r ->
+            ApexDivider()
+            Column(modifier = Modifier.fillMaxWidth()) {
+                InfoRow(s.pingTargetLabel, "${r.host}:${r.port}")
+                ApexDivider()
+                if (r.received == 0) {
+                    InfoRow(s.pingLoss, "${r.lossPct}% (0/${r.sent})")
+                } else {
+                    InfoRow(s.pingAvg, "${r.avgMs} ms")
+                    ApexDivider()
+                    InfoRow(s.pingMin, "${r.minMs} ms")
+                    ApexDivider()
+                    InfoRow(s.pingMax, "${r.maxMs} ms")
+                    ApexDivider()
+                    InfoRow(s.pingJitter, "${r.jitterMs} ms")
+                    ApexDivider()
+                    InfoRow(s.pingLoss, "${r.lossPct}% (${r.received}/${r.sent})")
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = s.pingVerdictTitle,
+                    color = ApexColors.muted,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = s.pingVerdictLabel(r.verdict),
+                    color = when (r.verdict) {
+                        "EXCELLENT" -> Color(0xFF4ADE80)
+                        "GOOD" -> ApexColors.cyan
+                        "FAIR" -> Color(0xFFFACC15)
+                        else -> ApexColors.rose
+                    },
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black
+                )
+            }
+        }
+
+        LearnMoreLink(text = s.learnMore) { onLearn(s.learnPingTitle, s.learnPingBody) }
     }
 }
 

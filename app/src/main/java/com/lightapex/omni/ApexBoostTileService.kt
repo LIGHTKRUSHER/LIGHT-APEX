@@ -35,9 +35,13 @@ class ApexBoostTileService : TileService() {
                 ApexProfiles.apply(this@ApexBoostTileService, profile)
             }
             val error = ApexProfiles.firstError(result)
+            val problem = ApexProfiles.firstProblem(result)
             if (error != null) {
                 updateTile(Tile.STATE_INACTIVE, "CHECK SHIZUKU")
                 Toast.makeText(this@ApexBoostTileService, error, Toast.LENGTH_LONG).show()
+            } else if (problem != null) {
+                updateTile(Tile.STATE_INACTIVE, "CHECK LOG")
+                Toast.makeText(this@ApexBoostTileService, problem, Toast.LENGTH_LONG).show()
             } else {
                 updateTile(Tile.STATE_ACTIVE, profile.summary)
                 Toast.makeText(

@@ -1,11 +1,18 @@
 # LIGHT APEX Roadmap & Feature Ideas
 
-Current status: **v7.7** — core performance features, update pipeline (GitHub release check, in-app
+Current status: **v7.8** — core performance features, update pipeline (GitHub release check, in-app
 APK download, local notifications, FCM push, automatic release push, and changelog in the update
-dialog), APEX Tuner Category 1, and Quick Settings Tile "APEX BOOST" + home screen shortcuts are
-complete.
+dialog), APEX Tuner Category 1, Quick Settings Tile "APEX BOOST" + home screen shortcuts, Apply &
+Verify + crash-safe Restore Guard, and Ping & Jitter Test are complete.
 
 ## Implemented
+- **Apply & Verify + Crash-Safe Restore Guard** — every settings/prop write is read back and reported
+  as applied & verified or no effect; original values are snapshotted first, interrupted applies are
+  auto-restored on next launch, boot restore runs when shell is ready, and a persistent RESTORE ALL
+  notification action plus RESTORE DEFAULT SYSTEM roll back to stock.
+- **Ping & Jitter Test (War Net)** — TCP latency diagnostic in TOOLS › NETWORK with Cloudflare/Google/
+  Quad9 presets or custom host:port, 16 probes with live progress, min/avg/max latency, jitter,
+  packet loss, and a quality verdict; works without root or Shizuku.
 - **Quick Settings Tile "APEX BOOST" + home screen shortcuts** — tile applies the saved profile
   via Shizuku/root; Battery/Balance/Maximum dynamic and pinned shortcuts; Android 13+ add-tile
   prompt; profile sync on resume.
@@ -27,7 +34,7 @@ complete.
 - Smallest scope, high daily usefulness.
 - Needs: `TileService`, profile persistence, shortcut intents.
 
-### 2. Ping & Jitter Test (War Net tab)
+### 2. ~~Ping & Jitter Test (War Net tab)~~ (Implemented in v7.8)
 - Measure latency and jitter to game server endpoints.
 - Show average / min / max latency, jitter, and a simple connection-quality verdict.
 - Complements the existing Anti-Lag War Net boost.

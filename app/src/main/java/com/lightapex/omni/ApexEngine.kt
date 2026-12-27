@@ -1,5 +1,7 @@
 package com.lightapex.omni
 
+import android.content.Context
+
 object ApexEngine {
 
     private const val DRIVER_CLEAR =
@@ -16,51 +18,61 @@ object ApexEngine {
         }
     }
 
-    fun applyWarNetBoost(enable: Boolean): String {
-        return if (enable) {
-            execAndReport(
-                "settings put global wifi_power_save 0; " +
-                    "settings put global mobile_data_always_on 1; " +
-                    "settings put global private_dns_mode hostname; " +
-                    "settings put global private_dns_specifier one.one.one.one; " +
-                    "cmd netpolicy set restrict-background true; " +
-                    "ndc resolver flushdefaultif",
-                "OK [WAR NET BOOST]: Wi-Fi Sleep OFF • DNS 1.1.1.1 • Background Locked!"
+    fun applyWarNetBoost(ctx: Context, enable: Boolean): String {
+        val cmds = if (enable) {
+            listOf(
+                "settings put global wifi_power_save 0",
+                "settings put global mobile_data_always_on 1",
+                "settings put global private_dns_mode hostname",
+                "settings put global private_dns_specifier one.one.one.one",
+                "cmd netpolicy set restrict-background true",
+                "ndc resolver flushdefaultif"
             )
         } else {
-            execAndReport(
-                "settings put global wifi_power_save 1; " +
-                    "settings put global private_dns_mode opportunistic; " +
-                    "settings delete global private_dns_specifier; " +
-                    "cmd netpolicy set restrict-background false",
-                "OK [WAR NET RESTORED]: Network settings returned to stock."
+            listOf(
+                "settings put global wifi_power_save 1",
+                "settings put global private_dns_mode opportunistic",
+                "settings delete global private_dns_specifier",
+                "cmd netpolicy set restrict-background false"
             )
         }
+        return ApexTx.apply(ctx, "WAR NET", cmds)
     }
 
-    fun applyHzLock(fps: Int, targetPkg: String): String {
+    fun applyHzLock(ctx: Context, fps: Int, targetPkg: String): String {
         val hzVal = fps.toFloat()
-        val cmds = StringBuilder()
-        cmds.append("settings put system peak_refresh_rate $hzVal; ")
-        cmds.append("settings put system min_refresh_rate $hzVal; ")
-        cmds.append("settings put system user_refresh_rate $hzVal; ")
+        val cmds = mutableListOf(
+            "settings put system peak_refresh_rate $hzVal",
+            "settings put system min_refresh_rate $hzVal",
+            "settings put system user_refresh_rate $hzVal"
+        )
         if (targetPkg.isNotBlank() && targetPkg != "all") {
-            cmds.append("cmd game mode performance $targetPkg; ")
-            cmds.append("cmd game set --mode 2 --fps $fps $targetPkg; ")
+            cmds += "cmd game mode performance $targetPkg"
+            cmds += "cmd game set --mode 2 --fps $fps $targetPkg"
         }
-        return execAndReport(cmds.toString(), "OK [HZ LOCK]: Locked ${fps}Hz & FPS cap for $targetPkg")
+        return ApexTx.apply(ctx, "HZ LOCK", cmds, targetPkg)
     }
 
-    fun applyAntiAliasing(mode: String): String {
-        val cmd = when (mode) {
-            "fxaa" -> "setprop debug.hwui.renderer skiavk; settings put global force_msaa 0"
-            "msaa4x" -> "setprop debug.hwui.renderer skiagl; settings put global force_msaa 1"
-            else -> "setprop debug.hwui.renderer skiagl; settings put global force_msaa 0"
+    fun applyAntiAliasing(ctx: Context, mode: String): String {
+        val cmds = when (mode) {
+            "fxaa" -> listOf(
+                "setprop debug.hwui.renderer skiavk",
+                "settings put global force_msaa 0"
+            )
+            "msaa4x" -> listOf(
+                "setprop debug.hwui.renderer skiagl",
+                "settings put global force_msaa 1"
+            )
+            else -> listOf(
+                "setprop debug.hwui.renderer skiagl",
+                "settings put global force_msaa 0"
+            )
         }
-        return execAndReport(cmd, "OK [GPU PIPELINE]: Anti-Aliasing set to ${mode.uppercase()}")
+        return ApexTx.apply(ctx, "AA ${mode.uppercase()}", cmds)
     }
 
     fun applySensiPro(
+        ctx: Context,
         ptr: Int,
         tapMs: Int,
         multiMs: Int,
@@ -73,28 +85,28 @@ object ApexEngine {
         val safeMulti = multiMs.coerceIn(10, 5000)
         val safeLong = longMs.coerceIn(50, 5000)
         val safeSlop = if (aimHold) slopPx.coerceIn(1, 50) else 8
-        val cmds = StringBuilder()
-        cmds.append("settings put system pointer_speed $safePtr; ")
-        cmds.append("settings put secure tap_duration_threshold $safeTap; ")
-        cmds.append("settings put secure multi_press_timeout $safeMulti; ")
-        cmds.append("settings put secure long_press_timeout $safeLong; ")
-        cmds.append("settings put system touch_slop $safeSlop; ")
-        cmds.append("settings put secure accessibility_interactive_ui_timeout_ms 0; ")
-        return execAndReport(
-            cmds.toString(),
-            "OK [ALL SENSI]: PTR=$safePtr | Tap=${safeTap}ms | Multi=${safeMulti}ms | Long=${safeLong}ms | Slop=${safeSlop}px"
+        val cmds = listOf(
+            "settings put system pointer_speed $safePtr",
+            "settings put secure tap_duration_threshold $safeTap",
+            "settings put secure multi_press_timeout $safeMulti",
+            "settings put secure long_press_timeout $safeLong",
+            "settings put system touch_slop $safeSlop",
+            "settings put secure accessibility_interactive_ui_timeout_ms 0"
         )
+        return ApexTx.apply(ctx, "ALL SENSI", cmds)
     }
 
-    fun resetSensiDefault(): String {
-        val cmds = "settings put system pointer_speed 0; " +
-            "settings delete secure tap_duration_threshold; " +
-            "settings delete secure multi_press_timeout; " +
-            "settings delete secure long_press_timeout; " +
-            "settings delete system touch_slop; " +
-            "settings delete secure accessibility_interactive_ui_timeout_ms; " +
+    fun resetSensiDefault(ctx: Context): String {
+        val cmds = listOf(
+            "settings put system pointer_speed 0",
+            "settings delete secure tap_duration_threshold",
+            "settings delete secure multi_press_timeout",
+            "settings delete secure long_press_timeout",
+            "settings delete system touch_slop",
+            "settings delete secure accessibility_interactive_ui_timeout_ms",
             "settings put system show_touches 0"
-        return execAndReport(cmds, "OK [SENSI RESTORED]: All touch & pointer settings returned to stock!")
+        )
+        return ApexTx.apply(ctx, "SENSI RESET", cmds)
     }
 
     fun trimCacheSize(mb: Int): String {
@@ -117,6 +129,7 @@ object ApexEngine {
     }
 
     fun applyConfig(
+        ctx: Context,
         targetPkg: String,
         fps: Int,
         scale: String,
@@ -124,48 +137,28 @@ object ApexEngine {
         disableBlur: Boolean,
         netLock: Boolean
     ): String {
-        val cmds = StringBuilder()
-        cmds.append("settings put system peak_refresh_rate ${fps.toFloat()}; ")
-        cmds.append("settings put system min_refresh_rate ${fps.toFloat()}; ")
-        cmds.append("settings put global window_animation_scale $animScale; ")
-        cmds.append("settings put global transition_animation_scale $animScale; ")
-        cmds.append("settings put global animator_duration_scale $animScale; ")
-        cmds.append("settings put global disable_window_blurs ${if (disableBlur) 1 else 0}; ")
-        cmds.append("cmd power set-fixed-performance-mode-enabled true; ")
+        val cmds = mutableListOf(
+            "settings put system peak_refresh_rate ${fps.toFloat()}",
+            "settings put system min_refresh_rate ${fps.toFloat()}",
+            "settings put global window_animation_scale $animScale",
+            "settings put global transition_animation_scale $animScale",
+            "settings put global animator_duration_scale $animScale",
+            "settings put global disable_window_blurs ${if (disableBlur) 1 else 0}",
+            "cmd power set-fixed-performance-mode-enabled true"
+        )
         if (targetPkg.isNotBlank() && targetPkg != "all") {
-            cmds.append("cmd game mode performance $targetPkg; ")
-            cmds.append("cmd game set --mode 2 --fps $fps --downscale $scale $targetPkg; ")
-            cmds.append("cmd device_config put game_overlay $targetPkg mode=2,downscaleFactor=$scale,fps=$fps; ")
+            cmds += "cmd game mode performance $targetPkg"
+            cmds += "cmd game set --mode 2 --fps $fps --downscale $scale $targetPkg"
+            cmds += "cmd device_config put game_overlay $targetPkg mode=2,downscaleFactor=$scale,fps=$fps"
         }
         if (netLock) {
-            cmds.append("settings put global wifi_power_save 0; ")
+            cmds += "settings put global wifi_power_save 0"
         }
-        return execAndReport(
-            cmds.toString(),
-            "OK [APEX ENGINE ACTIVE]: ${fps}Hz | Scale=${scale}x | Target=$targetPkg"
-        )
+        return ApexTx.apply(ctx, "APEX ENGINE", cmds, targetPkg)
     }
 
-    fun restoreDefault(targetPkg: String): String {
-        val cmds = StringBuilder()
-        cmds.append("settings delete system peak_refresh_rate; ")
-        cmds.append("settings delete system min_refresh_rate; ")
-        cmds.append("settings put global window_animation_scale 1.0; ")
-        cmds.append("settings put global transition_animation_scale 1.0; ")
-        cmds.append("settings put global animator_duration_scale 1.0; ")
-        cmds.append("settings put global disable_window_blurs 0; ")
-        cmds.append("settings put global force_msaa 0; ")
-        cmds.append("setprop debug.hwui.renderer skiagl; ")
-        cmds.append("settings put system pointer_speed 0; ")
-        cmds.append("settings put global wifi_power_save 1; ")
-        cmds.append("cmd power set-fixed-performance-mode-enabled false; ")
-        cmds.append("cmd thermalservice reset; ")
-        if (targetPkg.isNotBlank() && targetPkg != "all") {
-            cmds.append("cmd game mode standard $targetPkg; ")
-            cmds.append("cmd game reset $targetPkg; ")
-            cmds.append("cmd device_config delete game_overlay $targetPkg; ")
-        }
-        return execAndReport(cmds.toString(), "OK [RESTORED]: All system & game parameters returned to stock!")
+    fun restoreDefault(ctx: Context, targetPkg: String): String {
+        return ApexTx.restoreAll(ctx, targetPkg)
     }
 
     fun setDisplayOverride(res: String, dpi: String): String {
@@ -203,40 +196,59 @@ object ApexEngine {
         return if (out.isEmpty()) "OK: [$action] executed on $pkg" else out
     }
 
-    fun setGameDriver(mode: String, pkg: String): String {
-        val cmd = when (mode) {
-            "game" -> "settings put global updatable_driver_all_apps 0; settings put global updatable_driver_production_opt_in_apps $pkg"
-            "prerelease" -> "settings put global updatable_driver_prerelease_opt_in_apps $pkg"
-            "system" -> "settings put global updatable_driver_production_opt_out_apps $pkg"
-            else -> DRIVER_CLEAR
+    fun setGameDriver(ctx: Context, mode: String, pkg: String): String {
+        val cmds = when (mode) {
+            "game" -> listOf(
+                "settings put global updatable_driver_all_apps 0",
+                "settings put global updatable_driver_production_opt_in_apps $pkg"
+            )
+            "prerelease" -> listOf(
+                "settings put global updatable_driver_prerelease_opt_in_apps $pkg"
+            )
+            "system" -> listOf(
+                "settings put global updatable_driver_production_opt_out_apps $pkg"
+            )
+            else -> DRIVER_CLEAR.split(";").map { it.trim() }.filter { it.isNotEmpty() }
         }
-        return ShellExecutor.exec(cmd)
+        return ApexTx.apply(ctx, "GAME DRIVER", cmds, pkg)
     }
 
-    fun setThermalMode(mode: String): String {
+    fun setThermalMode(ctx: Context, mode: String): String {
         val fixed = if (mode == "perf" || mode == "extreme") "true" else "false"
-        val cmd = StringBuilder("cmd power set-fixed-performance-mode-enabled $fixed")
+        val cmds = mutableListOf("cmd power set-fixed-performance-mode-enabled $fixed")
         when (mode) {
-            "cool" -> cmd.append("; cmd power set-adaptive-power-saver-enabled true")
-            "extreme" -> cmd.append("; cmd thermalservice override-status 0")
-            else -> cmd.append("; cmd thermalservice reset")
+            "cool" -> cmds += "cmd power set-adaptive-power-saver-enabled true"
+            "extreme" -> cmds += "cmd thermalservice override-status 0"
+            else -> cmds += "cmd thermalservice reset"
         }
-        return ShellExecutor.exec(cmd.toString())
+        return ApexTx.apply(ctx, "THERMAL ${mode.uppercase()}", cmds)
     }
 
-    fun setAnimScale(scale: String): String {
-        return ShellExecutor.exec(
-            "settings put global window_animation_scale $scale; " +
-                "settings put global transition_animation_scale $scale; " +
+    fun setAnimScale(ctx: Context, scale: String): String {
+        return ApexTx.apply(
+            ctx,
+            "ANIMATION",
+            listOf(
+                "settings put global window_animation_scale $scale",
+                "settings put global transition_animation_scale $scale",
                 "settings put global animator_duration_scale $scale"
+            )
         )
     }
 
-    fun setBlurDisabled(disabled: Boolean): String {
-        return ShellExecutor.exec("settings put global disable_window_blurs ${if (disabled) 1 else 0}")
+    fun setBlurDisabled(ctx: Context, disabled: Boolean): String {
+        return ApexTx.apply(
+            ctx,
+            "WINDOW BLUR",
+            listOf("settings put global disable_window_blurs ${if (disabled) 1 else 0}")
+        )
     }
 
-    fun setShowTouches(enabled: Boolean): String {
-        return ShellExecutor.exec("settings put system show_touches ${if (enabled) 1 else 0}")
+    fun setShowTouches(ctx: Context, enabled: Boolean): String {
+        return ApexTx.apply(
+            ctx,
+            "SHOW TOUCHES",
+            listOf("settings put system show_touches ${if (enabled) 1 else 0}")
+        )
     }
 }

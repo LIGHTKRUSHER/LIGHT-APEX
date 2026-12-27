@@ -251,6 +251,18 @@ fun EngineScreen(
                 height = 52.dp
             )
 
+            ApexDivider()
+            InfoRow(
+                s.snapshotLabel,
+                if (vm.snapshotCount > 0) s.snapshotCountText(vm.snapshotCount) else s.snapshotNone
+            )
+            Text(
+                text = s.snapshotHint,
+                color = ApexColors.muted,
+                fontSize = 10.5.sp,
+                lineHeight = 15.sp
+            )
+
             LearnMoreLink(text = s.learnMore) { onLearn(s.learnEngineTitle, s.learnEngineBody) }
         }
     }

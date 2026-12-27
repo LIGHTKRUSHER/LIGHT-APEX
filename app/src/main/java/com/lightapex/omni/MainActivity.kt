@@ -118,6 +118,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         vm.syncProfilePrefs()
+        vm.syncSnapshotState()
         vm.setForeground(true)
         vm.refreshTelemetry()
     }

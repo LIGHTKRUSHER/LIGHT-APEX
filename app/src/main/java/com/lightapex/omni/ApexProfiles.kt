@@ -58,11 +58,15 @@ object ApexProfiles {
         val anim = prefs.getString("anim", "0.0") ?: "0.0"
         val blur = prefs.getBoolean("blur", true)
         saveSelection(context, profile.key)
-        val engine = ApexEngine.applyConfig(targetPkg, profile.fps, profile.scale, anim, blur, true)
-        val antialias = ApexEngine.applyAntiAliasing(profile.aa)
+        val engine = ApexEngine.applyConfig(context, targetPkg, profile.fps, profile.scale, anim, blur, true)
+        val antialias = ApexEngine.applyAntiAliasing(context, profile.aa)
         return "$engine\n$antialias"
     }
 
     fun firstError(result: String): String? =
         result.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("ERR") }
+
+    fun firstProblem(result: String): String? =
+        result.lineSequence().map { it.trim() }
+            .firstOrNull { it.startsWith("ERR") || it.startsWith("WARN") }
 }

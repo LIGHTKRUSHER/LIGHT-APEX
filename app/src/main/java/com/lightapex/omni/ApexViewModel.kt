@@ -20,6 +20,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -162,6 +163,27 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     var isDownloading by mutableStateOf(false)
         private set
 
+    // Apply & Verify / Restore Guard state
+    var snapshotCount by mutableIntStateOf(ApexTx.count(app))
+        private set
+
+    // Ping & jitter test state (War Net)
+    var pingHost by mutableStateOf(prefs.getString("ping_host", ApexPing.DEFAULT_HOST) ?: ApexPing.DEFAULT_HOST)
+        private set
+    var pingPort by mutableStateOf(prefs.getString("ping_port", ApexPing.DEFAULT_PORT.toString()) ?: ApexPing.DEFAULT_PORT.toString())
+        private set
+    var pingRunning by mutableStateOf(false)
+        private set
+    var pingDone by mutableIntStateOf(0)
+        private set
+    var pingTotal by mutableIntStateOf(ApexPing.PROBES)
+        private set
+    var pingResult by mutableStateOf<PingResult?>(null)
+        private set
+    var pingError by mutableStateOf<String?>(null)
+        private set
+    private var pingJob: Job? = null
+
     private val telemetryMutex = Mutex()
     private val actionMutex = Mutex()
 
@@ -180,7 +202,9 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
+        RestoreNotifier.update(app)
         viewModelScope.launch {
+            recoverPendingSnapshot()
             refreshTelemetryInternal()
             reloadAppsInternal()
             checkForUpdates()
@@ -248,6 +272,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                     } catch (e: Throwable) {
                         "ERR: ${e.message ?: "Action failed"}"
                     }
+                    snapshotCount = ApexTx.count(getApplication<Application>())
                     appendLog(result)
                     onComplete?.invoke(result)
                     showToast(result.lineSequence().firstOrNull()?.take(110) ?: "OK")
@@ -280,6 +305,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             refreshTelemetryInternal()
             reloadAppsInternal()
+            recoverPendingSnapshot()
         }
     }
 
@@ -290,7 +316,10 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         )
         viewModelScope.launch {
             refreshTelemetryInternal()
-            if (granted) reloadAppsInternal()
+            if (granted) {
+                reloadAppsInternal()
+                recoverPendingSnapshot()
+            }
         }
     }
 
@@ -550,25 +579,69 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         anim = "0.0"
         blur = true
         persist()
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
+        val targetFps = fps
+        val targetScale = scale
+        val targetAnim = anim
+        val targetBlur = blur
         launchShellAction("entry", startLog = "[ENGINE] Activating LIGHT APEX Cyber Core...") {
-            val net = ApexEngine.applyWarNetBoost(true)
-            val engine = ApexEngine.applyConfig(pkg, fps, scale, anim, blur, true)
-            val antialias = ApexEngine.applyAntiAliasing("off")
+            val net = ApexEngine.applyWarNetBoost(ctx, true)
+            val engine = ApexEngine.applyConfig(ctx, targetPkg, targetFps, targetScale, targetAnim, targetBlur, true)
+            val antialias = ApexEngine.applyAntiAliasing(ctx, "off")
             "$net\n$engine\n$antialias"
         }
     }
 
     fun activateAllEngine() {
         persist()
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
+        val targetFps = fps
+        val targetScale = scale
+        val targetAa = aa
+        val targetAnim = anim
+        val targetBlur = blur
         launchShellAction("engine", startLog = "[ENGINE] Activating LIGHT APEX Cyber Core...") {
-            val engine = ApexEngine.applyConfig(pkg, fps, scale, anim, blur, true)
-            val antialias = ApexEngine.applyAntiAliasing(aa)
+            val engine = ApexEngine.applyConfig(ctx, targetPkg, targetFps, targetScale, targetAnim, targetBlur, true)
+            val antialias = ApexEngine.applyAntiAliasing(ctx, targetAa)
             "$engine\n$antialias"
         }
     }
 
     fun restoreAllEngine() {
-        launchShellAction("restore") { ApexEngine.restoreDefault(pkg) }
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
+        launchShellAction(
+            label = "restore",
+            onComplete = { result ->
+                if (result.trim().startsWith("OK")) {
+                    tunerActive = emptySet()
+                    saveTunerState()
+                }
+            }
+        ) { ApexEngine.restoreDefault(ctx, targetPkg) }
+    }
+
+    fun syncSnapshotState() {
+        val ctx = getApplication<Application>()
+        snapshotCount = ApexTx.count(ctx)
+        tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
+        RestoreNotifier.update(ctx)
+        viewModelScope.launch { recoverPendingSnapshot() }
+    }
+
+    private suspend fun recoverPendingSnapshot() {
+        val ctx = getApplication<Application>()
+        if (busyAction != null || ApexTx.isInFlight() || !ApexTx.isPending(ctx)) return
+        val ready = withContext(Dispatchers.IO) { ShellExecutor.isShellReady() }
+        if (!ready) return
+        val targetPkg = pkg
+        val result = withContext(Dispatchers.IO) { ApexTx.restoreAll(ctx, targetPkg) }
+        snapshotCount = ApexTx.count(ctx)
+        tunerActive = prefs.getStringSet(tunerKey(targetPkg), emptySet())?.toSet() ?: emptySet()
+        appendLog("[AUTO-RESTORE] Interrupted apply recovered.\n$result", result.trim().startsWith("ERR"))
+        showToast(result.lineSequence().firstOrNull()?.take(110) ?: "Auto-restore done")
     }
 
     fun selectFps(value: Int) {
@@ -582,45 +655,55 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun applyHzNow() {
-        launchShellAction("hz") { ApexEngine.applyHzLock(fps, pkg) }
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
+        val targetFps = fps
+        launchShellAction("hz") { ApexEngine.applyHzLock(ctx, targetFps, targetPkg) }
     }
 
     fun setAA(mode: String) {
         aa = mode
         persist()
-        launchShellAction("aa") { ApexEngine.applyAntiAliasing(mode) }
+        val ctx = getApplication<Application>()
+        launchShellAction("aa") { ApexEngine.applyAntiAliasing(ctx, mode) }
     }
 
     fun setGameDriver(mode: String) {
         drv = mode
         persist()
-        launchShellAction("driver") { ApexEngine.setGameDriver(mode, pkg) }
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
+        launchShellAction("driver") { ApexEngine.setGameDriver(ctx, mode, targetPkg) }
     }
 
     fun setThermalMode(mode: String) {
         therm = mode
         persist()
-        launchShellAction("thermal") { ApexEngine.setThermalMode(mode) }
+        val ctx = getApplication<Application>()
+        launchShellAction("thermal") { ApexEngine.setThermalMode(ctx, mode) }
     }
 
     fun setAnimScale(value: String) {
         anim = value
         persist()
-        launchShellAction("anim") { ApexEngine.setAnimScale(value) }
+        val ctx = getApplication<Application>()
+        launchShellAction("anim") { ApexEngine.setAnimScale(ctx, value) }
     }
 
     fun toggleBlur() {
         blur = !blur
         persist()
         val disabled = blur
-        launchShellAction("blur") { ApexEngine.setBlurDisabled(disabled) }
+        val ctx = getApplication<Application>()
+        launchShellAction("blur") { ApexEngine.setBlurDisabled(ctx, disabled) }
     }
 
     fun toggleShowTouch() {
         showTouch = !showTouch
         persist()
         val enabled = showTouch
-        launchShellAction("show_touch") { ApexEngine.setShowTouches(enabled) }
+        val ctx = getApplication<Application>()
+        launchShellAction("show_touch") { ApexEngine.setShowTouches(ctx, enabled) }
     }
 
     // --- APEX Tuner (Category 1: Game Mode, Graphics Driver & FPS Overlay) ---
@@ -642,14 +725,17 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val enabling = id !in tunerActive
-        val commands = if (enabling) fn.applyCommands else fn.resetCommands
-        val cmdLine = commands.joinToString("; ") { tunerCommand(it) }
-        if (enabling && cmdLine.isBlank()) return
+        val effective = (if (enabling) fn.applyCommands else fn.resetCommands)
+            .map { tunerCommand(it).trim() }
+            .filter { it.isNotEmpty() }
+        if (enabling && effective.isEmpty()) return
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
         launchShellAction(
             label = "tuner_$id",
             startLog = "[TUNER] ${if (enabling) "APPLY" else "RESET"} ${fn.title}",
             onComplete = { result ->
-                if (!result.trim().startsWith("ERR")) {
+                if (result.trim().startsWith("OK")) {
                     val next = tunerActive.toMutableSet()
                     if (enabling) {
                         val group = fn.exclusiveGroup
@@ -667,47 +753,41 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         ) {
-            if (cmdLine.isBlank()) {
+            if (effective.isEmpty()) {
                 "OK [TUNER] ${fn.title}: ${if (enabling) "APPLIED" else "RESET"}"
             } else {
-                val out = ShellExecutor.exec(cmdLine).trim()
-                if (out.startsWith("ERR")) {
-                    out
-                } else {
-                    val suffix = if (out.isNotBlank() && !out.startsWith("OK: Executed")) "\n$out" else ""
-                    "OK [TUNER] ${fn.title}: ${if (enabling) "APPLIED" else "RESET"}$suffix"
-                }
+                ApexTx.apply(
+                    ctx,
+                    "TUNER ${if (enabling) "APPLY" else "RESET"} ${fn.title}",
+                    effective,
+                    targetPkg
+                )
             }
         }
     }
 
     private fun tunerResetFunctions(functions: List<TunerFunction>, label: String) {
         val ids = functions.map { it.id }.toSet()
-        val cmdLine = functions
+        val effective = functions
             .flatMap { it.resetCommands }
-            .map { tunerCommand(it) }
-            .filter { it.isNotBlank() }
-            .joinToString("; ")
+            .map { tunerCommand(it).trim() }
+            .filter { it.isNotEmpty() }
+        val ctx = getApplication<Application>()
+        val targetPkg = pkg
         launchShellAction(
             label = "tuner_reset",
             startLog = "[TUNER] RESET $label (${functions.size} function)",
             onComplete = { result ->
-                if (!result.trim().startsWith("ERR")) {
+                if (result.trim().startsWith("OK")) {
                     tunerActive = tunerActive - ids
                     saveTunerState()
                 }
             }
         ) {
-            if (cmdLine.isBlank()) {
+            if (effective.isEmpty()) {
                 "OK [TUNER] RESET $label"
             } else {
-                val out = ShellExecutor.exec(cmdLine).trim()
-                if (out.startsWith("ERR")) {
-                    out
-                } else {
-                    val suffix = if (out.isNotBlank() && !out.startsWith("OK: Executed")) "\n$out" else ""
-                    "OK [TUNER] RESET $label$suffix"
-                }
+                ApexTx.apply(ctx, "TUNER RESET $label", effective, targetPkg)
             }
         }
     }
@@ -816,8 +896,9 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         sensiPreset = "custom"
         persist()
         val hold = aimHold
+        val ctx = getApplication<Application>()
         launchShellAction("sensi") {
-            ApexEngine.applySensiPro(safePtr, safeTap, safeMulti, safeLong, safeSlopInput, hold)
+            ApexEngine.applySensiPro(ctx, safePtr, safeTap, safeMulti, safeLong, safeSlopInput, hold)
         }
     }
 
@@ -834,7 +915,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         multiText = "100"
         longText = "400"
         persist()
-        launchShellAction("sensi_reset") { ApexEngine.resetSensiDefault() }
+        val ctx = getApplication<Application>()
+        launchShellAction("sensi_reset") { ApexEngine.resetSensiDefault(ctx) }
     }
 
     fun runTrim(mb: Int) {
@@ -876,7 +958,103 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun warNet(on: Boolean) {
-        launchShellAction("net") { ApexEngine.applyWarNetBoost(on) }
+        val ctx = getApplication<Application>()
+        launchShellAction("net") { ApexEngine.applyWarNetBoost(ctx, on) }
+    }
+
+    // --- Ping & jitter test (War Net diagnostics, no root required) ---
+
+    fun updatePingHost(value: String) {
+        pingHost = value.take(120)
+    }
+
+    fun updatePingPort(value: String) {
+        pingPort = value.filter { it.isDigit() }.take(5)
+    }
+
+    fun usePingPreset(key: String) {
+        val preset = ApexPing.findPreset(key) ?: return
+        pingHost = preset.host
+        pingPort = preset.port.toString()
+        pingError = null
+        pingResult = null
+        savePingPrefs()
+    }
+
+    private fun savePingPrefs() {
+        prefs.edit()
+            .putString("ping_host", pingHost)
+            .putString("ping_port", pingPort)
+            .apply()
+    }
+
+    fun startPingTest() {
+        if (pingRunning) return
+        val host = pingHost.trim()
+            .removePrefix("http://")
+            .removePrefix("https://")
+            .trimEnd('/')
+        val port = pingPort.toIntOrNull()
+        if (host.isBlank() || host.any { it.isWhitespace() } || host.contains("/")) {
+            val msg = strings().pingInvalidHost
+            pingError = msg
+            appendLog(msg, true)
+            showToast(msg)
+            return
+        }
+        if (port == null || port !in 1..65535) {
+            val msg = strings().pingInvalidPort
+            pingError = msg
+            appendLog(msg, true)
+            showToast(msg)
+            return
+        }
+        pingHost = host
+        pingPort = port.toString()
+        savePingPrefs()
+        pingError = null
+        pingResult = null
+        pingDone = 0
+        pingTotal = ApexPing.PROBES
+        pingRunning = true
+        appendLog("[PING] Probing $host:$port (${ApexPing.PROBES} TCP probes)...")
+        pingJob = viewModelScope.launch {
+            try {
+                val result = ApexPing.run(host, port) { done, total ->
+                    pingDone = done
+                    pingTotal = total
+                }
+                pingResult = result
+                val verdict = strings().pingVerdictLabel(result.verdict)
+                val summary = if (result.received == 0) {
+                    "WARN [PING] $host:$port unreachable (${result.lossPct}% loss)"
+                } else {
+                    "OK [PING] $host:$port | avg ${result.avgMs}ms | min ${result.minMs}ms | " +
+                        "max ${result.maxMs}ms | jitter ${result.jitterMs}ms | " +
+                        "loss ${result.lossPct}% | $verdict"
+                }
+                appendLog(summary, result.received == 0)
+                showToast(strings().pingSummary(result.avgMs, result.jitterMs, result.lossPct, result.verdict))
+            } catch (e: CancellationException) {
+                appendLog("[PING] Test cancelled.")
+                showToast(strings().pingCancelled)
+                throw e
+            } catch (e: Throwable) {
+                val msg = strings().pingFailed(e.message ?: "Unknown host")
+                pingError = msg
+                appendLog(msg, true)
+                showToast(msg)
+            } finally {
+                pingRunning = false
+                pingJob = null
+            }
+        }
+    }
+
+    fun cancelPingTest() {
+        if (!pingRunning) return
+        pingJob?.cancel()
+        pingJob = null
     }
 
     fun loadPresetScript(type: String) {
@@ -1200,8 +1378,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
         private const val KEY_NOTIFIED_TAG = "notified_update_tag"
-        // Keep in sync with versionName "7.7-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 7 * 100
+        // Keep in sync with versionName "7.8-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 8 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")
