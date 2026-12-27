@@ -70,6 +70,6 @@ AndroidX Core notifications, `org.json`, standard `java.net.Socket`.
 - [x] Write design/plan docs.
 
 ### Task 5: Build, verify, release
-- [ ] Commit + push `main`, watch `Build LIGHT APEX APK` until success; fix any compile errors.
-- [ ] Tag `v7.8`, push, watch `Build & Release LIGHT APEX APK` (build, sign, release, FCM).
-- [ ] Verify release asset `LIGHT-APEX.apk`, release notes bullets + markers, FCM step success.
+- [x] Commit + push `main`, watch `Build LIGHT APEX APK` until success; fix any compile errors.
+- [x] Tag `v7.8`, push, watch `Build & Release LIGHT APEX APK` (build, sign, release, FCM).
+- [x] Verify release asset `LIGHT-APEX.apk`, release notes bullets + markers, FCM step success.
