@@ -563,5 +563,8 @@ fun SensiScreen(
 
             LearnMoreLink(text = s.learnMore) { onLearn(s.learnSensiTitle, s.learnSensiBody) }
         }
+
+        CrosshairCard(vm, s, onLearn)
+        InputLabCard(vm, s, onLearn)
     }
 }

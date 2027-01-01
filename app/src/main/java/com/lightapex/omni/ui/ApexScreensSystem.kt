@@ -66,6 +66,7 @@ fun ThermalScreen(
             )
             LearnMoreLink(text = s.learnMore) { onLearn(s.learnThermalTitle, s.learnThermalBody) }
         }
+        BatteryCareCard(vm, s, onLearn)
     }
 }
 

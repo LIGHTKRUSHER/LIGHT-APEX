@@ -162,6 +162,7 @@ fun ApexRoot(vm: ApexViewModel) {
                     "tools" -> SubTabs(
                         tabs = listOf(
                             "network" to s.subNetwork,
+                            "auto" to s.subAutomation,
                             "script" to s.subScript,
                             "terminal" to s.subTerminal
                         ),
@@ -188,6 +189,7 @@ fun ApexRoot(vm: ApexViewModel) {
                         }
                         "tuner" -> TunerScreen(vm, s, tunerSub, onLearn)
                         "tools" -> when (toolsSub) {
+                            "auto" -> AutomationScreen(vm, s, onLearn)
                             "script" -> ScriptScreen(vm, s, onLearn)
                             "terminal" -> TerminalScreen(vm, s, onLearn)
                             else -> NetworkScreen(vm, s, onLearn)

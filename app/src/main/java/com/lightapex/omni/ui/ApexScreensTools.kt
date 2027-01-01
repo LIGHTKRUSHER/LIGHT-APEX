@@ -77,6 +77,9 @@ fun NetworkScreen(
         }
 
         PingCard(vm, s, onLearn)
+        BufferbloatCard(vm, s, onLearn)
+        SignalInspectorCard(vm, s, onLearn)
+        FirewallCard(vm, s, onLearn)
     }
 }
 

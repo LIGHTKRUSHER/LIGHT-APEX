@@ -3,9 +3,9 @@ package com.lightapex.omni
 /**
  * Data-driven tuning registry.
  *
- * Kategori 1 dari MASTER INDEX: Game Mode, Driver Grafis & Overlay FPS (60 fungsi).
+ * Kategori 1 dari MASTER INDEX: Game Mode, Driver Grafis & Overlay FPS (61 fungsi).
  * - 50 fungsi non-root (via Shizuku / ADB shell)
- * - 10 fungsi [ROOT] (requiresRoot = true) — hanya bisa dipakai kalau root terdeteksi.
+ * - 11 fungsi [ROOT] (requiresRoot = true) — hanya bisa dipakai kalau root terdeteksi.
  *
  * Placeholder {pkg} diganti dengan package target game yang dipilih user.
  */
@@ -410,8 +410,8 @@ object TunerRegistry {
         ),
         TunerGroup(
             key = "root_gpu",
-            title = "ROOT GPU PROPS",
-            subtitle = "10 prop [ROOT] — terkunci otomatis saat tidak ada root",
+            title = "ROOT GPU & HARDWARE",
+            subtitle = "11 fungsi [ROOT] — terkunci otomatis saat tidak ada root",
             functions = listOf(
                 TunerFunction(
                     id = "enableTripleBuffering",
@@ -491,6 +491,18 @@ object TunerRegistry {
                     description = "Pastikan akselerasi hardware global sistem aktif.",
                     applyCommands = listOf("setprop ro.config.enable.hw_accel true"),
                     resetCommands = listOf("setprop ro.config.enable.hw_accel true"),
+                    requiresRoot = true
+                ),
+                TunerFunction(
+                    id = "enableTouchSamplingBoostRoot",
+                    title = "Touch Sampling Boost (Root)",
+                    description = "Eksperimental: picu node sampling sentuh & touchboost umum lewat root. Efektivitas tergantung perangkat; cek hasil Apply & Verify.",
+                    applyCommands = listOf(
+                        "for f in /sys/class/touch/touch_dev/touch_sample_rate /sys/class/touch/touch_dev/sampling_rate /sys/class/touchscreen/primary/sampling_rate /sys/module/msm_performance/parameters/touchboost; do [ -w \$f ] && echo 1 > \$f 2>/dev/null; done; setprop persist.vendor.touch.sampling_boost 1"
+                    ),
+                    resetCommands = listOf(
+                        "for f in /sys/class/touch/touch_dev/touch_sample_rate /sys/class/touch/touch_dev/sampling_rate /sys/class/touchscreen/primary/sampling_rate /sys/module/msm_performance/parameters/touchboost; do [ -w \$f ] && echo 0 > \$f 2>/dev/null; done; setprop persist.vendor.touch.sampling_boost 0"
+                    ),
                     requiresRoot = true
                 )
             )

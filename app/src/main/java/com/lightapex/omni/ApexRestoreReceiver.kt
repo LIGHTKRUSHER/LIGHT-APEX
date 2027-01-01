@@ -44,6 +44,10 @@ class ApexRestoreReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
             try {
+                val prefs = ctx.getSharedPreferences(ApexProfiles.PREFS_NAME, Context.MODE_PRIVATE)
+                if (prefs.getBoolean("auto_compile", false)) {
+                    ApexCompileJobService.schedule(ctx)
+                }
                 if (ApexTx.hasSnapshot(ctx)) {
                     if (ShellExecutor.isShellReady()) {
                         val result = ApexTx.restoreAll(ctx, null)

@@ -39,6 +39,7 @@ class ApexStrings(val lang: String) {
     val subAnim = t("ANIMATION", "ANIMASI")
     val subDisplay = t("DISPLAY", "LAYAR")
     val subNetwork = t("NETWORK", "JARINGAN")
+    val subAutomation = "AUTO"
     val subScript = t("SCRIPT", "SKRIP")
     val subTerminal = "TERMINAL"
 
@@ -395,7 +396,7 @@ class ApexStrings(val lang: String) {
     val aboutTag = "OFFICIAL"
     val devName = "LIGHT KRUSHER"
     val devRole = t("Android Root & Shizuku Module Creator", "Pembuat Modul Root & Shizuku Android")
-    val devVersion = "LIGHT APEX v7.8 • Cyber Neon Edition"
+    val devVersion = "LIGHT APEX v7.9 • Cyber Neon Edition"
     val aboutDesc = t(
         "Built for competitive FPS players. Uses non-destructive Android ADB/Shizuku settings without touching read-only system partitions.",
         "Dibuat untuk pemain FPS kompetitif. Memakai setelan Android ADB/Shizuku non-destruktif tanpa menyentuh partisi sistem read-only."
@@ -444,7 +445,7 @@ class ApexStrings(val lang: String) {
     val subTunerSf = "SF / HWUI"
     val subTunerRoot = "ROOT GPU"
     val tTuner = t("APEX TUNER • CATEGORY 1", "APEX TUNER • KATEGORI 1")
-    val tagTuner = t("60 FUNCTIONS", "60 FUNGSI")
+    val tagTuner = t("61 FUNCTIONS", "61 FUNGSI")
     val dTuner = t(
         "Deep Game Mode, GPU driver, power policy, SurfaceFlinger/HWUI and root-only hardware tuning for the selected target game.",
         "Tuning mendalam Game Mode, driver GPU, kebijakan daya, SurfaceFlinger/HWUI, dan hardware khusus root untuk game target."
@@ -465,8 +466,8 @@ class ApexStrings(val lang: String) {
     val tunerLockedLabel = t("LOCKED • ROOT REQUIRED", "TERKUNCI • BUTUH ROOT")
     val tunerLearnTitle = "APEX Tuner — Category 1"
     val tunerLearnBody = t(
-        "Runs 60 registry-driven functions from Master Index Category 1: 50 non-root commands via Shizuku/ADB and 10 root-only hardware props. Root-only functions stay locked until root is detected; active state is saved per target game.",
-        "Menjalankan 60 fungsi dari Master Index Kategori 1: 50 perintah non-root lewat Shizuku/ADB dan 10 prop hardware khusus root. Fungsi khusus root terkunci sampai root terdeteksi; status aktif disimpan per game target."
+        "Runs 61 registry-driven functions from Master Index Category 1: 50 non-root commands via Shizuku/ADB and 11 root-only hardware functions including Touch Sampling Boost. Root-only functions stay locked until root is detected; active state is saved per target game.",
+        "Menjalankan 61 fungsi dari Master Index Kategori 1: 50 perintah non-root lewat Shizuku/ADB dan 11 fungsi hardware khusus root termasuk Touch Sampling Boost. Fungsi khusus root terkunci sampai root terdeteksi; status aktif disimpan per game target."
     )
     fun tunerGroupSubtitle(key: String): String = when (key) {
         "game_mode" -> t(
@@ -486,10 +487,277 @@ class ApexStrings(val lang: String) {
             "Prop SurfaceFlinger, HWUI, Skia, EGL & komposisi"
         )
         else -> t(
-            "Root-only GPU, display & hardware acceleration props",
-            "Prop GPU, layar & akselerasi hardware khusus root"
+            "Root-only GPU, display, hardware acceleration & touch sampling",
+            "Prop GPU, layar, akselerasi hardware & touch sampling khusus root"
         )
     }
+
+    // Crosshair Aim Overlay (v7.9)
+    val tCrosshair = t("CROSSHAIR AIM OVERLAY", "CROSSHAIR AIM OVERLAY")
+    val tagCrosshair = "OVERLAY"
+    val dCrosshair = t(
+        "Draw a customizable crosshair at the center of the screen over your target game only. Needs overlay permission; target-only mode uses Usage Access.",
+        "Gambar crosshair yang bisa diatur di tengah layar khusus di atas game target. Butuh izin overlay; mode khusus target memakai Usage Access."
+    )
+    val crosshairStart = t("START CROSSHAIR", "AKTIFKAN CROSSHAIR")
+    val crosshairStop = t("STOP CROSSHAIR", "MATIKAN CROSSHAIR")
+    val crosshairOn = t("ACTIVE", "AKTIF")
+    val crosshairOff = t("INACTIVE", "MATI")
+    val crosshairPermNeeded = t(
+        "Overlay permission is required to draw the crosshair.",
+        "Izin overlay diperlukan untuk menggambar crosshair."
+    )
+    val crosshairGrant = t("GRANT OVERLAY PERMISSION", "BERI IZIN OVERLAY")
+    val crosshairShapeLabel = t("Shape", "Bentuk")
+    val crosshairShapeCross = "CROSS"
+    val crosshairShapeDot = "DOT"
+    val crosshairShapeCircle = "CIRCLE"
+    val crosshairShapeX = "X"
+    val crosshairColorLabel = t("Color", "Warna")
+    val crosshairGapLabel = t("Center Gap", "Jarak Tengah")
+    val crosshairSizeLabel = t("Size", "Ukuran")
+    val crosshairOpacityLabel = t("Opacity", "Opasitas")
+    val crosshairTargetOnlyTitle = t("Target Game Only", "Hanya Game Target")
+    val crosshairTargetOnlySub = t(
+        "Hide crosshair on other apps (needs Usage Access)",
+        "Sembunyikan crosshair di aplikasi lain (butuh Usage Access)"
+    )
+    val crosshairUsageHint = t(
+        "Grant Usage Access so the crosshair only shows on the target game.",
+        "Beri Usage Access agar crosshair hanya tampil di game target."
+    )
+    val crosshairStarted = t("Crosshair overlay active.", "Overlay crosshair aktif.")
+    val crosshairStopped = t("Crosshair overlay stopped.", "Overlay crosshair dimatikan.")
+    val learnCrosshairTitle = "Crosshair Aim Overlay"
+    val learnCrosshairBody = t(
+        "A foreground service draws a native overlay crosshair (cross, dot, circle or X) with adjustable center gap, size, color and opacity. When Target Game Only is enabled, the overlay checks the foreground app through Usage Access and hides itself outside the selected game.",
+        "Foreground service menggambar crosshair overlay native (cross, dot, circle atau X) dengan jarak tengah, ukuran, warna dan opasitas yang bisa diatur. Saat Hanya Game Target aktif, overlay mengecek aplikasi di depan via Usage Access dan menyembunyikan diri di luar game terpilih."
+    )
+
+    // Gyro & Touch Input Lab (v7.9)
+    val tInputLab = t("GYRO & TOUCH INPUT LAB", "LAB INPUT GYRO & SENTUH")
+    val tagInputLab = t("HARDWARE TEST", "TES HARDWARE")
+    val dInputLab = t(
+        "Measure real gyroscope update rate and jitter, plus a touch pad that counts MotionEvent samples to estimate your touch sampling rate. No root required.",
+        "Ukur laju update dan jitter giroskop nyata, plus pad sentuh yang menghitung sampel MotionEvent untuk memperkirakan touch sampling rate. Tanpa root."
+    )
+    val gyroTest = t("TEST GYRO (3s)", "TES GYRO (3 dtk)")
+    val gyroRunning = t("Measuring gyro samples...", "Mengukur sampel gyro...")
+    val gyroUnavailable = t("Gyroscope sensor not available on this device.", "Sensor giroskop tidak tersedia di perangkat ini.")
+    val gyroReset = t("RESET", "RESET")
+    val gyroSamplesLabel = t("Samples", "Sampel")
+    val gyroRateLabel = t("Update Rate", "Laju Update")
+    val gyroJitterLabel = "Jitter"
+    val touchPadTitle = t("Touch Sampling Test Pad", "Pad Tes Sampling Sentuh")
+    val touchPadHint = t(
+        "Hold and drag your finger here to measure touch rate",
+        "Tahan dan geser jari di sini untuk mengukur laju sentuh"
+    )
+    val touchHzLabel = t("Touch Rate", "Laju Sentuh")
+    val touchSamplesLabel = t("Samples", "Sampel")
+    val touchReset = t("RESET PAD", "RESET PAD")
+    val learnInputTitle = "Gyro & Touch Input Lab"
+    val learnInputBody = t(
+        "The gyro test registers TYPE_GYROSCOPE at SENSOR_DELAY_FASTEST for 3 seconds, then computes the average update rate and timing jitter from sensor timestamps. The touch pad uses MotionEvent historical samples to estimate how often your touch panel reports movement.",
+        "Tes giroskop mendaftarkan TYPE_GYROSCOPE pada SENSOR_DELAY_FASTEST selama 3 detik, lalu menghitung laju update rata-rata dan jitter timing dari timestamp sensor. Pad sentuh memakai sampel historis MotionEvent untuk memperkirakan seberapa sering panel sentuh melapor."
+    )
+
+    // Bufferbloat & Loaded-Latency Test (v7.9)
+    val tBufferbloat = t("BUFFERBLOAT & LOADED LATENCY", "BUFFERBLOAT & LATENSI SAAT BEBAN")
+    val tagBufferbloat = t("LATENCY LAB", "LAB LATENSI")
+    val dBufferbloat = t(
+        "Measure idle latency, then latency while download and upload are saturated, plus throughput and a bufferbloat grade. Works without root.",
+        "Ukur latensi idle, lalu latensi saat unduhan dan unggahan penuh, plus throughput dan nilai bufferbloat. Tanpa root."
+    )
+    val bbStart = t("RUN BUFFERBLOAT TEST", "JALANKAN TES BUFFERBLOAT")
+    val bbStop = t("STOP TEST", "HENTIKAN TES")
+    fun bbStage(stage: String) = t("Stage: $stage", "Tahap: $stage")
+    val bbIdle = t("Idle Latency", "Latensi Idle")
+    val bbDownLoaded = t("Loaded ↓ Latency", "Latensi Saat ↓")
+    val bbUpLoaded = t("Loaded ↑ Latency", "Latensi Saat ↑")
+    val bbDownSpeed = t("Download", "Unduh")
+    val bbUpSpeed = t("Upload", "Unggah")
+    val bbAdded = t("Added Latency", "Tambahan Latensi")
+    val bbGrade = "Bufferbloat Grade"
+    val bbCancelled = t("Bufferbloat test cancelled.", "Tes bufferbloat dihentikan.")
+    val learnBufferbloatTitle = "Bufferbloat & Loaded-Latency Test"
+    val learnBufferbloatBody = t(
+        "Runs 8 idle TCP probes to 1.1.1.1:443, then repeats probes while downloading from and uploading to Cloudflare's speed endpoints. Compares loaded latency to idle and grades the added delay from A+ (≤5 ms) to F (>200 ms).",
+        "Menjalankan 8 probe TCP idle ke 1.1.1.1:443, lalu mengulang probe sambil mengunduh dan mengunggah ke endpoint kecepatan Cloudflare. Membandingkan latensi berbeban dengan idle dan menilai tambahan delay dari A+ (≤5 ms) sampai F (>200 ms)."
+    )
+
+    // Network Signal Inspector (v7.9)
+    val tSignal = t("NETWORK SIGNAL INSPECTOR", "INSPEKTUR SINYAL JARINGAN")
+    val tagSignal = "RADIO"
+    val dSignal = t(
+        "Inspect current connection type, carrier, mobile network type, signal dBm/level, and Wi-Fi SSID, RSSI, link speed and band.",
+        "Periksa tipe koneksi aktif, operator, tipe jaringan seluler, sinyal dBm/level, serta Wi-Fi SSID, RSSI, kecepatan link dan band."
+    )
+    val sigRefresh = t("REFRESH SIGNAL", "SEGARKAN SINYAL")
+    val sigGrant = t("GRANT PERMISSIONS", "BERI IZIN")
+    val sigConnection = t("Connection", "Koneksi")
+    val sigCarrier = t("Carrier", "Operator")
+    val sigNetworkType = t("Network Type", "Tipe Jaringan")
+    val sigSignalDbm = t("Signal", "Sinyal")
+    val sigSignalLevel = t("Level", "Level")
+    val sigWifiSsid = "Wi-Fi SSID"
+    val sigWifiRssi = "Wi-Fi RSSI"
+    val sigWifiLink = t("Link Speed", "Kecepatan Link")
+    val sigWifiBand = t("Band / Freq", "Band / Frekuensi")
+    val signalLoadingText = t("Reading radio info...", "Membaca info radio...")
+    val learnSignalTitle = "Network Signal Inspector"
+    val learnSignalBody = t(
+        "Reads ConnectivityManager transport, TelephonyManager network type, signal strength and WifiManager connection info. Location and Phone permissions unlock full Wi-Fi SSID and cell metrics on modern Android.",
+        "Membaca transport ConnectivityManager, tipe jaringan TelephonyManager, kekuatan sinyal dan info koneksi WifiManager. Izin Lokasi dan Telepon membuka SSID Wi-Fi dan metrik seluler penuh di Android modern."
+    )
+
+    // Match Firewall (v7.9)
+    val tFirewall = t("MATCH FIREWALL", "FIREWALL MATCH")
+    val tagFirewall = "VPN"
+    val dFirewall = t(
+        "While your match runs, route every other app's traffic into a local black-hole VPN so only the target game and LIGHT APEX keep network access.",
+        "Saat match berjalan, arahkan trafik semua aplikasi lain ke VPN black-hole lokal sehingga hanya game target dan LIGHT APEX yang punya akses jaringan."
+    )
+    val fwStart = t("START MATCH FIREWALL", "AKTIFKAN FIREWALL MATCH")
+    val fwStop = t("STOP FIREWALL", "MATIKAN FIREWALL")
+    val fwActive = t("ACTIVE — other apps blocked", "AKTIF — aplikasi lain diblokir")
+    val fwInactive = t("INACTIVE", "MATI")
+    val fwWarning = t(
+        "Uses Android's local VPN slot. Only the target game and LIGHT APEX keep network access; all other apps are blocked until you stop it.",
+        "Memakai slot VPN lokal Android. Hanya game target dan LIGHT APEX yang punya akses jaringan; aplikasi lain diblokir sampai kamu mematikannya."
+    )
+    val fwDenied = t("VPN permission denied.", "Izin VPN ditolak.")
+    val fwStarted = t("Match Firewall active. Other apps are now blocked.", "Firewall Match aktif. Aplikasi lain diblokir.")
+    val fwFailed = t("Could not start Match Firewall.", "Gagal mengaktifkan Firewall Match.")
+    val fwStopped = t("Match Firewall stopped.", "Firewall Match dimatikan.")
+    val learnFirewallTitle = "Match Firewall"
+    val learnFirewallBody = t(
+        "A local VpnService claims all IPv4/IPv6 routes while excluding the selected game package and LIGHT APEX via addDisallowedApplication. Packets from every other app enter the tunnel and are discarded, freeing bandwidth for the match. Stop it to restore normal network access.",
+        "VpnService lokal mengambil semua rute IPv4/IPv6 sambil mengecualikan paket game terpilih dan LIGHT APEX lewat addDisallowedApplication. Paket dari aplikasi lain masuk terowongan dan dibuang, membebaskan bandwidth untuk match. Matikan untuk mengembalikan akses jaringan normal."
+    )
+
+    // Game Automation & Guard (v7.9)
+    val tAuto = t("GAME AUTOMATION & GUARD", "OTOMASI GAME & PENJAGA")
+    val tagAuto = "AUTO"
+    val dAuto = t(
+        "Automate match-time behavior: Auto-DND, per-game profiles, freeze list, idle speed-profile compile, config backup and Shizuku health watchdog.",
+        "Otomatiskan perilaku saat match: Auto-DND, profil per-game, daftar beku, kompilasi speed-profile idle, backup config dan penjaga kesehatan Shizuku."
+    )
+    val permTitle = t("PERMISSIONS & ACCESS", "IZIN & AKSES")
+    val tagPermissions = "ACCESS"
+    val permDesc = t(
+        "Grant the access this automation needs. Status refreshes automatically when you return to the app.",
+        "Beri akses yang dibutuhkan otomasi ini. Status diperbarui otomatis saat kamu kembali ke aplikasi."
+    )
+    val tagGuard = "GUARD"
+    val lastCompileLabel = t("Last Compile", "Kompilasi Terakhir")
+    val lastCompileTarget = t("Target", "Target")
+    val permOverlay = t("Overlay Permission", "Izin Overlay")
+    val permUsage = t("Usage Access", "Akses Penggunaan")
+    val permDnd = t("DND Policy Access", "Akses Kebijakan DND")
+    val permGranted = t("GRANTED", "DIBERI")
+    val permNotGranted = t("NOT GRANTED", "BELUM")
+    val grantLabel = t("GRANT", "BERI")
+    val autoDndTitle = t("Gaming Auto-DND", "Auto-DND Saat Gaming")
+    val autoDndSub = t(
+        "Turn on Do Not Disturb while the target game is in the foreground and restore it when you leave.",
+        "Aktifkan Jangan Ganggu saat game target di depan dan kembalikan setelah keluar."
+    )
+    val autoDndHint = t(
+        "Needs DND Policy Access or active Shizuku.",
+        "Butuh Akses Kebijakan DND atau Shizuku aktif."
+    )
+    val perGameTitle = t("PER-GAME AUTO PROFILES", "PROFIL OTOMATIS PER-GAME")
+    val perGameDesc = t(
+        "Save the current FPS, render scale, AA, animation and blur settings for the selected game, then auto-apply whenever that game opens.",
+        "Simpan setelan FPS, skala render, AA, animasi dan blur saat ini untuk game terpilih, lalu terapkan otomatis setiap game itu dibuka."
+    )
+    fun perGameSavedCount(n: Int) = t("$n game profiles saved", "$n profil game tersimpan")
+    val perGameSave = t("SAVE CURRENT PROFILE", "SIMPAN PROFIL SEKARANG")
+    val perGameRemove = t("REMOVE SAVED PROFILE", "HAPUS PROFIL TERSIMPAN")
+    fun perGameSaved(name: String) = t("Saved profile for $name", "Profil untuk $name tersimpan")
+    fun perGameRemoved(name: String) = t("Removed profile for $name", "Profil untuk $name dihapus")
+    val perGameHas = t("Saved for this game", "Tersimpan untuk game ini")
+    val perGameNone = t("No saved profile for this game", "Belum ada profil untuk game ini")
+    val autoProfilesTitle = t("Auto-Apply Saved Profiles", "Terapkan Profil Tersimpan Otomatis")
+    val autoProfilesSub = t(
+        "Watch foreground games via Usage Access and apply their saved profile",
+        "Pantau game di depan via Usage Access dan terapkan profil tersimpannya"
+    )
+    val freezeTitle = t("FREEZE LIST", "DAFTAR BEKU")
+    val freezeDesc = t(
+        "Freeze the selected target app (pm disable-user) without losing data. Shizuku or root required.",
+        "Bekukan aplikasi target terpilih (pm disable-user) tanpa menghapus data. Butuh Shizuku atau root."
+    )
+    val freezeTarget = t("FREEZE TARGET APP", "BEKUKAN GAME TARGET")
+    val freezeUnfreezeAll = t("UNFREEZE ALL", "CAIRKAN SEMUA")
+    val unfreezeLabel = t("UNFREEZE", "CAIRKAN")
+    val freezeEmpty = t("No frozen apps.", "Tidak ada aplikasi dibekukan.")
+    val freezeAutoTitle = t("Auto-Unfreeze After Match", "Cairkan Otomatis Setelah Match")
+    val freezeAutoSub = t(
+        "Unfreeze the list when you leave the target game",
+        "Cairkan daftar saat keluar dari game target"
+    )
+    val compileTitle = t("AUTO SPEED COMPILE", "KOMPILASI CEPAT OTOMATIS")
+    val compileDesc = t(
+        "Schedule speed-profile compilation while charging and idle (JobScheduler), and recompile after the game updates.",
+        "Jadwalkan kompilasi speed-profile saat cas dan idle (JobScheduler), dan kompilasi ulang setelah game update."
+    )
+    val compileAutoTitle = t("Auto-Compile on Charge & Idle", "Kompilasi Otomatis Saat Cas & Idle")
+    val compileAutoSub = t(
+        "Periodic speed-profile job (every 6 hours, charging + idle)",
+        "Job speed-profile berkala (tiap 6 jam, cas + idle)"
+    )
+    val compileRunNow = t("RUN SPEED-PROFILE NOW", "JALANKAN SPEED-PROFILE SEKARANG")
+    val compileReset = t("RESET COMPILE", "RESET KOMPILASI")
+    val compileNone = t("No compile recorded yet", "Belum ada kompilasi tercatat")
+    val compileScheduled = t("Auto speed compile scheduled.", "Kompilasi cepat otomatis dijadwalkan.")
+    val compileCancelled = t("Auto speed compile disabled.", "Kompilasi cepat otomatis dimatikan.")
+    val configTitle = t("CONFIG EXPORT / IMPORT", "EKSPOR / IMPOR KONFIGURASI")
+    val configDesc = t(
+        "Back up all profiles, per-game profiles, tuner marks, freeze list and settings to a JSON file, or restore from a previous backup.",
+        "Backup semua profil, profil per-game, tanda tuner, daftar beku dan setelan ke file JSON, atau pulihkan dari backup sebelumnya."
+    )
+    val configExport = t("EXPORT JSON", "EKSPOR JSON")
+    val configImport = t("IMPORT JSON", "IMPOR JSON")
+    val configExported = t("Config exported.", "Konfigurasi diekspor.")
+    val configExportFailed = t("Export failed.", "Ekspor gagal.")
+    val healthTitle = t("SHIZUKU HEALTH GUARD", "PENJAGA KESEHATAN SHIZUKU")
+    val healthDesc = t(
+        "Background watchdog that warns when Shizuku stops and can re-apply your last profile when it comes back.",
+        "Watchdog latar yang memberi peringatan saat Shizuku mati dan bisa menerapkan ulang profil terakhir saat kembali."
+    )
+    val healthGuardTitle = t("Shizuku Watchdog", "Watchdog Shizuku")
+    val healthGuardSub = t("Notify when Shizuku stops unexpectedly", "Beri notifikasi saat Shizuku mati mendadak")
+    val healthReapplyTitle = t("Re-apply Profile on Recovery", "Terapkan Ulang Profil Saat Pulih")
+    val healthReapplySub = t("Apply the saved profile once Shizuku is back", "Terapkan profil tersimpan setelah Shizuku kembali")
+    val healthOpenShizuku = t("OPEN SHIZUKU", "BUKA SHIZUKU")
+    val shizukuNotInstalled = t("Shizuku app is not installed.", "Aplikasi Shizuku tidak terpasang.")
+    val learnAutoTitle = "Game Automation & Guard"
+    val learnAutoBody = t(
+        "One foreground guard service watches the foreground app via Usage Access and handles Auto-DND, saved per-game profiles and optional auto-unfreeze after a match. The Shizuku watchdog polls the binder, posts a high-priority notification with OPEN SHIZUKU / OPEN APEX actions when it stops, and re-applies your saved profile when it recovers. Auto compile uses JobScheduler (charging + idle, every 6 hours). Config export/import stores JSON through the system file picker.",
+        "Satu foreground service penjaga memantau aplikasi di depan via Usage Access dan menangani Auto-DND, profil per-game tersimpan dan opsi cair otomatis setelah match. Watchdog Shizuku mem-poll binder, mengirim notifikasi prioritas tinggi dengan aksi BUKA SHIZUKU / BUKA APEX saat mati, dan menerapkan ulang profil tersimpan saat pulih. Kompilasi otomatis memakai JobScheduler (cas + idle, tiap 6 jam). Ekspor/impor config menyimpan JSON lewat pemilih file sistem."
+    )
+
+    // Battery Care Charge Limit (v7.9, root-only)
+    val tBatteryCare = t("BATTERY CARE CHARGE LIMIT", "BATAS CAS BATERAI")
+    val tagBatteryCare = "ROOT • BATTERY"
+    val dBatteryCare = t(
+        "Limit charging to reduce heat and battery wear during long gaming sessions. Root-only sysfs write.",
+        "Batasi pengisian untuk mengurangi panas dan keausan baterai saat sesi gaming panjang. Penulisan sysfs khusus root."
+    )
+    val batteryLimitLabel = t("Charge Limit", "Batas Cas")
+    val batteryApply = t("APPLY CHARGE LIMIT", "TERAPKAN BATAS CAS")
+    val batteryRestore = t("RESTORE 100%", "KEMBALIKAN 100%")
+    val batteryRootLocked = t(
+        "ROOT REQUIRED — charge limit is locked until root is detected.",
+        "BUTUH ROOT — batas cas terkunci sampai root terdeteksi."
+    )
+    val learnBatteryTitle = "Battery Care Charge Limit"
+    val learnBatteryBody = t(
+        "Writes the standard charge_control_end_threshold sysfs node (60–100%) through root. The node is device/OEM dependent; if it is missing LIGHT APEX reports a warning instead of guessing. Non-root devices keep this feature locked.",
+        "Menulis node sysfs standar charge_control_end_threshold (60–100%) lewat root. Node tergantung perangkat/OEM; jika tidak ada, LIGHT APEX melaporkan peringatan daripada menebak. Perangkat non-root tetap mengunci fitur ini."
+    )
 
     // Info dialog
     val infoTitle = t("Info", "Info")

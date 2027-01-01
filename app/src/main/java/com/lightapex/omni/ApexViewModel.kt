@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.BatteryManager
 import android.os.Build
+import android.provider.Settings
 import android.view.WindowManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -184,6 +185,84 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         private set
     private var pingJob: Job? = null
 
+    // --- v7.9 Crosshair Aim Overlay ---
+    var crosshairShape by mutableStateOf(prefs.getString("crosshair_shape", "cross") ?: "cross")
+        private set
+    var crosshairColor by mutableStateOf(prefs.getString("crosshair_color", "#00D2FF") ?: "#00D2FF")
+        private set
+    var crosshairGap by mutableIntStateOf(prefs.getInt("crosshair_gap", 6).coerceIn(0, 40))
+        private set
+    var crosshairSize by mutableIntStateOf(prefs.getInt("crosshair_size", 18).coerceIn(4, 64))
+        private set
+    var crosshairOpacity by mutableIntStateOf(prefs.getInt("crosshair_opacity", 85).coerceIn(10, 100))
+        private set
+    var crosshairTargetOnly by mutableStateOf(prefs.getBoolean("crosshair_target_only", true))
+        private set
+    var crosshairEnabled by mutableStateOf(false)
+        private set
+    var overlayPermission by mutableStateOf(false)
+        private set
+
+    // --- v7.9 Gyro & Touch Input Lab ---
+    var gyroRunning by mutableStateOf(false)
+        private set
+    var gyroResult by mutableStateOf<GyroResult?>(null)
+        private set
+    var gyroError by mutableStateOf<String?>(null)
+        private set
+    private var gyroJob: Job? = null
+
+    // --- v7.9 Bufferbloat & Loaded-Latency Test ---
+    var bbRunning by mutableStateOf(false)
+        private set
+    var bbStage by mutableStateOf("")
+        private set
+    var bbProgress by mutableIntStateOf(0)
+        private set
+    var bbResult by mutableStateOf<BufferbloatResult?>(null)
+        private set
+    var bbError by mutableStateOf<String?>(null)
+        private set
+    private var bbJob: Job? = null
+
+    // --- v7.9 Network Signal Inspector ---
+    var signalSnapshot by mutableStateOf<SignalSnapshot?>(null)
+        private set
+    var signalLoading by mutableStateOf(false)
+        private set
+
+    // --- v7.9 Match Firewall ---
+    var firewallActive by mutableStateOf(false)
+        private set
+
+    // --- v7.9 Automation, Guard & Battery Care ---
+    var usageAccess by mutableStateOf(false)
+        private set
+    var dndPolicyAccess by mutableStateOf(false)
+        private set
+    var autoDndEnabled by mutableStateOf(false)
+        private set
+    var autoProfilesEnabled by mutableStateOf(false)
+        private set
+    var guardHealthEnabled by mutableStateOf(false)
+        private set
+    var guardAutoReapply by mutableStateOf(false)
+        private set
+    var autoUnfreezeEnabled by mutableStateOf(false)
+        private set
+    var perGameCount by mutableIntStateOf(0)
+        private set
+    var currentPkgHasProfile by mutableStateOf(false)
+        private set
+    var frozenApps by mutableStateOf<List<String>>(emptyList())
+        private set
+    var autoCompile by mutableStateOf(false)
+        private set
+    var autoCompileLast by mutableStateOf("")
+        private set
+    var batteryLimit by mutableIntStateOf(prefs.getInt("battery_limit", 80).coerceIn(60, 100))
+        private set
+
     private val telemetryMutex = Mutex()
     private val actionMutex = Mutex()
 
@@ -203,6 +282,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     init {
         tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
         RestoreNotifier.update(app)
+        refreshRuntimePermissions()
         viewModelScope.launch {
             recoverPendingSnapshot()
             refreshTelemetryInternal()
@@ -511,6 +591,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         pkg = pkgName.trim()
         persist()
         tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
+        applySavedPerGameProfileIfAny()
+        ApexCrosshair.refresh(getApplication())
         showToast(appName)
     }
 
@@ -524,8 +606,26 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         pkg = v
         persist()
         tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
+        applySavedPerGameProfileIfAny()
+        ApexCrosshair.refresh(getApplication())
         showToast(v)
         return true
+    }
+
+    private fun applySavedPerGameProfileIfAny() {
+        val ctx = getApplication<Application>()
+        val saved = ApexPerGame.load(ctx, pkg)
+        perGameCount = ApexPerGame.count(ctx)
+        currentPkgHasProfile = saved != null
+        if (saved != null) {
+            boostProfile = saved.profile
+            fps = saved.fps
+            scale = saved.scale
+            aa = saved.aa
+            anim = saved.anim
+            blur = saved.blur
+            persist()
+        }
     }
 
     fun applyPresetProfile(profile: String) {
@@ -1057,6 +1157,452 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         pingJob = null
     }
 
+    // --- v7.9 runtime permissions / automation / guard ---
+
+    fun refreshRuntimePermissions() {
+        val ctx = getApplication<Application>()
+        overlayPermission = Settings.canDrawOverlays(ctx)
+        usageAccess = ApexUsage.hasUsageAccess(ctx)
+        dndPolicyAccess = ApexDnd.hasPolicyAccess(ctx)
+        crosshairShape = prefs.getString("crosshair_shape", "cross") ?: "cross"
+        crosshairColor = prefs.getString("crosshair_color", "#00D2FF") ?: "#00D2FF"
+        crosshairGap = prefs.getInt("crosshair_gap", 6).coerceIn(0, 40)
+        crosshairSize = prefs.getInt("crosshair_size", 18).coerceIn(4, 64)
+        crosshairOpacity = prefs.getInt("crosshair_opacity", 85).coerceIn(10, 100)
+        crosshairTargetOnly = prefs.getBoolean("crosshair_target_only", true)
+        val prefEnabled = prefs.getBoolean(ApexCrosshair.KEY_ENABLED, false)
+        if (prefEnabled && !overlayPermission) {
+            ApexCrosshair.stop(ctx)
+            crosshairEnabled = false
+        } else {
+            crosshairEnabled = prefEnabled && overlayPermission
+        }
+        firewallActive = prefs.getBoolean("firewall_active", false)
+        autoDndEnabled = prefs.getBoolean("auto_dnd", false)
+        autoProfilesEnabled = prefs.getBoolean("auto_profiles", false)
+        guardHealthEnabled = prefs.getBoolean("shizuku_guard", false)
+        guardAutoReapply = prefs.getBoolean("shizuku_auto_reapply", false)
+        autoUnfreezeEnabled = prefs.getBoolean("auto_unfreeze_after_match", false)
+        frozenApps = ApexFreeze.list(ctx).sorted()
+        perGameCount = ApexPerGame.count(ctx)
+        currentPkgHasProfile = ApexPerGame.load(ctx, pkg) != null
+        autoCompile = prefs.getBoolean("auto_compile", false)
+        autoCompileLast = prefs.getString("auto_compile_last", "") ?: ""
+        batteryLimit = prefs.getInt("battery_limit", 80).coerceIn(60, 100)
+    }
+
+    fun onAppResumed() {
+        refreshRuntimePermissions()
+        val ctx = getApplication<Application>()
+        if (crosshairEnabled && overlayPermission) {
+            ApexCrosshair.start(ctx)
+        }
+        ApexGuardService.sync(ctx)
+    }
+
+    private fun reloadAllStateFromPrefs() {
+        lang = prefs.getString("lang", "en") ?: "en"
+        appName = prefs.getString("name", appName) ?: appName
+        pkg = prefs.getString("pkg", pkg) ?: pkg
+        drv = prefs.getString("drv", "default") ?: "default"
+        therm = prefs.getString("therm", "balanced") ?: "balanced"
+        fps = prefs.getInt("fps", 90)
+        scale = prefs.getString("scale", "0.75") ?: "0.75"
+        aa = prefs.getString("aa", "off") ?: "off"
+        sensiPreset = prefs.getString("sensiPreset", "precision") ?: "precision"
+        ptr = prefs.getInt("ptr", 4)
+        tap = prefs.getInt("tap", 80)
+        multi = prefs.getInt("multi", 90)
+        longPress = prefs.getInt("long", 250)
+        slop = prefs.getInt("slop", 3)
+        aimHold = prefs.getBoolean("aimHold", true)
+        showTouch = prefs.getBoolean("showTouch", false)
+        anim = prefs.getString("anim", "0.0") ?: "0.0"
+        blur = prefs.getBoolean("blur", true)
+        boostProfile = prefs.getString(
+            ApexProfiles.KEY_BOOST_PROFILE,
+            ApexProfiles.DEFAULT_PROFILE
+        ) ?: ApexProfiles.DEFAULT_PROFILE
+        tapText = tap.toString()
+        multiText = multi.toString()
+        longText = longPress.toString()
+        tunerActive = prefs.getStringSet(tunerKey(pkg), emptySet())?.toSet() ?: emptySet()
+        refreshRuntimePermissions()
+    }
+
+    // --- v7.9 Crosshair Aim Overlay actions ---
+
+    fun setCrosshairShape(value: String) {
+        if (crosshairShape == value) return
+        crosshairShape = value
+        prefs.edit().putString("crosshair_shape", value).apply()
+        ApexCrosshair.refresh(getApplication())
+    }
+
+    fun setCrosshairColor(value: String) {
+        if (crosshairColor.equals(value, ignoreCase = true)) return
+        crosshairColor = value
+        prefs.edit().putString("crosshair_color", value).apply()
+        ApexCrosshair.refresh(getApplication())
+    }
+
+    fun setCrosshairGap(value: Int) {
+        val v = value.coerceIn(0, 40)
+        if (crosshairGap == v) return
+        crosshairGap = v
+        prefs.edit().putInt("crosshair_gap", v).apply()
+        ApexCrosshair.refresh(getApplication())
+    }
+
+    fun setCrosshairSize(value: Int) {
+        val v = value.coerceIn(4, 64)
+        if (crosshairSize == v) return
+        crosshairSize = v
+        prefs.edit().putInt("crosshair_size", v).apply()
+        ApexCrosshair.refresh(getApplication())
+    }
+
+    fun setCrosshairOpacity(value: Int) {
+        val v = value.coerceIn(10, 100)
+        if (crosshairOpacity == v) return
+        crosshairOpacity = v
+        prefs.edit().putInt("crosshair_opacity", v).apply()
+        ApexCrosshair.refresh(getApplication())
+    }
+
+    fun setCrosshairTargetOnly(value: Boolean) {
+        if (crosshairTargetOnly == value) return
+        crosshairTargetOnly = value
+        prefs.edit().putBoolean("crosshair_target_only", value).apply()
+        ApexCrosshair.refresh(getApplication())
+    }
+
+    fun toggleCrosshair() {
+        val ctx = getApplication<Application>()
+        if (!Settings.canDrawOverlays(ctx)) {
+            overlayPermission = false
+            showToast(strings().crosshairPermNeeded)
+            return
+        }
+        overlayPermission = true
+        if (crosshairEnabled) {
+            ApexCrosshair.stop(ctx)
+            crosshairEnabled = false
+            showToast(strings().crosshairStopped)
+        } else {
+            val ok = ApexCrosshair.start(ctx)
+            crosshairEnabled = ok
+            showToast(if (ok) strings().crosshairStarted else strings().crosshairPermNeeded)
+        }
+    }
+
+    // --- v7.9 Gyro & Touch Input Lab ---
+
+    fun startGyroTest() {
+        if (gyroRunning) return
+        gyroRunning = true
+        gyroError = null
+        gyroResult = null
+        val ctx = getApplication<Application>()
+        gyroJob = viewModelScope.launch {
+            try {
+                val result = ApexInputLab.measureGyro(ctx)
+                if (result == null) {
+                    gyroError = strings().gyroUnavailable
+                } else {
+                    gyroResult = result
+                    appendLog(
+                        "OK [INPUT LAB] Gyro ${String.format(Locale.US, "%.1f", result.hz)} Hz • " +
+                            "jitter ${String.format(Locale.US, "%.2f", result.jitterMs)} ms • ${result.samples} samples"
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                gyroError = e.message ?: "Gyro test failed"
+            } finally {
+                gyroRunning = false
+                gyroJob = null
+            }
+        }
+    }
+
+    fun resetGyroTest() {
+        gyroJob?.cancel()
+        gyroJob = null
+        gyroRunning = false
+        gyroResult = null
+        gyroError = null
+    }
+
+    // --- v7.9 Bufferbloat & Loaded-Latency Test ---
+
+    fun startBufferbloatTest() {
+        if (bbRunning) return
+        bbRunning = true
+        bbStage = "IDLE LATENCY"
+        bbProgress = 0
+        bbResult = null
+        bbError = null
+        appendLog("[BUFFERBLOAT] Starting loaded-latency test...")
+        bbJob = viewModelScope.launch {
+            try {
+                val result = ApexBufferbloat.run { stage, percent ->
+                    bbStage = stage
+                    bbProgress = percent
+                }
+                bbResult = result
+                appendLog(
+                    "OK [BUFFERBLOAT] grade ${result.grade} • added ${result.addedMs} ms • " +
+                        "↓ ${result.downloadMbps} Mbps ↑ ${result.uploadMbps} Mbps"
+                )
+                showToast("BUFFERBLOAT: ${result.grade} • +${result.addedMs} ms")
+            } catch (e: CancellationException) {
+                appendLog("[BUFFERBLOAT] Test cancelled.")
+                showToast(strings().bbCancelled)
+                throw e
+            } catch (e: Throwable) {
+                val msg = e.message ?: "Bufferbloat test failed"
+                bbError = msg
+                appendLog("ERR: Bufferbloat — $msg", true)
+                showToast("ERR: $msg")
+            } finally {
+                bbRunning = false
+                bbJob = null
+            }
+        }
+    }
+
+    fun cancelBufferbloatTest() {
+        if (!bbRunning) return
+        bbJob?.cancel()
+        bbJob = null
+    }
+
+    // --- v7.9 Network Signal Inspector ---
+
+    fun refreshSignal() {
+        if (signalLoading) return
+        signalLoading = true
+        val ctx = getApplication<Application>()
+        viewModelScope.launch {
+            try {
+                signalSnapshot = withContext(Dispatchers.IO) { ApexSignal.inspect(ctx) }
+            } finally {
+                signalLoading = false
+            }
+        }
+    }
+
+    // --- v7.9 Match Firewall ---
+
+    fun startFirewall() {
+        val ctx = getApplication<Application>()
+        val ok = ApexFirewall.start(ctx, pkg)
+        firewallActive = ok
+        val msg = if (ok) strings().fwStarted else strings().fwFailed
+        appendLog(if (ok) "OK [FIREWALL] $msg" else "ERR: $msg", !ok)
+        showToast(msg)
+    }
+
+    fun stopFirewall() {
+        ApexFirewall.stop(getApplication())
+        firewallActive = false
+        appendLog("OK [FIREWALL] ${strings().fwStopped}")
+        showToast(strings().fwStopped)
+    }
+
+    // --- v7.9 Per-game Auto Profiles ---
+
+    fun saveCurrentPerGameProfile() {
+        val ctx = getApplication<Application>()
+        val profile = SavedGameProfile(boostProfile, fps, scale, aa, anim, blur)
+        ApexPerGame.save(ctx, pkg, profile)
+        perGameCount = ApexPerGame.count(ctx)
+        currentPkgHasProfile = true
+        appendLog(
+            "OK [PER-GAME] Saved $pkg → ${profile.profile} ${profile.fps}Hz " +
+                "${profile.scale}x AA=${profile.aa} anim=${profile.anim} blur=${profile.blur}"
+        )
+        showToast(strings().perGameSaved(appName))
+    }
+
+    fun removeCurrentPerGameProfile() {
+        val ctx = getApplication<Application>()
+        ApexPerGame.remove(ctx, pkg)
+        perGameCount = ApexPerGame.count(ctx)
+        currentPkgHasProfile = false
+        appendLog("OK [PER-GAME] Removed saved profile for $pkg")
+        showToast(strings().perGameRemoved(appName))
+    }
+
+    // --- v7.9 Guard service toggles ---
+
+    private fun syncGuard() {
+        ApexGuardService.sync(getApplication())
+    }
+
+    fun toggleAutoDnd(enabled: Boolean) {
+        autoDndEnabled = enabled
+        prefs.edit().putBoolean("auto_dnd", enabled).apply()
+        syncGuard()
+        if (enabled && !dndPolicyAccess && !ShellExecutor.isShellReady()) {
+            showToast(strings().autoDndHint)
+        }
+    }
+
+    fun toggleAutoProfiles(enabled: Boolean) {
+        autoProfilesEnabled = enabled
+        prefs.edit().putBoolean("auto_profiles", enabled).apply()
+        syncGuard()
+    }
+
+    fun toggleGuardHealth(enabled: Boolean) {
+        guardHealthEnabled = enabled
+        prefs.edit().putBoolean("shizuku_guard", enabled).apply()
+        syncGuard()
+    }
+
+    fun toggleGuardAutoReapply(enabled: Boolean) {
+        guardAutoReapply = enabled
+        prefs.edit().putBoolean("shizuku_auto_reapply", enabled).apply()
+    }
+
+    fun toggleAutoUnfreeze(enabled: Boolean) {
+        autoUnfreezeEnabled = enabled
+        prefs.edit().putBoolean("auto_unfreeze_after_match", enabled).apply()
+        syncGuard()
+    }
+
+    // --- v7.9 Freeze List ---
+
+    private fun refreshFrozenList() {
+        frozenApps = ApexFreeze.list(getApplication()).sorted()
+    }
+
+    fun freezeTargetApp() {
+        val ctx = getApplication<Application>()
+        val target = pkg
+        launchShellAction(
+            label = "freeze",
+            startLog = "[FREEZE] Freezing $target ...",
+            onComplete = { result ->
+                if (result.trim().startsWith("OK")) refreshFrozenList()
+            }
+        ) { ApexFreeze.freeze(ctx, target) }
+    }
+
+    fun unfreezePkg(target: String) {
+        val ctx = getApplication<Application>()
+        launchShellAction(
+            label = "unfreeze",
+            startLog = "[FREEZE] Unfreezing $target ...",
+            onComplete = { result ->
+                if (result.trim().startsWith("OK")) refreshFrozenList()
+            }
+        ) { ApexFreeze.unfreeze(ctx, target) }
+    }
+
+    fun unfreezeAllFrozen() {
+        val ctx = getApplication<Application>()
+        launchShellAction(
+            label = "unfreeze_all",
+            startLog = "[FREEZE] Unfreezing all frozen apps...",
+            onComplete = { result ->
+                if (result.trim().startsWith("OK")) refreshFrozenList()
+            }
+        ) { ApexFreeze.unfreezeAll(ctx) }
+    }
+
+    // --- v7.9 Auto Speed Compile ---
+
+    fun toggleAutoCompile(enabled: Boolean) {
+        autoCompile = enabled
+        prefs.edit().putBoolean("auto_compile", enabled).apply()
+        val ctx = getApplication<Application>()
+        if (enabled) ApexCompileJobService.schedule(ctx) else ApexCompileJobService.cancel(ctx)
+        showToast(if (enabled) strings().compileScheduled else strings().compileCancelled)
+    }
+
+    fun runSpeedProfileNow() {
+        val ctx = getApplication<Application>()
+        val target = pkg
+        launchShellAction(
+            label = "speed_profile",
+            startLog = "[AUTO COMPILE] Running speed-profile for $target ...",
+            onComplete = { result ->
+                if (result.trim().startsWith("OK")) {
+                    val stamp = "${System.currentTimeMillis()}|$target|$result"
+                    prefs.edit().putString("auto_compile_last", stamp).apply()
+                }
+                autoCompileLast = prefs.getString("auto_compile_last", "") ?: ""
+            }
+        ) { ApexCompileJobService.runCompile(target) }
+    }
+
+    fun resetSpeedCompile() {
+        val ctx = getApplication<Application>()
+        val target = pkg
+        launchShellAction(
+            label = "compile_reset",
+            startLog = "[AUTO COMPILE] Resetting compiled code for $target ...",
+            onComplete = {
+                autoCompileLast = prefs.getString("auto_compile_last", "") ?: ""
+            }
+        ) { ApexCompileJobService.resetCompile(ctx, target) }
+    }
+
+    // --- v7.9 Config Export / Import ---
+
+    fun exportConfigText(): String = ApexConfigIO.export(getApplication())
+
+    fun importConfigText(text: String): Boolean {
+        val ctx = getApplication<Application>()
+        val result = ApexConfigIO.importJson(ctx, text)
+        appendLog(result)
+        showToast(result.lineSequence().firstOrNull()?.take(110) ?: result)
+        if (!result.trim().startsWith("OK")) return false
+        reloadAllStateFromPrefs()
+        if (prefs.getBoolean("auto_compile", false)) {
+            ApexCompileJobService.schedule(ctx)
+        } else {
+            ApexCompileJobService.cancel(ctx)
+        }
+        ApexGuardService.sync(ctx)
+        ApexCrosshair.refresh(ctx)
+        return true
+    }
+
+    // --- v7.9 Battery Care (root-only charge limit) ---
+
+    fun setBatteryLimit(value: Int) {
+        batteryLimit = value.coerceIn(60, 100)
+        prefs.edit().putInt("battery_limit", batteryLimit).apply()
+    }
+
+    fun applyBatteryLimit() {
+        if (!ShellExecutor.isRootAvailable()) {
+            val msg = strings().batteryRootLocked
+            appendLog(msg, true)
+            showToast(msg)
+            return
+        }
+        val limit = batteryLimit
+        launchShellAction("battery_limit") { ApexBatteryCare.setLimit(limit) }
+    }
+
+    fun restoreBatteryLimit() {
+        if (!ShellExecutor.isRootAvailable()) {
+            val msg = strings().batteryRootLocked
+            appendLog(msg, true)
+            showToast(msg)
+            return
+        }
+        batteryLimit = 100
+        prefs.edit().putInt("battery_limit", 100).apply()
+        launchShellAction("battery_limit_restore") { ApexBatteryCare.setLimit(100) }
+    }
+
     fun loadPresetScript(type: String) {
         scriptText = if (type == "sf") {
             "# SurfaceFlinger Low-Latency\n" +
@@ -1378,8 +1924,8 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
             "https://api.github.com/repos/LIGHTKRUSHER/LIGHT-APEX/releases/latest"
         private const val UPDATE_APK_NAME = "LIGHT-APEX-update.apk"
         private const val KEY_NOTIFIED_TAG = "notified_update_tag"
-        // Keep in sync with versionName "7.8-APEX" in app/build.gradle
-        private const val CURRENT_VERSION_CODE = 7 * 10000 + 8 * 100
+        // Keep in sync with versionName "7.9-APEX" in app/build.gradle
+        private const val CURRENT_VERSION_CODE = 7 * 10000 + 9 * 100
         private val PACKAGE_REGEX = Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$")
         private val RES_REGEX = Regex("^\\d+x\\d+$")
         private val DPI_REGEX = Regex("^\\d+$")

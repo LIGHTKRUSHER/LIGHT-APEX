@@ -119,6 +119,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         vm.syncProfilePrefs()
         vm.syncSnapshotState()
+        vm.onAppResumed()
         vm.setForeground(true)
         vm.refreshTelemetry()
     }
