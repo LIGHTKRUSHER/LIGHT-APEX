@@ -1398,7 +1398,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     fun startFirewall() {
         val ctx = getApplication<Application>()
-        val ok = ApexFirewall.start(ctx, pkg)
+        val ok = ApexFirewallService.start(ctx, pkg)
         firewallActive = ok
         val msg = if (ok) strings().fwStarted else strings().fwFailed
         appendLog(if (ok) "OK [FIREWALL] $msg" else "ERR: $msg", !ok)
@@ -1406,7 +1406,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun stopFirewall() {
-        ApexFirewall.stop(getApplication())
+        ApexFirewallService.stop(getApplication())
         firewallActive = false
         appendLog("OK [FIREWALL] ${strings().fwStopped}")
         showToast(strings().fwStopped)

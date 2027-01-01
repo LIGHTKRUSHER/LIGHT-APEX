@@ -93,7 +93,7 @@ class ApexFirewallService : VpnService() {
     }
 
     private fun setActive(active: Boolean) {
-        this@ApexFirewallService.active = active
+        ApexFirewallService.active = active
         prefs().edit().putBoolean("firewall_active", active).apply()
     }
 
