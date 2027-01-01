@@ -176,7 +176,7 @@ fun CrosshairCard(
                 GridOption("x", s.crosshairShapeX)
             ),
             selectedValue = vm.crosshairShape,
-            onClick = { vm.setCrosshairShape(it) },
+            onClick = { vm.updateCrosshairShape(it) },
             buttonHeight = 44.dp
         )
 
@@ -209,7 +209,7 @@ fun CrosshairCard(
                             color = if (selected) Color.White else ApexColors.border.copy(alpha = 0.5f),
                             shape = RoundedCornerShape(10.dp)
                         )
-                        .clickable { vm.setCrosshairColor(hex) }
+                        .clickable { vm.updateCrosshairColor(hex) }
                 )
             }
         }
@@ -220,7 +220,7 @@ fun CrosshairCard(
             valueRange = 0f..40f,
             steps = 0,
             valueText = "${vm.crosshairGap} px",
-            onValueChange = { vm.setCrosshairGap(it.roundToInt()) }
+            onValueChange = { vm.updateCrosshairGap(it.roundToInt()) }
         )
         LabeledSlider(
             label = s.crosshairSizeLabel,
@@ -228,7 +228,7 @@ fun CrosshairCard(
             valueRange = 4f..64f,
             steps = 0,
             valueText = "${vm.crosshairSize} dp",
-            onValueChange = { vm.setCrosshairSize(it.roundToInt()) }
+            onValueChange = { vm.updateCrosshairSize(it.roundToInt()) }
         )
         LabeledSlider(
             label = s.crosshairOpacityLabel,
@@ -236,7 +236,7 @@ fun CrosshairCard(
             valueRange = 10f..100f,
             steps = 0,
             valueText = "${vm.crosshairOpacity}%",
-            onValueChange = { vm.setCrosshairOpacity(it.roundToInt()) }
+            onValueChange = { vm.updateCrosshairOpacity(it.roundToInt()) }
         )
 
         ApexDivider()
@@ -263,7 +263,7 @@ fun CrosshairCard(
             Spacer(Modifier.width(12.dp))
             NeonSwitch(
                 checked = vm.crosshairTargetOnly,
-                onCheckedChange = { vm.setCrosshairTargetOnly(it) }
+                onCheckedChange = { vm.updateCrosshairTargetOnly(it) }
             )
         }
 
@@ -775,7 +775,7 @@ fun BatteryCareCard(
             valueRange = 60f..100f,
             steps = 0,
             valueText = "${vm.batteryLimit}%",
-            onValueChange = { vm.setBatteryLimit(it.roundToInt()) }
+            onValueChange = { vm.updateBatteryLimit(it.roundToInt()) }
         )
 
         Row(

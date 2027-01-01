@@ -1232,21 +1232,21 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- v7.9 Crosshair Aim Overlay actions ---
 
-    fun setCrosshairShape(value: String) {
+    fun updateCrosshairShape(value: String) {
         if (crosshairShape == value) return
         crosshairShape = value
         prefs.edit().putString("crosshair_shape", value).apply()
         ApexCrosshair.refresh(getApplication())
     }
 
-    fun setCrosshairColor(value: String) {
+    fun updateCrosshairColor(value: String) {
         if (crosshairColor.equals(value, ignoreCase = true)) return
         crosshairColor = value
         prefs.edit().putString("crosshair_color", value).apply()
         ApexCrosshair.refresh(getApplication())
     }
 
-    fun setCrosshairGap(value: Int) {
+    fun updateCrosshairGap(value: Int) {
         val v = value.coerceIn(0, 40)
         if (crosshairGap == v) return
         crosshairGap = v
@@ -1254,7 +1254,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         ApexCrosshair.refresh(getApplication())
     }
 
-    fun setCrosshairSize(value: Int) {
+    fun updateCrosshairSize(value: Int) {
         val v = value.coerceIn(4, 64)
         if (crosshairSize == v) return
         crosshairSize = v
@@ -1262,7 +1262,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         ApexCrosshair.refresh(getApplication())
     }
 
-    fun setCrosshairOpacity(value: Int) {
+    fun updateCrosshairOpacity(value: Int) {
         val v = value.coerceIn(10, 100)
         if (crosshairOpacity == v) return
         crosshairOpacity = v
@@ -1270,7 +1270,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
         ApexCrosshair.refresh(getApplication())
     }
 
-    fun setCrosshairTargetOnly(value: Boolean) {
+    fun updateCrosshairTargetOnly(value: Boolean) {
         if (crosshairTargetOnly == value) return
         crosshairTargetOnly = value
         prefs.edit().putBoolean("crosshair_target_only", value).apply()
@@ -1575,7 +1575,7 @@ class ApexViewModel(app: Application) : AndroidViewModel(app) {
 
     // --- v7.9 Battery Care (root-only charge limit) ---
 
-    fun setBatteryLimit(value: Int) {
+    fun updateBatteryLimit(value: Int) {
         batteryLimit = value.coerceIn(60, 100)
         prefs.edit().putInt("battery_limit", batteryLimit).apply()
     }
