@@ -127,10 +127,27 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: LIGHT APEX ${{ steps.version.outputs.tag }}
           body: |
+            <div align="center">
+            <img src="https://raw.githubusercontent.com/LIGHTKRUSHER/LIGHT-APEX/main/assets/banner.svg" width="100%" alt="LIGHT APEX banner" />
+            </div>
+
             ## LIGHT APEX ${{ steps.version.outputs.tag }}
 
             ### What's New in ${{ steps.version.outputs.tag }}
             <!-- CHANGELOG_START -->
+            - **Crosshair Aim Overlay**: Customizable center-screen crosshair (cross, dot, circle, or X) with color presets, center gap, size, opacity, and target-game-only mode via Usage Access; drawn by a foreground overlay service.
+            - **Gyro & Touch Input Lab**: Measures real gyroscope update rate and timing jitter in 3 seconds, plus a touch test pad that counts MotionEvent historical samples to estimate touch sampling rate.
+            - **Bufferbloat & Loaded-Latency Test**: Measures idle latency plus latency under download and upload load, throughput in Mbps, added latency, and an A+ to F bufferbloat grade.
+            - **Network Signal Inspector**: Shows Wi-Fi SSID, RSSI, link speed, and band, plus cellular carrier, network type, signal level, and dBm with on-demand permission requests.
+            - **Match Firewall**: Local VpnService firewall that blocks network traffic for every app except the selected target game and LIGHT APEX while a match is active.
+            - **Gaming Auto-DND**: Automatically enables Do Not Disturb while the target game is in the foreground and restores it when you leave, using DND policy access or Shizuku.
+            - **Per-game Auto Profiles**: Saves the current FPS, render scale, AA, animation scale, and blur settings for each target game and re-applies them automatically when that game opens.
+            - **Freeze List**: Freezes selected apps with pm disable-user through Shizuku/root while keeping data, lists frozen apps, supports one-tap unfreeze, and can auto-unfreeze after a match.
+            - **Auto Speed Compile**: JobScheduler job that runs speed-profile compilation while charging and idle every 6 hours, recompiles after a game update, and supports manual run and reset.
+            - **Config Export / Import**: Backs up and restores all app preferences, profiles, per-game profiles, tuner marks, and freeze list as a JSON file through the system file picker.
+            - **Shizuku Health Guard**: Background watchdog that detects when Shizuku stops, posts a high-priority notification with OPEN SHIZUKU and OPEN APEX actions, and can re-apply the saved profile on recovery.
+            - **Battery Care Charge Limit [ROOT]**: Root-only charge limit slider (60-100%) in SYSTEM > THERMAL that writes the standard charge_control_end_threshold sysfs node, with a clear locked notice on non-root devices.
+            - **Touch Sampling Boost [ROOT]**: New root-only tuner function #61 in the ROOT GPU & HARDWARE group; APEX Tuner now has 61 functions (50 non-root + 11 root).
             - **Apply & Verify + Crash-Safe Restore Guard**: Every settings/prop write is read back after applying and reported as "applied & verified" or "no effect"; original values are snapshotted first, with crash auto-recovery, boot-time restore, in-app RESTORE DEFAULT SYSTEM rollback, and a persistent RESTORE ALL notification action.
             - **Ping & Jitter Test (War Net)**: New TCP latency diagnostic in TOOLS › NETWORK with Cloudflare/Google/Quad9 presets or custom host:port, live progress, min/avg/max latency, jitter, packet loss, and a connection-quality verdict.
             - **Quick Settings Tile "APEX BOOST"**: Apply your saved Battery, Balance, or Maximum profile (Hz lock, FPS cap, render scale, AA, engine config) straight from the notification panel, with live profile/Hz subtitle and Shizuku/root status feedback.
@@ -164,13 +181,26 @@ jobs:
             - **Shizuku / ADB integration**: Non-destructive Android settings via Shizuku or root shell without touching read-only system partitions.
             - **Bilingual cyber neon UI**: English/Indonesian language toggle, edge-to-edge neon interface, custom launcher icon, and theme color.
             - **Community links**: Quick access to the GitHub repository, Magisk module, and Telegram group.
-            - **APEX Tuner (Category 1)**: Dedicated TUNER tab with 60 functions across 5 groups (Game Mode, Driver & Overlay, Power & Policy, SF/HWUI/EGL, ROOT GPU Props) driven by the tuner registry, with apply/reset per function, per-game active state, group reset, and global reset.
-            - **Root-aware tuner lock**: Automatically detects root and locks the 10 root-only GPU props (with ROOT badge) when root is unavailable, while 50 non-root functions run through Shizuku/ADB.
+            - **APEX Tuner (Category 1)**: Dedicated TUNER tab with 61 functions across 5 groups (Game Mode, Driver & Overlay, Power & Policy, SF/HWUI/EGL, ROOT GPU & HARDWARE) driven by the tuner registry, with apply/reset per function, per-game active state, group reset, and global reset.
+            - **Root-aware tuner lock**: Automatically detects root and locks the 11 root-only GPU and hardware functions (with ROOT badge) when root is unavailable, while 50 non-root functions run through Shizuku/ADB.
             - **Quick Settings Tile "APEX BOOST"**: Native Quick Settings tile that applies the saved profile via Shizuku/root with profile+Hz subtitle, success/error feedback, and an in-app add-tile prompt on Android 13+.
             - **Home screen profile shortcuts**: Dynamic and pinned shortcuts for Battery, Balance, and Maximum profiles that open the app and apply the selected profile on tap, with profile sync on resume.
             - **Apply & Verify engine**: Read-back verification for every settings and property write, reporting applied & verified values versus writes that had no effect instead of blanket success.
             - **Crash-safe snapshot & Restore Guard**: Snapshots original stock values before tweaking, auto-restores interrupted applies on next launch, restores after reboot when possible, and provides a persistent RESTORE ALL notification action plus RESTORE DEFAULT SYSTEM rollback.
             - **Ping & jitter test (War Net)**: TCP latency diagnostic with Cloudflare/Google/Quad9 presets or custom host:port, live progress, min/avg/max latency, jitter, packet loss, and a connection-quality verdict; works without root or Shizuku.
+            - **Crosshair Aim Overlay**: Customizable crosshair (cross, dot, circle, or X) with color presets, center gap, size, opacity, and target-game-only mode via Usage Access, drawn by a foreground overlay service.
+            - **Gyro & Touch Input Lab**: 3-second gyroscope update-rate and jitter measurement plus a touch test pad that estimates touch sampling rate from MotionEvent historical samples.
+            - **Bufferbloat & loaded-latency test**: Idle, download-loaded, and upload-loaded latency with throughput, added latency, and an A+ to F grade.
+            - **Network Signal Inspector**: Wi-Fi SSID, RSSI, link speed, and band plus cellular carrier, network type, signal level, and dBm readout.
+            - **Match Firewall**: VpnService firewall that blocks every other app's traffic while allowing only the target game and LIGHT APEX.
+            - **Gaming Auto-DND**: Automatically turns on Do Not Disturb during target game sessions and restores it afterward using DND policy access or Shizuku.
+            - **Per-game Auto Profiles**: Saves and auto-applies FPS, render scale, AA, animation scale, and blur settings per target game.
+            - **Freeze List**: Shizuku/root pm disable-user freeze list with one-tap unfreeze, unfreeze all, and optional auto-unfreeze after a match.
+            - **Auto Speed Compile**: Charging and idle speed-profile compilation job every 6 hours, recompiles after game updates, and includes manual run and reset.
+            - **Config Export / Import**: Full app preference backup and restore as JSON through the Android system file picker.
+            - **Shizuku Health Guard**: Watchdog notification when Shizuku stops with OPEN SHIZUKU and OPEN APEX actions, plus optional profile re-apply on recovery.
+            - **Battery Care Charge Limit [ROOT]**: Root sysfs charge_control_end_threshold slider (60-100%) in SYSTEM > THERMAL, locked with a notice when root is unavailable.
+            - **Touch Sampling Boost [ROOT]**: Root-only tuner function for device touch sampling and touchboost nodes, bringing APEX Tuner to 61 functions (50 non-root + 11 root).
 
             ### Release Details
             - Version: ${{ steps.version.outputs.version }}

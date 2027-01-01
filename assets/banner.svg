@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="497.0" viewBox="0 0 980 497.0" role="img" aria-label="light@apex — ~/light-apex — zsh ASCII neon banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#060a13"/>
+      <stop offset="52%" stop-color="#0a1120"/>
+      <stop offset="100%" stop-color="#12091f"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="45%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#e879f9"/>
+    </linearGradient>
+    <linearGradient id="neon2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e879f9"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.75"/>
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#e879f9" stop-opacity="0.75"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="0.16" cy="0.08" r="0.72">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.86" cy="0.96" r="0.72">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-10%" y="-25%" width="120%" height="150%">
+      <feGaussianBlur stdDeviation="1.25" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .ascii { font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: 15.5px; font-weight: 700; fill: url(#neon); filter: url(#soft); white-space: pre; }
+      .chrome { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12.5px; fill: #94a3b8; letter-spacing: 0.4px; }
+      .cmd { font-family: "JetBrains Mono", Consolas, monospace; font-size: 13.5px; fill: #cbd5e1; }
+      .dim { fill: #64748b; }
+      .accent { fill: url(#neon2); font-weight: 700; }
+      .foot { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; fill: #64748b; letter-spacing: 0.3px; }
+    </style>
+  </defs>
+
+  <rect width="980" height="497.0" rx="18" fill="url(#bg)"/>
+  <rect width="980" height="497.0" rx="18" fill="url(#grid)"/>
+  <rect width="980" height="497.0" rx="18" fill="url(#glow1)"/>
+  <rect width="980" height="497.0" rx="18" fill="url(#glow2)"/>
+  <rect x="1" y="1" width="978" height="495.0" rx="17" fill="none" stroke="url(#edge)" stroke-opacity="0.55" stroke-width="1.6"/>
+
+  <path d="M 0 18 Q 0 0 18 0 L 962 0 Q 980 0 980 18 L 980 46 L 0 46 Z" fill="#080e1b" opacity="0.9"/>
+  <line x1="0" y1="46" x2="980" y2="46" stroke="#1e293b" stroke-width="1.4"/>
+  <circle cx="28" cy="23" r="6" fill="#f87171"/>
+  <circle cx="48" cy="23" r="6" fill="#fbbf24"/>
+  <circle cx="68" cy="23" r="6" fill="#34d399"/>
+  <text x="490.0" y="27.5" text-anchor="middle" class="chrome">light@apex — ~/light-apex — zsh</text>
+
+  <text x="490.0" y="96.0" text-anchor="middle" class="ascii">██╗     ██╗ ██████╗ ██╗  ██╗████████╗</text>
+  <text x="490.0" y="115.0" text-anchor="middle" class="ascii">██║     ██║██╔════╝ ██║  ██║╚══██╔══╝</text>
+  <text x="490.0" y="134.0" text-anchor="middle" class="ascii">██║     ██║██║  ███╗███████║   ██║</text>
+  <text x="490.0" y="153.0" text-anchor="middle" class="ascii">██║     ██║██║   ██║██╔══██║   ██║</text>
+  <text x="490.0" y="172.0" text-anchor="middle" class="ascii">███████╗██║╚██████╔╝██║  ██║   ██║</text>
+  <text x="490.0" y="191.0" text-anchor="middle" class="ascii">╚══════╝╚═╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝</text>
+  <text x="490.0" y="229.0" text-anchor="middle" class="ascii"> █████╗ ██████╗ ███████╗██╗  ██╗</text>
+  <text x="490.0" y="248.0" text-anchor="middle" class="ascii">██╔══██╗██╔══██╗██╔════╝╚██╗██╔╝</text>
+  <text x="490.0" y="267.0" text-anchor="middle" class="ascii">███████║██████╔╝█████╗   ╚███╔╝</text>
+  <text x="490.0" y="286.0" text-anchor="middle" class="ascii">██╔══██║██╔═══╝ ██╔══╝   ██╔██╗</text>
+  <text x="490.0" y="305.0" text-anchor="middle" class="ascii">██║  ██║██║     ███████╗██╔╝ ██╗</text>
+  <text x="490.0" y="324.0" text-anchor="middle" class="ascii">╚═╝  ╚═╝╚═╝     ╚══════╝╚═╝  ╚═╝</text>
+
+  <text x="62" y="361.0" class="cmd"><tspan class="dim">❯</tspan> whoami <tspan class="dim">--role</tspan> <tspan class="accent">"Gaming Performance Engine &amp; Native Android App"</tspan></text>
+  <text x="62" y="388.0" class="cmd"><tspan class="dim">❯</tspan> stack <tspan class="dim">--show</tspan> <tspan class="accent">Kotlin • Jetpack Compose • Shizuku • Shell • FCM</tspan></text>
+  <text x="62" y="415.0" class="cmd"><tspan class="dim">❯</tspan> links <tspan class="dim">--open</tspan> <tspan class="accent">github.com/LIGHTKRUSHER/LIGHT-APEX</tspan> <tspan fill="#22d3ee">█</tspan></text>
+
+  <line x1="48" y1="445.0" x2="932" y2="445.0" stroke="url(#edge)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="52" y="468.0" class="foot">RELENTLESS · PURE NATIVE · LIGHT</text>
+  <text x="928" y="468.0" text-anchor="end" class="foot">Indonesia · github.com/LIGHTKRUSHER</text>
+</svg>
