@@ -49,6 +49,61 @@ Verify + crash-safe Restore Guard, and Ping & Jitter Test are complete.
 - Back up and restore profiles and settings as a JSON file.
 - Useful before reinstalling or switching devices.
 
+## GitHub research findings (candidates not yet implemented)
+
+### 5. Crosshair Aim Overlay
+- Customizable center-screen crosshair (shape, color, gap, opacity, size) drawn only over the
+  selected target game through `SYSTEM_ALERT_WINDOW`.
+- Different from the system `game_overlay` downscale/FPS config: the app has no overlay drawing yet.
+- Sources: Benimaru Tool, Crosshair Overlay.
+
+### 6. Gyro & Touch Input Lab
+- Measure real gyroscope update rate and jitter via `SensorManager`, reset sensors, and test touch
+  sampling rate with `MotionEvent` historical samples; shows whether aim/input delay comes from the
+  hardware or the game.
+- No root/Shizuku required; fits the SENSI tab.
+- Sources: Benimaru Tool (Fix Gyro Delay), Android-Touch-Sample-Rate-Tester.
+
+### 7. Bufferbloat & Loaded-Latency Test
+- Complements Ping & Jitter (idle TCP probes) by measuring latency spikes while download/upload
+  saturate the link, plus throughput and a Before-vs-After War Net comparison.
+- Fits the War Net tab.
+- Source: zhayyn/juru-speedtest.
+
+### 8. Network Signal Inspector
+- Read cell signal (RSRP/SINR, band, 4G/5G type, multi-SIM) and Wi-Fi link info (RSSI, link speed,
+  band/frequency) from system APIs to separate bad signal from bad network.
+- No telemetry code exists in the app yet; requires radio/location-related runtime permissions.
+- Source: lwh0630/SignalScope.
+
+### 9. Freeze List (App Suspender)
+- Persistent freeze for resource-hungry background apps via `pm disable-user` / `pm suspend` through
+  Shizuku (greyed icon, data kept, stays frozen), batch freeze/unfreeze, optional auto-unfreeze after
+  a match.
+- Different from App Manager (one-shot Stop/Clear/Compile/Launch) and Memory Killer (one-shot
+  force-stop).
+- Sources: 1537678520/amber, Samantha-fd/Freezer.
+
+### 10. Shizuku Health Guard
+- Watchdog for the Shizuku binder: notify when Shizuku dies, one-tap open Shizuku, auto re-request
+  permission, optional auto re-apply of the last profile when the binder returns.
+- The app currently only reacts to `onBinderReceived` without a health notification.
+- Sources: GfxGamerLab/Shizuku Plus (Auto-Heal Neural Watchdog), TinyKit.
+
+### Bonus upgrade (not a new feature): Automatic Speed Compile
+- App Manager already has manual Speed Compile (`pm compile -m speed`); upgrade to queue
+  `speed-profile` for selected games, recompile when the game APK updates, run only while
+  idle/charging, and support rollback with `--reset`.
+- Sources: k45sle/android-tv-speed-compiler, Benimaru Tool.
+
+### Reserve ideas (lightly researched, not detailed yet)
+- **Battery bypass / charge cap** while gaming to cut charging heat and battery wear (root/OEM
+  dependent; sources: d4rken-org/amply, shelt33r/FluxCharge).
+- **Match firewall**: block non-game apps' network during a match to free bandwidth (VPN service
+  based; source: RAN-GAN/app-throttler).
+- **Gaming Auto-DND**: suppress notifications/heads-up while a game session is active.
+- **Touch sampling rate boost** as a root-only addition in the Tuner root group.
+
 ## Backlog / other gaming ideas
 - FPS + temperature HUD overlay or persistent notification.
 - Battery / thermal history graphs.
