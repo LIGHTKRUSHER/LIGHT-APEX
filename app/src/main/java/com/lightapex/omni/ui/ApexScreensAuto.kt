@@ -597,9 +597,8 @@ private fun ShizukuHealthCard(vm: ApexViewModel, s: ApexStrings, ctx: Context) {
             text = s.healthOpenShizuku,
             onClick = {
                 try {
-                    val launch = ctx.packageManager.getLaunchIntentForPackage("moe.shizuku.manager")
+                    val launch = com.lightapex.omni.ApexShizukuManager.launchIntent(ctx)
                     if (launch != null) {
-                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         ctx.startActivity(launch)
                     } else {
                         vm.showToast(s.shizukuNotInstalled)

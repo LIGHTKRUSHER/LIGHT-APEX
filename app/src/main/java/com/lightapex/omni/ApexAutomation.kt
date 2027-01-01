@@ -21,6 +21,24 @@ import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** Resolves the real Shizuku Manager package (Play Store: moe.shizuku.privileged.api). */
+object ApexShizukuManager {
+    private val PACKAGES = listOf("moe.shizuku.privileged.api", "moe.shizuku.manager")
+
+    fun launchIntent(ctx: Context): Intent? {
+        val pm = ctx.applicationContext.packageManager
+        for (pkg in PACKAGES) {
+            try {
+                val intent = pm.getLaunchIntentForPackage(pkg) ?: continue
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                return intent
+            } catch (_: Throwable) {
+            }
+        }
+        return null
+    }
+}
+
 /** Foreground-app detection through Usage Access (no root required). */
 object ApexUsage {
 
@@ -136,7 +154,7 @@ object ApexHealthNotifier {
         if (!canNotify(ctx)) return
         ensureChannel(ctx)
         val appCtx = ctx.applicationContext
-        val shizukuIntent = intentForPackage(appCtx, "moe.shizuku.manager")
+        val shizukuIntent = ApexShizukuManager.launchIntent(appCtx)
             ?: Intent(appCtx, MainActivity::class.java)
         val openPi = PendingIntent.getActivity(
             appCtx,
