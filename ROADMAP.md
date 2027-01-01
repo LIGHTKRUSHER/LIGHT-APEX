@@ -5,6 +5,24 @@ APK download, local notifications, FCM push, automatic release push, and changel
 dialog), APEX Tuner Category 1, Quick Settings Tile "APEX BOOST" + home screen shortcuts, Apply &
 Verify + crash-safe Restore Guard, and Ping & Jitter Test are complete.
 
+## v7.9 (built privately, awaiting user test — not released yet)
+- **Crosshair Aim Overlay** — SENSI card; shape (cross/dot/circle/X), color presets, center gap,
+  size, opacity, target-game-only via Usage Access; specialUse foreground overlay service.
+- **Gyro & Touch Input Lab** — SENSI card; 3s gyro update-rate/jitter measurement and a touch pad
+  counting MotionEvent historical samples.
+- **Bufferbloat & Loaded-Latency Test** — TOOLS › NETWORK; idle/loaded latency, throughput, added
+  latency and grade A+..F.
+- **Network Signal Inspector** — TOOLS › NETWORK; Wi-Fi SSID/RSSI/link/band and cell carrier/type/
+  signal level/dBm with runtime permission request.
+- **Match Firewall** — TOOLS › NETWORK; VpnService black-holes all apps except target game + APEX.
+- **TOOLS › AUTO tab** — Permissions & Access, Gaming Auto-DND, Per-game Auto Profiles, Freeze List
+  (with auto-unfreeze after match), Auto Speed Compile (JobScheduler charging+idle), Config Export/
+  Import (JSON via SAF), and Shizuku Health Guard (dead-binder notification + optional re-apply).
+- **Battery Care Charge Limit [ROOT]** — SYSTEM › THERMAL card; root sysfs charge_control_end_threshold
+  60–100%, locked with clear notice on non-root.
+- **Touch Sampling Boost [ROOT]** — Tuner function #61 in ROOT GPU & HARDWARE (61 total: 50 non-root
+  + 11 root).
+
 ## Implemented
 - **Apply & Verify + Crash-Safe Restore Guard** — every settings/prop write is read back and reported
   as applied & verified or no effect; original values are snapshotted first, interrupted applies are
